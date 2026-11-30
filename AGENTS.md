@@ -14,7 +14,7 @@ This file provides project-specific guidance for the Chuck directory containing 
 - **Repository**: https://github.com/Skarath13/OhrHaTorah.git
 - **Primary Branch**: `main`
 - **Primary Worktree**: `/Users/dylan/Desktop/chuck`
-- **Legacy Branch**: `master` remains attached to the old Dylan Pages project; do not push or deploy it as the current site.
+- **Legacy Branch**: `master` was deleted on 2026-11-30 (its last commit, `bd73982`, is in `main`). The old Dylan Pages project keeps its last deployment; do not recreate `master` or deploy it as the current site.
 
 ### Project Structure
 ```
@@ -192,7 +192,7 @@ npm run preview  # Preview production build
 ### Repository Management
 - **Origin**: https://github.com/Skarath13/OhrHaTorah.git
 - **Primary Branch**: `main`
-- **Primary Worktree**: Make current-site changes in `/Users/dylan/Desktop/chuck`. Treat `master` as an archived legacy branch; it no longer has a separate worktree.
+- **Primary Worktree**: Make current-site changes in `/Users/dylan/Desktop/chuck`. The legacy `master` branch was deleted on 2026-11-30.
 - **Commits**: Descriptive messages for content and code changes
 - **Push**: `git push origin main`; deployment remains a separate verified Chuck-staging action until Git integration and custom-domain cutover are explicitly approved.
 
@@ -203,3 +203,15 @@ npm run preview  # Preview production build
 **Maintainer**: Dylan (dylan@elk.com)
 
 *This configuration overrides global AGENTS.md settings for the OhrHaTorah project.*
+
+## Cleanup when a task ends
+
+Every task cleans up after itself before its final report. No branch, worktree or background job it started may outlive it.
+
+1. Stop the dev servers, tmux sessions and background jobs the task started.
+2. When you can, land the branch's own commits on `origin/main` (rebase and push, or merge) so `git branch -d` can see the merge. A squash, cherry-pick or combined release commit makes the branch look unmerged.
+3. Remove the task's worktree, including T3 worktrees under `~/.t3/worktrees/<repo>/`: delete copied `.env*` files, then run `git worktree remove <path>` and `git worktree prune`.
+4. Delete the branch with `git branch -d <branch>`, and its remote copy with `git push origin --delete <branch>` if one exists. This includes `t3/*` and `wip/*` branches. Never use `-D`. If the work landed by squash or cherry-pick, confirm its changes are on `origin/main`, then list the branch and its SHA in the final report so the owner can delete it.
+5. Confirm that `git worktree list`, `git branch --list <branch>` and `git ls-remote --heads origin <branch>` no longer show it, and say so in the report.
+
+Leave another session's dirty or unmerged work alone and ask the owner about it.
