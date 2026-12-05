@@ -21,6 +21,35 @@ const canPreview = canViewAdminPreview(Astro.locals.user);
     .uc-close { display: flex; align-items: center; justify-content: center; gap: 1rem; width: 100%; min-height: 50px; margin-top: 1.5rem; padding: .75rem 1rem; border: 0; border-radius: .4rem; background: #0b2d57; color: white; font: 650 1.125rem var(--font-body); cursor: pointer; }
     .uc-close:hover { background: #164770; }
     .uc-timing { color: #59677b; font-size: 1rem; line-height: 1.45; margin: 1rem 0 0; text-wrap: pretty; }
+    /* Arrives and leaves like the phone menu: the backdrop fades in 200ms, the card
+       rises on the spring, and both leave in 150ms. Browsers without @starting-style
+       or the overlay property open and close instantly, as before. */
+    @media (prefers-reduced-motion: no-preference) {
+        .uc-modal {
+            opacity: 0;
+            transform: translateY(10px) scale(0.96);
+            transition: opacity 150ms ease, transform 150ms ease-in, overlay 150ms allow-discrete, display 150ms allow-discrete;
+        }
+        .uc-modal[open] {
+            opacity: 1;
+            transform: none;
+            transition: opacity 200ms ease, transform 420ms var(--motion-spring, ease-out), overlay 420ms allow-discrete, display 420ms allow-discrete;
+        }
+        @starting-style {
+            .uc-modal[open] { opacity: 0; transform: translateY(10px) scale(0.96); }
+        }
+        .uc-modal::backdrop {
+            background-color: #061d3500;
+            transition: background-color 150ms ease, overlay 150ms allow-discrete, display 150ms allow-discrete;
+        }
+        .uc-modal[open]::backdrop {
+            background-color: #061d3580;
+            transition: background-color 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete;
+        }
+        @starting-style {
+            .uc-modal[open]::backdrop { background-color: #061d3500; }
+        }
+    }
 </style>
 <script>
     import { isPendingPage } from '../../data/pendingPages';

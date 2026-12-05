@@ -3,6 +3,49 @@
     --motion-ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
     --motion-fast: 180ms;
     --motion-medium: 620ms;
+    /* A gentle spring (small overshoot) for press release, pops and travelling highlights. */
+    --motion-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001);
+}
+
+/* Shared pieces for the December 2026 motion sweep. */
+@keyframes oht-shake {
+    15% { transform: translateX(-6px); }
+    35% { transform: translateX(5px); }
+    55% { transform: translateX(-3px); }
+    75% { transform: translateX(2px); }
+}
+
+@keyframes oht-arrive {
+    from { opacity: 0; transform: translateY(6px); }
+}
+
+/* Arrow hand-off: two copies of one icon in a clipped box. On hover the first
+   leaves as the second arrives from the opposite side.
+   <span class="icon-swap" aria-hidden="true"><i …></i><i …></i></span>
+   data-dir="up-right" for external-link arrows, "down" and "up" for chevrons. */
+.icon-swap {
+    position: relative;
+    display: inline-grid;
+    overflow: hidden;
+    line-height: 1;
+}
+
+.icon-swap > * { grid-area: 1 / 1; }
+.icon-swap > :last-child { transform: translateX(-140%); }
+.icon-swap[data-dir='up-right'] > :last-child { transform: translate(-140%, 140%); }
+.icon-swap[data-dir='down'] > :last-child { transform: translateY(-140%); }
+.icon-swap[data-dir='up'] > :last-child { transform: translateY(140%); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .icon-swap > * { transition: transform 340ms var(--motion-ease-lux); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :is(a, button, summary):hover > .icon-swap > :first-child { transform: translateX(140%); }
+    :is(a, button, summary):hover > .icon-swap[data-dir='up-right'] > :first-child { transform: translate(140%, -140%); }
+    :is(a, button, summary):hover > .icon-swap[data-dir='down'] > :first-child { transform: translateY(140%); }
+    :is(a, button, summary):hover > .icon-swap[data-dir='up'] > :first-child { transform: translateY(-140%); }
+    :is(a, button, summary):hover > .icon-swap > :last-child { transform: none; }
 }
 
 @keyframes oht-fade-rise {
@@ -87,7 +130,6 @@
     }
 
     .mobile-nav-group[open] > .mobile-nav-submenu,
-    .faq-item.active .faq-answer,
     details[open] > :not(summary) {
         animation: oht-soft-reveal 240ms ease-out both;
     }
@@ -97,14 +139,32 @@
         animation: oht-soft-reveal 200ms ease-out 40ms both;
     }
 
+    /* Every other disclosure glides open and shut the same way where the browser
+       can animate to auto height; elsewhere it stays instant. */
+    @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+        details:not(.mobile-nav-group) { interpolate-size: allow-keywords; }
+
+        details:not(.mobile-nav-group)::details-content {
+            block-size: 0;
+            overflow: clip;
+            transition:
+                block-size 260ms cubic-bezier(0.4, 0, 0.2, 1),
+                content-visibility 260ms allow-discrete;
+        }
+
+        details:not(.mobile-nav-group)[open]::details-content {
+            block-size: auto;
+            transition:
+                block-size 380ms var(--motion-ease-lux),
+                content-visibility 380ms allow-discrete;
+        }
+    }
+
     /* Buttons and button-like links: one transition list so hover, press and
-       color changes share timing. */
+       color changes share timing. No hover lift: a press sinks quickly and the
+       release springs back. The arrow hand-off is the .icon-swap utility above. */
     :where(
         .home-button,
-        .cta-button,
-        .directions-btn,
-        .resource-link,
-        .ministry-link,
         .contact-links a,
         .contact-info a,
         .service-contact-actions a,
@@ -115,39 +175,18 @@
         .zelle-copy-button
     ) {
         transition:
-            transform var(--motion-fast) var(--motion-ease-lux),
-            scale 160ms var(--motion-ease-lux),
+            scale 560ms var(--motion-spring),
             background-color var(--motion-fast) ease,
             border-color var(--motion-fast) ease,
             color var(--motion-fast) ease,
-            box-shadow var(--motion-fast) ease !important;
-    }
-
-    :where(
-        .home-button,
-        .cta-button,
-        .directions-btn,
-        .resource-link,
-        .ministry-link,
-        .contact-links a,
-        .contact-info a,
-        .service-contact-actions a,
-        .page-home-link,
-        .action-link,
-        .provider-primary-action,
-        .giving-record-trigger,
-        .zelle-copy-button
-    ) :where(i, svg) {
-        transition: transform var(--motion-fast) var(--motion-ease-lux);
+            box-shadow var(--motion-fast) ease,
+            outline-offset 180ms var(--motion-ease-lux),
+            outline-color 120ms ease !important;
     }
 
     /* Press: answers on touch-down, on every device. */
     :where(
         .home-button,
-        .cta-button,
-        .directions-btn,
-        .resource-link,
-        .ministry-link,
         .contact-links a,
         .contact-info a,
         .service-contact-actions a,
@@ -157,8 +196,8 @@
         .giving-record-trigger,
         .zelle-copy-button
     ):active {
-        scale: 0.97;
-        transition-duration: var(--motion-fast), 90ms, var(--motion-fast), var(--motion-fast), var(--motion-fast), var(--motion-fast) !important;
+        scale: 0.955;
+        transition-duration: 90ms, var(--motion-fast), var(--motion-fast), var(--motion-fast), var(--motion-fast), 180ms, 120ms !important;
     }
 
     /* Full-width rows press more gently. */
@@ -171,85 +210,43 @@
         transition-duration: 90ms, var(--motion-fast), var(--motion-fast);
     }
 
+    /* Cards are not links, so they never move; only their edges change color. */
     :where(
-        .home-card,
-        .contact-card,
         .event-card,
-        .holiday-card,
-        .resource-card,
-        .value-card,
-        .ministry-card,
         .donation-card,
-        .direction-card,
         .faq-item
     ) {
         transition:
-            transform 260ms var(--motion-ease-lux),
             border-color 260ms ease,
             box-shadow 260ms ease;
     }
 
-    /* Hover lifts only where a pointer can hover; on touch they would stick after a tap. */
-    @media (hover: hover) and (pointer: fine) {
-        :where(
-            .home-button,
-            .cta-button,
-            .directions-btn,
-            .resource-link,
-            .ministry-link,
-            .contact-links a,
-            .contact-info a,
-            .service-contact-actions a,
-            .page-home-link
-        ):hover {
-            transform: translateY(-2px);
-        }
-
-        :where(
-            .home-button,
-            .cta-button,
-            .directions-btn,
-            .resource-link,
-            .ministry-link,
-            .contact-links a,
-            .contact-info a,
-            .service-contact-actions a,
-            .page-home-link
-        ):hover :where(i, svg) {
-            transform: translateX(2px);
-        }
-
-        :where(
-            .home-card,
-            .contact-card,
-            .event-card,
-            .holiday-card,
-            .resource-card,
-            .value-card,
-            .ministry-card,
-            .donation-card,
-            .direction-card,
-            .faq-item
-        ):hover {
-            transform: translateY(-2px);
-        }
+    /* Page changes: the header and footer hold while the page between them
+       cross-fades. Browsers without cross-document view transitions keep a
+       plain page load. The hero video stays in the page snapshot (see the
+       .home-hero-media rule above), so it is never captured on its own. */
+    @view-transition {
+        navigation: auto;
     }
 
-    /* A pressed button drops back from its hover lift. */
-    :where(
-        .home-button,
-        .cta-button,
-        .directions-btn,
-        .resource-link,
-        .ministry-link,
-        .contact-links a,
-        .contact-info a,
-        .service-contact-actions a,
-        .page-home-link
-    ):active {
-        transform: translateY(0);
+    .site-navigation-shell { view-transition-name: oht-site-header; }
+    .site-footer { view-transition-name: oht-site-footer; }
+
+    ::view-transition-old(root) {
+        animation: oht-page-out 150ms ease-in both;
     }
 
+    ::view-transition-new(root) {
+        animation: oht-page-in 300ms var(--motion-ease-lux) both;
+    }
+}
+
+@keyframes oht-page-out {
+    to { opacity: 0; }
+}
+
+@keyframes oht-page-in {
+    from { opacity: 0; }
 }
 
 /* Only content the script marked while it was still below the fold waits here,

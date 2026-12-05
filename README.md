@@ -41,3 +41,16 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## Motion credits
+
+The interface motion (button press, arrow hand-off, dialog and sheet transitions, toast stack, PIN entry, skeleton loaders, page cross-fade) is written in this repository as plain CSS and vanilla JavaScript, with no animation dependency. The patterns were studied from these MIT-licensed projects:
+
+- [Magic UI](https://github.com/magicuidesign/magicui) and [Motion Primitives](https://github.com/ibelick/motion-primitives): spring press, travelling highlight, text and icon hand-offs
+- [shadcn/ui](https://github.com/shadcn-ui/ui): dialog, accordion and skeleton behaviour
+- [Vaul](https://github.com/emilkowalski/vaul): bottom sheet and swipe-to-close drawer
+- [Sonner](https://github.com/emilkowalski/sonner): stacked toasts
+- [input-otp](https://github.com/guilhermerodz/input-otp): PIN entry feedback
+- [AutoAnimate](https://github.com/formkit/auto-animate): list enter and leave
+- [pqoqubbw/icons](https://github.com/pqoqubbw/icons): drawn check mark
+- [swup](https://github.com/swup/swup): page cross-fade, done here with native view transitions

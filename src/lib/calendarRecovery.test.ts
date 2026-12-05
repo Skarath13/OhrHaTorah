@@ -141,6 +141,8 @@ function keyboardControls(reducedMotion: boolean) {
         calendarElement: { scrollIntoView: (options: unknown) => scrolls.push(options) },
         window: { matchMedia: () => ({ matches: reducedMotion }) },
         closeDetails: (restoreFocus: boolean) => closes.push(restoreFocus),
+        // The fold-away animation is browser-only; here the cards leave at once.
+        leaveExtraDates: (onLeft: () => void) => onLeft(),
     });
     return { document, showMoreButton, showFewerButton, detailsElement, scrolls, closes };
 }

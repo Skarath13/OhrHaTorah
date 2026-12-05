@@ -104,10 +104,7 @@
 </div>
 
 <!-- Toast Notification -->
-<div id="adminToast" class="admin-toast">
-  <span class="toast-icon"></span>
-  <span class="toast-message"></span>
-</div>
+<div id="adminToast" class="admin-toast-stack" role="status" aria-live="polite"></div>
 
 <style>
   /* ==========================================
@@ -196,6 +193,7 @@
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%) translateY(100px);
+    opacity: 0;
     background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
     color: white;
     padding: 12px 20px;
@@ -207,13 +205,22 @@
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     z-index: 10000;
     font-family: var(--font-body);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     min-width: 400px;
   }
 
-  .admin-toolbar.visible {
+  /* .open puts the bar in the layout; .visible (added a frame later) slides it up. */
+  .admin-toolbar.open {
     display: flex;
+  }
+
+  .admin-toolbar.visible {
     transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .admin-toolbar { transition: transform 200ms ease-in, opacity 200ms ease-in; }
+    .admin-toolbar.visible { transition: transform 520ms var(--motion-spring, ease-out), opacity 200ms ease-out; }
   }
 
   .toolbar-left {
@@ -235,12 +242,30 @@
     height: 8px;
     background: #48bb78;
     border-radius: 50%;
-    animation: pulse 2s infinite;
   }
 
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
+  /* Steady green in edit mode; pulsing gold only while changes are unsaved. */
+  .admin-toolbar.has-unsaved .status-dot {
+    background: #fbd38d;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .status-dot { transition: background-color 200ms ease-out; }
+    .admin-toolbar.has-unsaved .status-dot { animation: oht-editor-unsaved 1.6s ease-in-out infinite; }
+    @keyframes oht-editor-unsaved {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(251, 211, 141, 0.5); }
+      50% { opacity: 0.55; box-shadow: 0 0 0 5px rgba(251, 211, 141, 0); }
+    }
+    :global(.count-num.roll) { animation: oht-editor-count-roll 380ms var(--motion-ease-lux, ease-out) both; }
+    @keyframes oht-editor-count-roll {
+      from { opacity: 0; transform: translateY(70%); }
+    }
+    .admin-toolbar .toolbar-btn { transition: transform 300ms var(--motion-spring, ease-out), background-color 200ms, color 200ms, opacity 200ms; }
+    .admin-toolbar .toolbar-btn.toolbar-btn:active:not(:disabled) { transform: scale(0.95); transition-duration: 90ms; }
+  }
+
+  :global(.count-num) {
+    display: inline-block;
   }
 
   .change-indicator {
@@ -299,10 +324,15 @@
     transform: translateY(-1px);
   }
 
+  /* Nothing to save: the same green button, dimmed. "Saving..." disables it too, so .saving keeps it brighter. */
   .toolbar-btn.primary:disabled {
-    background: rgba(255, 255, 255, 0.2);
-    color: rgba(255, 255, 255, 0.5);
+    opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  .toolbar-btn.primary.saving:disabled {
+    opacity: 0.85;
+    cursor: progress;
   }
 
   .toolbar-btn.done {
@@ -662,11 +692,26 @@
   /* ==========================================
      TOAST NOTIFICATIONS
      ========================================== */
-  .admin-toast {
+  /* Stack anchor: zero-size box so each toast centres on it and steps back by --lv. */
+  :global(.admin-toast-stack) {
     position: fixed;
     bottom: 100px;
     left: 50%;
-    transform: translateX(-50%) translateY(20px);
+    width: 0;
+    height: 0;
+    z-index: 10001;
+    pointer-events: none;
+  }
+
+  :global(.admin-toast) {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: max-content;
+    max-width: min(90vw, 32rem);
+    box-sizing: border-box;
+    transform-origin: 50% 100%;
+    transform: translateX(-50%) translateY(calc(var(--lv, 0) * -9px)) scale(calc(1 - var(--lv, 0) * 0.06));
     background: #2d3748;
     color: white;
     padding: 12px 24px;
@@ -677,27 +722,37 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.3s ease;
-    z-index: 10001;
+    pointer-events: auto;
+    cursor: pointer;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   }
 
-  .admin-toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
+  :global(.admin-toast.leaving) {
+    transform: translateX(-50%) translateY(20px) scale(1);
+    opacity: 0;
+    pointer-events: none;
   }
 
-  .admin-toast.success {
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.admin-toast) {
+      transition: transform 300ms var(--motion-spring, ease-out), opacity 300ms ease;
+      animation: oht-editor-toast-in 300ms var(--motion-ease-lux, ease-out) both;
+    }
+    :global(.admin-toast.leaving) { transition-duration: 200ms; }
+    @keyframes oht-editor-toast-in {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px) scale(1); }
+    }
+  }
+
+  :global(.admin-toast.success) {
     background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
   }
 
-  .admin-toast.error {
+  :global(.admin-toast.error) {
     background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
   }
 
-  .admin-toast.info {
+  :global(.admin-toast.info) {
     background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
   }
 
@@ -910,6 +965,24 @@
   // ==========================================
   // EDIT MODE TOGGLE
   // ==========================================
+  let toolbarHideTimer;
+
+  // Show: put the bar in the layout, force a reflow, then slide it up next frame.
+  function showToolbar() {
+    clearTimeout(toolbarHideTimer);
+    toolbar.classList.add('open');
+    void toolbar.offsetWidth;
+    toolbar.classList.add('visible');
+  }
+
+  // Hide: drop it away (200ms), then take it out of the layout.
+  function hideToolbar() {
+    toolbar.classList.remove('visible');
+    clearTimeout(toolbarHideTimer);
+    const animated = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    toolbarHideTimer = setTimeout(() => toolbar.classList.remove('open'), animated ? 240 : 0);
+  }
+
   function enterEditMode() {
     isEditMode = true;
     document.body.classList.add('admin-edit-mode');
@@ -917,7 +990,7 @@
     // Hide FABs, show toolbar
     fab.style.display = 'none';
     logoutFab.style.display = 'none';
-    toolbar.classList.add('visible');
+    showToolbar();
 
     // Add click listeners to editable elements
     document.querySelectorAll('[data-editable]').forEach(el => {
@@ -965,7 +1038,7 @@
     // Show FABs, hide toolbar
     fab.style.display = 'flex';
     logoutFab.style.display = 'flex';
-    toolbar.classList.remove('visible');
+    hideToolbar();
 
     // Remove click listeners
     document.querySelectorAll('[data-editable]').forEach(el => {
@@ -1597,6 +1670,7 @@
     if (pendingChanges.size === 0) return;
 
     saveBtn.disabled = true;
+    saveBtn.classList.add('saving');
     saveBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg> Saving...';
 
     let savedCount = 0;
@@ -1695,6 +1769,7 @@
     }
 
     // Restore button
+    saveBtn.classList.remove('saving');
     saveBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg> Save';
 
     if (errorCount === 0) {
@@ -1736,18 +1811,36 @@
   // ==========================================
   // UI UPDATES
   // ==========================================
+  // The number sits in its own span so it can roll in whenever it changes.
+  function renderChangeCount(count) {
+    let num = changeIndicator.querySelector('.count-num');
+    if (!count) {
+      changeIndicator.textContent = 'No changes';
+      return;
+    }
+    if (!num) {
+      changeIndicator.textContent = '';
+      num = document.createElement('span');
+      num.className = 'count-num';
+      changeIndicator.append(num, document.createTextNode(''));
+    }
+    changeIndicator.lastChild.textContent = ` unsaved change${count > 1 ? 's' : ''}`;
+    if (num.textContent !== String(count)) {
+      num.textContent = String(count);
+      num.classList.remove('roll');
+      void num.offsetWidth;
+      num.classList.add('roll');
+    }
+  }
+
   function updateUI() {
     const count = pendingChanges.size;
     const hasChanges = count > 0;
 
     // Update change indicator
-    if (hasChanges) {
-      changeIndicator.textContent = `${count} unsaved change${count > 1 ? 's' : ''}`;
-      changeIndicator.classList.add('has-changes');
-    } else {
-      changeIndicator.textContent = 'No changes';
-      changeIndicator.classList.remove('has-changes');
-    }
+    renderChangeCount(count);
+    changeIndicator.classList.toggle('has-changes', hasChanges);
+    toolbar.classList.toggle('has-unsaved', hasChanges);
 
     // Update buttons
     saveBtn.disabled = !hasChanges;
@@ -1757,20 +1850,49 @@
   // ==========================================
   // TOAST NOTIFICATIONS
   // ==========================================
+  const toastIcons = {
+    success: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+    error: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+    info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
+  };
+  const toastOpacity = [1, 0.85, 0.6, 0.35, 0];
+
+  // Newest in front; up to 3 older ones step back and fade.
+  function layoutToasts() {
+    const live = [...toast.children].filter(el => !el.classList.contains('leaving'));
+    live.forEach((el, i) => {
+      const level = Math.min(live.length - 1 - i, 4);
+      el.style.setProperty('--lv', String(level));
+      el.style.opacity = String(toastOpacity[level]);
+      el.style.zIndex = String(i);
+      el.style.pointerEvents = level > 3 ? 'none' : '';
+    });
+  }
+
+  function dismissToast(el) {
+    if (el.classList.contains('leaving')) return;
+    el.classList.add('leaving');
+    el.style.opacity = '0';
+    layoutToasts();
+    setTimeout(() => { el.remove(); layoutToasts(); }, 260);
+  }
+
   function showToast(message, type = 'info') {
-    const iconMap = {
-      success: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>',
-      error: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
-      info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
-    };
+    const el = document.createElement('div');
+    el.className = `admin-toast ${type}`;
+    if (type === 'error') el.setAttribute('role', 'alert');
+    const icon = document.createElement('span');
+    icon.className = 'toast-icon';
+    icon.innerHTML = toastIcons[type] || toastIcons.info;
+    const text = document.createElement('span');
+    text.className = 'toast-message';
+    text.textContent = message;
+    el.append(icon, text);
+    toast.appendChild(el);
+    layoutToasts();
 
-    toast.querySelector('.toast-icon').innerHTML = iconMap[type] || iconMap.info;
-    toast.querySelector('.toast-message').textContent = message;
-    toast.className = `admin-toast ${type} show`;
-
-    setTimeout(() => {
-      toast.classList.remove('show');
-    }, 4000);
+    const timer = setTimeout(() => dismissToast(el), 4000);
+    el.addEventListener('click', () => { clearTimeout(timer); dismissToast(el); });
   }
 
   // ==========================================
@@ -1787,7 +1909,7 @@
       await fetch('/api/auth/logout', { method: 'POST' });
 
       // Hide toolbar and FABs
-      toolbar.classList.remove('visible');
+      hideToolbar();
       fab.style.display = 'none';
       logoutFab.style.display = 'none';
 

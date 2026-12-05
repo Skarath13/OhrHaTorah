@@ -105,8 +105,23 @@ import Editable from '../content/Editable.astro';
     const mobileNavQuery = window.matchMedia('(max-width: 1359px)');
     let mobileNavPreviousFocus: HTMLElement | null = null;
     let mobileNavRestoreFocus = true;
+    // Swipe to close: a drag starts only once horizontal movement clearly dominates.
+    const DRAWER_DRAG_START_PX = 10;
+    const DRAWER_FLICK_PX_PER_MS = 0.5;
+    type DrawerDrag = { id: number; x: number; y: number; lastX: number; lastT: number; dx: number; velocity: number; active: boolean };
+    let drawerDrag: DrawerDrag | null = null;
+    let suppressDrawerClick = false;
+
+    function clearDrawerDragStyles() {
+        mobileNavDialog?.removeAttribute('data-dragging');
+        mobileNavDialog?.style.removeProperty('transform');
+        mobileNavDialog?.style.removeProperty('--mobile-nav-drag-fade');
+    }
 
     function resetMobileNavState() {
+        drawerDrag = null;
+        clearDrawerDragStyles();
+        mobileNavDialog?.removeAttribute('data-drag-settling');
         document.documentElement.classList.remove('mobile-nav-open');
         mobileNavButton?.setAttribute('aria-expanded', 'false');
         mobileNavButton?.setAttribute('aria-label', 'Open navigation menu');
@@ -180,4 +195,84 @@ import Editable from '../content/Editable.astro';
     mobileNavQuery.addEventListener('change', event => {
         if (!event.matches) closeMobileNav({ restoreFocus: false });
     });
+
+    function onDrawerPointerDown(event: PointerEvent) {
+        if (!mobileNavDialog?.open || event.pointerType === 'mouse' || !event.isPrimary) return;
+        drawerDrag = {
+            id: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+            lastX: event.clientX,
+            lastT: event.timeStamp,
+            dx: 0,
+            velocity: 0,
+            active: false,
+        };
+    }
+
+    // Rightward drags follow the finger 1:1, leftward ones resist at 1/6; the backdrop fades in step.
+    function onDrawerPointerMove(event: PointerEvent) {
+        if (!mobileNavDialog || !drawerDrag || event.pointerId !== drawerDrag.id) return;
+        const dx = event.clientX - drawerDrag.x;
+        const dy = event.clientY - drawerDrag.y;
+
+        if (!drawerDrag.active) {
+            if (Math.abs(dy) > DRAWER_DRAG_START_PX && Math.abs(dy) >= Math.abs(dx)) {
+                drawerDrag = null;
+                return;
+            }
+            if (Math.abs(dx) < DRAWER_DRAG_START_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            drawerDrag.active = true;
+            mobileNavDialog.setPointerCapture(event.pointerId);
+            mobileNavDialog.removeAttribute('data-drag-settling');
+            mobileNavDialog.setAttribute('data-dragging', '');
+        }
+
+        const elapsed = event.timeStamp - drawerDrag.lastT;
+        if (elapsed > 0) {
+            const stepVelocity = (event.clientX - drawerDrag.lastX) / elapsed;
+            drawerDrag.velocity = drawerDrag.velocity * 0.2 + stepVelocity * 0.8;
+        }
+        drawerDrag.lastX = event.clientX;
+        drawerDrag.lastT = event.timeStamp;
+        drawerDrag.dx = dx;
+
+        const width = mobileNavDialog.offsetWidth || 1;
+        mobileNavDialog.style.transform = `translateX(${dx < 0 ? dx / 6 : dx}px)`;
+        mobileNavDialog.style.setProperty('--mobile-nav-drag-fade', String(Math.max(0, 1 - Math.max(0, dx) / width)));
+    }
+
+    // Past half the drawer or a quick flick closes it; anything else springs back.
+    function endDrawerDrag(event: PointerEvent) {
+        if (!mobileNavDialog || !drawerDrag || event.pointerId !== drawerDrag.id) return;
+        const { active, dx, velocity } = drawerDrag;
+        drawerDrag = null;
+        if (!active) return;
+
+        // The click that ends a drag must not follow a link, toggle a section or hit the backdrop.
+        suppressDrawerClick = true;
+        window.setTimeout(() => { suppressDrawerClick = false; }, 0);
+
+        const shouldClose = event.type === 'pointerup'
+            && (dx > mobileNavDialog.offsetWidth / 2 || velocity > DRAWER_FLICK_PX_PER_MS);
+        if (!shouldClose) mobileNavDialog.setAttribute('data-drag-settling', '');
+        clearDrawerDragStyles();
+        if (shouldClose) closeMobileNav();
+    }
+
+    mobileNavDialog?.addEventListener('pointerdown', onDrawerPointerDown);
+    mobileNavDialog?.addEventListener('pointermove', onDrawerPointerMove);
+    mobileNavDialog?.addEventListener('pointerup', endDrawerDrag);
+    mobileNavDialog?.addEventListener('pointercancel', endDrawerDrag);
+    mobileNavDialog?.addEventListener('transitionend', event => {
+        if (event.target === mobileNavDialog && event.propertyName === 'transform') {
+            mobileNavDialog.removeAttribute('data-drag-settling');
+        }
+    });
+    mobileNavDialog?.addEventListener('click', event => {
+        if (!suppressDrawerClick) return;
+        suppressDrawerClick = false;
+        event.preventDefault();
+        event.stopPropagation();
+    }, true);
 </script>

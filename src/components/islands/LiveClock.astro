@@ -16,7 +16,7 @@ import Editable from '../content/Editable.astro';
                     aria-labelledby="sidebar-hebrew-date-label"
                     aria-live="polite"
                     aria-busy="true"
-                >Loading...</div>
+                ><span class="clock-skeleton">Loading...</span></div>
             </div>
             <div class="clock-panel clock-panel-date">
                 <Editable field="clock.gregorian-date-label" as="div" class="clock-label" id="sidebar-gregorian-date-label">Gregorian Date</Editable>
@@ -136,6 +136,36 @@ import Editable from '../content/Editable.astro';
         width: 100%;
         max-width: none;
         white-space: nowrap;
+    }
+
+    /* Loading: a quiet bar the size of the Hebrew date; "Loading..." stays for screen readers. */
+    .clock-skeleton {
+        display: inline-block;
+        min-width: 8em;
+        border-radius: 5px;
+        background: linear-gradient(100deg, var(--skeleton-base, #ece6d8) 40%, var(--skeleton-shine, #f7f3ea) 50%, var(--skeleton-base, #ece6d8) 60%) 0 0 / 300% 100%;
+        color: transparent;
+        user-select: none;
+    }
+
+    @keyframes clock-skeleton-shimmer {
+        to { background-position: -150% 0; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .clock-hebrew-date[aria-busy="true"] .clock-skeleton {
+            animation: clock-skeleton-shimmer 1.3s linear infinite;
+        }
+
+        /* Dates rise in as they land: the Gregorian date at once, the Hebrew date 45ms behind. */
+        .clock-gregorian-date:not(:empty),
+        .clock-hebrew-date[aria-busy="false"] {
+            animation: oht-arrive 380ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)) both;
+        }
+
+        .clock-hebrew-date[aria-busy="false"] {
+            animation-delay: 45ms;
+        }
     }
 
     @media (max-width: 768px) {

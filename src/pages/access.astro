@@ -70,6 +70,11 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
         text-transform: uppercase;
     }
     .access-form .action-link { width: 100%; cursor: pointer; }
+    .access-form input[type='text'][aria-invalid='true'] { border-color: #b5533c; box-shadow: 0 0 0 3px #b5533c26; }
+    @media (prefers-reduced-motion: no-preference) {
+        .access-form input[type='text'] { transition: border-color 160ms ease-out, box-shadow 160ms ease-out; }
+        .access-form input[type='text'][aria-invalid='true'] { animation: oht-shake 420ms ease-out 1; }
+    }
     .access-error {
         margin: 1.25rem 0 0;
         padding: .9rem 1.1rem;

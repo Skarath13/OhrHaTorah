@@ -6,10 +6,10 @@ import Editable from '../content/Editable.astro';
     <div class="card-header" role="heading" aria-level="3">
         <Editable field="parashah-card-title" id="parashah-header">Weekly Parashah</Editable>
     </div>
-    <div class="card-body">
+    <div class="card-body" aria-busy="true">
         <div class="parashah-info">
             <Editable field="parashah-label-text" class="parashah-label">Parashah:</Editable>
-            <span id="parashah-name">Loading...</span>
+            <span id="parashah-name"><span class="parashah-skeleton">Loading...</span></span>
         </div>
 
         <!-- Reading Cycle Toggle -->
@@ -33,13 +33,13 @@ import Editable from '../content/Editable.astro';
                 <div class="reading-row">
                     <Editable field="torah-label-text" class="reading-label">Torah:</Editable>
                 </div>
-                <div class="reading-text" id="torah-reading">Loading...</div>
+                <div class="reading-text" id="torah-reading"><span class="parashah-skeleton">Loading...</span></div>
             </div>
             <div class="parashah-info">
                 <div class="reading-row">
                     <Editable field="haftarah-label-text" class="reading-label">Haftarah:</Editable>
                 </div>
-                <div class="reading-text" id="haftarah-reading">Loading...</div>
+                <div class="reading-text" id="haftarah-reading"><span class="parashah-skeleton">Loading...</span></div>
             </div>
         </div>
 
@@ -49,13 +49,13 @@ import Editable from '../content/Editable.astro';
                 <div class="reading-row">
                     <Editable field="torah-label-text" class="reading-label">Torah:</Editable>
                 </div>
-                <div class="reading-text" id="triennial-torah-reading">Loading...</div>
+                <div class="reading-text" id="triennial-torah-reading"><span class="parashah-skeleton">Loading...</span></div>
             </div>
             <div class="parashah-info">
                 <div class="reading-row">
                     <Editable field="haftarah-label-text" class="reading-label">Haftarah:</Editable>
                 </div>
-                <div class="reading-text" id="triennial-haftarah-reading">Loading...</div>
+                <div class="reading-text" id="triennial-haftarah-reading"><span class="parashah-skeleton">Loading...</span></div>
             </div>
         </div>
 
@@ -64,11 +64,10 @@ import Editable from '../content/Editable.astro';
             <div class="reading-row">
                 <Editable field="brit-label-text" class="reading-label">Brit Chadashah:</Editable>
             </div>
-            <div class="reading-text" id="brit-reading" data-brit-editable="true" data-brit-key="">Loading...</div>
+            <div class="reading-text" id="brit-reading" data-brit-editable="true" data-brit-key=""><span class="parashah-skeleton">Loading...</span></div>
             <p class="brit-reading-source" id="brit-reading-source"></p>
         </div>
 
-        <div class="loader" id="parashah-loader" style="display: none;"></div>
         <p class="reading-source" id="parashah-status" aria-live="polite">
             Loading the verified weekly readings…
         </p>
@@ -197,9 +196,55 @@ import Editable from '../content/Editable.astro';
         border-bottom-color: var(--home-line, rgba(13, 51, 91, 0.16));
     }
 
-    .loader {
-        border-color: rgba(13, 51, 91, 0.16);
-        border-top-color: var(--home-gold-500, #d0a33d);
+    /* While the readings load, each value is a quiet bar the size of a reference. The
+       "Loading..." text stays in the DOM for screen readers; the script replaces it. */
+    .parashah-skeleton {
+        display: inline-block;
+        min-width: 11em;
+        border-radius: 5px;
+        background: linear-gradient(100deg, var(--skeleton-base, #ece6d8) 40%, var(--skeleton-shine, #f7f3ea) 50%, var(--skeleton-base, #ece6d8) 60%) 0 0 / 300% 100%;
+        color: transparent;
+        user-select: none;
+    }
+
+    #parashah-name .parashah-skeleton {
+        min-width: 6em;
+    }
+
+    #parashah-name {
+        display: inline-block;
+    }
+
+    @keyframes parashah-skeleton-shimmer {
+        to { background-position: -150% 0; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .card-body[aria-busy="true"] .parashah-skeleton {
+            animation: parashah-skeleton-shimmer 1.3s linear infinite;
+        }
+
+        /* Values rise in 45ms apart when they land (set briefly by the script, so a
+           panel shown later by the tabs does not replay it). */
+        .card-body[data-arrival] :is(#parashah-name, #annual-readings .reading-text, #brit-reading) {
+            animation: oht-arrive 380ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)) both;
+        }
+
+        .card-body[data-arrival] #torah-reading { animation-delay: 45ms; }
+        .card-body[data-arrival] #haftarah-reading { animation-delay: 90ms; }
+        .card-body[data-arrival] #brit-reading { animation-delay: 135ms; }
+
+        .cycle-btn {
+            transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, scale 420ms var(--motion-spring, ease-out);
+        }
+
+        .cycle-btn:active {
+            transition-duration: 180ms, 180ms, 180ms, 90ms;
+        }
+    }
+
+    .cycle-btn:not(:disabled):active {
+        scale: 0.96;
     }
 
     .reading-source {
@@ -513,6 +558,36 @@ import Editable from '../content/Editable.astro';
         toggleButtons.forEach((button) => indicatorObserver.observe(button));
     }
 
+    // The readings leave away from the chosen tab (12px, 120ms) and arrive from its
+    // side (300ms). The card height glides only if the two panels differ in height.
+    let panelExit: Animation | null = null;
+    const swapPanels = (leaving: HTMLElement, shown: HTMLElement, direction: number, applyPanels: () => void) => {
+        panelExit = leaving.animate(
+            [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-12 * direction}px)` }],
+            { duration: 120, easing: 'ease-in', fill: 'forwards' },
+        );
+        const exit = panelExit;
+        exit.onfinish = () => {
+            const cardBody = shown.parentElement;
+            const startHeight = cardBody?.offsetHeight ?? 0;
+            applyPanels();
+            exit.cancel();
+            if (panelExit === exit) panelExit = null;
+            const endHeight = cardBody?.offsetHeight ?? 0;
+            if (cardBody && startHeight !== endHeight) {
+                cardBody.style.overflow = 'hidden';
+                cardBody.animate(
+                    [{ height: `${startHeight}px` }, { height: `${endHeight}px` }],
+                    { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+                ).onfinish = () => { cardBody.style.overflow = ''; };
+            }
+            shown.animate(
+                [{ opacity: 0, transform: `translateX(${14 * direction}px)` }, { opacity: 1, transform: 'none' }],
+                { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+            );
+        };
+    };
+
     const selectCycle = (cycle: 'annual' | 'triennial') => {
         const annualSection = document.getElementById('annual-readings');
         const triennialSection = document.getElementById('triennial-readings');
@@ -525,16 +600,23 @@ import Editable from '../content/Editable.astro';
         });
 
         const shown = cycle === 'annual' ? annualSection : triennialSection;
+        const leaving = cycle === 'annual' ? triennialSection : annualSection;
         const changed = Boolean(shown?.hidden);
-        if (annualSection) annualSection.hidden = cycle !== 'annual';
-        if (triennialSection) triennialSection.hidden = cycle !== 'triennial';
+        const applyPanels = () => {
+            if (annualSection) annualSection.hidden = cycle !== 'annual';
+            if (triennialSection) triennialSection.hidden = cycle !== 'triennial';
+            if (triennialYearInfo) {
+                triennialYearInfo.hidden = cycle !== 'triennial'
+                    || triennialYearInfo.dataset.yearReady !== 'true';
+            }
+        };
+        panelExit?.cancel();
+        panelExit = null;
         placeIndicator();
-        if (changed && shown && !quietMotion.matches) {
-            shown.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
-        }
-        if (triennialYearInfo) {
-            triennialYearInfo.hidden = cycle !== 'triennial'
-                || triennialYearInfo.dataset.yearReady !== 'true';
+        if (changed && shown && leaving && !quietMotion.matches) {
+            swapPanels(leaving, shown, cycle === 'triennial' ? 1 : -1, applyPanels);
+        } else {
+            applyPanels();
         }
     };
 
@@ -547,9 +629,7 @@ import Editable from '../content/Editable.astro';
 
     // Load data
     (async () => {
-        const loader = document.getElementById('parashah-loader');
-        if (loader) loader.style.display = 'block';
-        const cardBody = loader?.parentElement;
+        const cardBody = document.getElementById('parashah-status')?.parentElement;
         if (cardBody) cardBody.setAttribute('aria-busy', 'true');
         const expectedDate = getUpcomingShabbatDate();
 
@@ -579,8 +659,11 @@ import Editable from '../content/Editable.astro';
             const annualButton = document.querySelector<HTMLButtonElement>('[data-cycle="annual"]');
             if (annualButton) annualButton.disabled = false;
             selectCycle('annual');
-            if (cardBody) cardBody.setAttribute('aria-busy', 'false');
-            if (loader) loader.style.display = 'none';
+            if (cardBody) {
+                cardBody.setAttribute('aria-busy', 'false');
+                cardBody.dataset.arrival = '';
+                window.setTimeout(() => delete cardBody.dataset.arrival, 700);
+            }
         }
     })();
 </script>

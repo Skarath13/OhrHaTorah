@@ -40,7 +40,12 @@ body { font-size: var(--text-body); font-optical-sizing: auto; }
 button, input, select, textarea { font-family: var(--font-body); }
 h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); font-optical-sizing: auto; hyphens: none; }
 :where([id]) { scroll-margin-top: calc(var(--site-nav-height, 4rem) + 1.5rem); }
+/* Keyboard focus ring grows out from the control. The resting state sets no outline style, so nothing shows until focus. */
+:where(a, button, input, select, textarea, summary) { outline-color: transparent; outline-offset: 0; }
 :where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #397ca6; outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+    :where(a, button, input, select, textarea, summary):focus-visible { transition: outline-offset 180ms var(--motion-ease-lux), outline-color 120ms ease, color 180ms ease, background-color 180ms ease, border-color 180ms ease; }
+}
 :where([lang='he']) { font-family: 'Times New Roman', serif; line-height: 1.7; }
 ::selection { background: #ead39a; color: #061d35; }
 html { scrollbar-color: rgba(11, 45, 87, 0.5) #f4efe3; }

@@ -54,8 +54,8 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
                             <dd class="zelle-tag-control">
                                 <code id="zelle-tag-value">{zelleTag}</code>
                                 <button type="button" class="zelle-copy-button" data-copy-zelle-tag data-zelle-tag={zelleTag}>
-                                    <i class="far fa-copy" aria-hidden="true"></i>
-                                    <span data-copy-label>Copy</span>
+                                    <span class="zelle-copy-face" data-copy-label><i class="far fa-copy" aria-hidden="true"></i>Copy</span>
+                                    <span class="zelle-copy-face" data-copy-done aria-hidden="true"><svg class="zelle-copy-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7" /></svg>Copied</span>
                                 </button>
                             </dd>
                         </div>
@@ -131,7 +131,7 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
             <details class="giving-disclosure">
                 <summary>
                     <span><i class="fas fa-money-check" aria-hidden="true"></i> <Editable field="donate.check-label">Giving by check</Editable></span>
-                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    <i class="disclosure-plus" aria-hidden="true"></i>
                 </summary>
                 <dl class="check-details">
                     <div>
@@ -148,7 +148,7 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
             <details class="giving-disclosure giving-disclosure-records" id="giving-records">
                 <summary>
                     <span><i class="fas fa-file-shield" aria-hidden="true"></i> <Editable field="donate.records-label">Giving records and special gifts</Editable></span>
-                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    <i class="disclosure-plus" aria-hidden="true"></i>
                 </summary>
                 <div class="records-copy">
                     <Editable field="donate.records-heading" as="h2">Giving acknowledgments and special contributions</Editable>
@@ -172,7 +172,7 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
         <details class="provider-legal-disclosure">
             <summary>
                 <span><i class="fas fa-circle-info" aria-hidden="true"></i> Provider notice</span>
-                <i class="fas fa-plus" aria-hidden="true"></i>
+                <i class="disclosure-plus" aria-hidden="true"></i>
             </summary>
             <p>Zelle® is a registered trademark of Early Warning Services, LLC. Kehilat Ohr HaTorah is not affiliated with, sponsored by, or endorsed by Early Warning Services, LLC.</p>
         </details>
@@ -472,49 +472,103 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
     }
 
     .zelle-copy-button {
-        display: inline-flex;
+        display: inline-grid;
         width: auto;
         min-width: 4.5rem;
         min-height: 44px;
         box-sizing: border-box;
         flex: 0 0 auto;
-        gap: 0.35rem;
         padding: 0.6rem 0.75rem;
         border: 1px solid color-mix(in srgb, var(--payment-accent) 45%, transparent);
         border-radius: 999px;
-        align-items: center;
-        justify-content: center;
+        place-items: center;
+        overflow: hidden;
         background: #ffffff;
         box-shadow: none;
         color: var(--payment-deep);
         font: 800 1.125rem/1 var(--font-body);
         cursor: pointer;
-        transition: background-color 180ms ease, color 180ms ease;
     }
 
-    .zelle-copy-button:hover {
-        background: var(--payment-deep);
-        color: #ffffff;
+    /* "Copy" and "Copied" share one grid cell; the inactive one waits below (or above) the clip. */
+    .zelle-copy-face {
+        display: inline-flex;
+        grid-area: 1 / 1;
+        gap: 0.35rem;
+        align-items: center;
     }
 
-    .zelle-copy-button i {
+    .zelle-copy-face i {
         margin: 0;
     }
 
-    /* Confirmation on the button itself: check and "Copied" for two seconds, one beat. */
+    .zelle-copy-face + .zelle-copy-face {
+        opacity: 0;
+        transform: translateY(130%);
+    }
+
+    .zelle-copy-check {
+        width: 1.125rem;
+        height: 1.125rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .zelle-copy-check path {
+        stroke-dasharray: 24;
+        stroke-dashoffset: 24;
+    }
+
+    /* Confirmation on the button itself: "Copied" rolls in with a drawn check for two seconds. */
     .zelle-copy-button.is-copied {
         border-color: #216b4b;
         background: #e6f2ec;
         color: #1c5c40;
     }
 
+    .zelle-copy-button.is-copied .zelle-copy-face:first-child {
+        opacity: 0;
+        transform: translateY(-130%);
+    }
+
+    .zelle-copy-button.is-copied .zelle-copy-face + .zelle-copy-face {
+        opacity: 1;
+        transform: none;
+    }
+
+    .zelle-copy-button.is-copied .zelle-copy-check path {
+        stroke-dashoffset: 0;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .zelle-copy-button:not(.is-copied):hover {
+            background: #eef3f9;
+        }
+    }
+
     @media (prefers-reduced-motion: no-preference) {
-        .zelle-copy-button.is-copied {
-            animation: zelle-copied 320ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1));
+        .zelle-copy-button {
+            transition:
+                background-color 240ms ease,
+                color 240ms ease,
+                border-color 240ms ease,
+                scale 560ms var(--motion-spring, ease-out);
         }
 
-        @keyframes zelle-copied {
-            40% { scale: 1.06; }
+        .zelle-copy-button:active {
+            scale: 0.94;
+            transition-duration: 240ms, 240ms, 240ms, 90ms;
+        }
+
+        .zelle-copy-face {
+            transition: transform 380ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)), opacity 180ms ease;
+        }
+
+        .zelle-copy-button.is-copied .zelle-copy-check path {
+            transition: stroke-dashoffset 320ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)) 140ms;
         }
     }
 
@@ -619,18 +673,89 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
         color: #9b731d;
     }
 
-    .giving-disclosure summary > .fa-plus {
+    .giving-disclosure summary {
+        border-radius: 0.85rem;
+    }
+
+    .giving-disclosure summary > .disclosure-plus {
+        width: 0.8rem;
+        height: 0.8rem;
         color: var(--giving-muted);
-        font-size: 0.65rem;
-        transition: transform 180ms ease;
     }
 
     .giving-disclosure[open] summary {
         border-bottom: 1px solid var(--giving-line);
     }
 
-    .giving-disclosure[open] summary > .fa-plus {
-        transform: rotate(45deg);
+    .giving-disclosure[open] summary {
+        border-radius: 0.85rem 0.85rem 0 0;
+    }
+
+    /* The plus folds into a minus: the vertical bar turns flat and fades out. */
+    .disclosure-plus {
+        position: relative;
+        display: block;
+        flex: 0 0 auto;
+    }
+
+    .disclosure-plus::before,
+    .disclosure-plus::after {
+        content: '';
+        position: absolute;
+        top: calc(50% - 1px);
+        right: 0;
+        left: 0;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+    }
+
+    .disclosure-plus::after {
+        transform: rotate(90deg);
+    }
+
+    details[open] > summary > .disclosure-plus::before {
+        transform: rotate(180deg);
+    }
+
+    details[open] > summary > .disclosure-plus::after {
+        opacity: 0;
+        transform: rotate(180deg);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .giving-disclosure summary:hover,
+        .provider-legal-disclosure summary:hover {
+            background: rgba(11, 45, 87, 0.045);
+        }
+    }
+
+    .giving-disclosure summary:active,
+    .provider-legal-disclosure summary:active {
+        background: rgba(11, 45, 87, 0.085);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .giving-disclosure summary,
+        .provider-legal-disclosure summary {
+            transition: background-color 160ms ease;
+        }
+
+        .disclosure-plus::before,
+        .disclosure-plus::after {
+            transition: transform 420ms var(--motion-spring, ease-out), opacity 200ms ease;
+        }
+
+        .payment-qr-link,
+        .payment-brand-mark {
+            transition: scale 560ms var(--motion-spring, ease-out);
+        }
+
+        .payment-qr-link:active,
+        .payment-brand-mark:active {
+            scale: 0.98;
+            transition-duration: 90ms;
+        }
     }
 
     .check-details {
@@ -728,13 +853,14 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
         align-items: center;
     }
 
-    .provider-legal-disclosure summary > .fa-plus {
-        font-size: 0.58rem;
-        transition: transform 180ms ease;
+    .provider-legal-disclosure summary {
+        padding: 0 0.75rem;
+        border-radius: 999px;
     }
 
-    .provider-legal-disclosure[open] summary > .fa-plus {
-        transform: rotate(45deg);
+    .provider-legal-disclosure summary > .disclosure-plus {
+        width: 0.65rem;
+        height: 0.65rem;
     }
 
     .donate-content .provider-legal-disclosure p {
@@ -819,9 +945,7 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
     @media (prefers-reduced-motion: reduce) {
         .payment-qr-frame,
         .provider-primary-action,
-        .giving-record-trigger,
-        .giving-disclosure summary > .fa-plus,
-        .provider-legal-disclosure summary > .fa-plus {
+        .giving-record-trigger {
             transition: none;
         }
 
@@ -837,22 +961,25 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
     const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-zelle-tag]');
     const copyStatus = document.querySelector<HTMLElement>('.zelle-copy-status');
     const tagElement = document.getElementById('zelle-tag-value');
-    const copyIcon = copyButton?.querySelector('i');
-    const copyLabel = copyButton?.querySelector<HTMLElement>('[data-copy-label]');
+    const copyFace = copyButton?.querySelector<HTMLElement>('[data-copy-label]');
+    const copiedFace = copyButton?.querySelector<HTMLElement>('[data-copy-done]');
     let copiedTimer = 0;
 
+    // Only the visible face is exposed to screen readers: "Copy", then "Copied".
+    function setCopied(copied: boolean) {
+        if (!copyButton || !copyFace || !copiedFace) return;
+        copyButton.classList.toggle('is-copied', copied);
+        copyFace.setAttribute('aria-hidden', String(copied));
+        if (copied) copiedFace.removeAttribute('aria-hidden');
+        else copiedFace.setAttribute('aria-hidden', 'true');
+    }
+
     function showCopied() {
-        if (!copyButton || !copyIcon || !copyLabel) return;
         window.clearTimeout(copiedTimer);
-        copyButton.classList.remove('is-copied');
-        void copyButton.offsetWidth; // restart the beat on a repeat copy
-        copyButton.classList.add('is-copied');
-        copyIcon.className = 'fas fa-check';
-        copyLabel.textContent = 'Copied';
+        setCopied(true);
         copiedTimer = window.setTimeout(() => {
-            copyButton.classList.remove('is-copied');
-            copyIcon.className = 'far fa-copy';
-            copyLabel.textContent = 'Copy';
+            setCopied(false);
+            if (copyStatus) copyStatus.textContent = '';
         }, 2000);
     }
 

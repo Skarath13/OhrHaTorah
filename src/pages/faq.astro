@@ -20,9 +20,12 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
             <button class="faq-question" type="button" aria-expanded="false">
                 <i class="fas fa-star-of-david faq-icon"></i>
                 <Editable field="faq.q-messianic-judaism.question">What is Messianic Judaism?</Editable>
+                <span class="faq-marker" aria-hidden="true"></span>
             </button>
-            <div class="faq-answer" hidden>
-                <Editable field="faq.q-messianic-judaism.answer" as="p">Messianic Judaism is a movement of Jewish people who believe that Yeshua (Jesus) is the promised Messiah of Israel, while maintaining Jewish identity, traditions, and observance of Torah.</Editable>
+            <div class="faq-answer" inert aria-hidden="true">
+                <div class="faq-answer-inner">
+                    <Editable field="faq.q-messianic-judaism.answer" as="p">Messianic Judaism is a movement of Jewish people who believe that Yeshua (Jesus) is the promised Messiah of Israel, while maintaining Jewish identity, traditions, and observance of Torah.</Editable>
+                </div>
             </div>
         </div>
 
@@ -30,9 +33,12 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
             <button class="faq-question" type="button" aria-expanded="false">
                 <i class="fas fa-users faq-icon"></i>
                 <Editable field="faq.q-need-jewish.question">Do I need to be Jewish to attend?</Editable>
+                <span class="faq-marker" aria-hidden="true"></span>
             </button>
-            <div class="faq-answer" hidden>
-                <Editable field="faq.q-need-jewish.answer" as="p">No. Jewish and non-Jewish people, interfaith couples, and families are welcome.</Editable>
+            <div class="faq-answer" inert aria-hidden="true">
+                <div class="faq-answer-inner">
+                    <Editable field="faq.q-need-jewish.answer" as="p">No. Jewish and non-Jewish people, interfaith couples, and families are welcome.</Editable>
+                </div>
             </div>
         </div>
 
@@ -40,9 +46,12 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
             <button class="faq-question" type="button" aria-expanded="false">
                 <i class="fas fa-synagogue faq-icon"></i>
                 <Editable field="faq.q-during-service.question">What should I expect during a service?</Editable>
+                <span class="faq-marker" aria-hidden="true"></span>
             </button>
-            <div class="faq-answer" hidden>
-                <Editable field="faq.q-during-service.answer" as="p">Our services include Messianic music, Hebrew and English prayer, Torah reading, and teaching. We explain the liturgy and customs as we go.</Editable>
+            <div class="faq-answer" inert aria-hidden="true">
+                <div class="faq-answer-inner">
+                    <Editable field="faq.q-during-service.answer" as="p">Our services include Messianic music, Hebrew and English prayer, Torah reading, and teaching. We explain the liturgy and customs as we go.</Editable>
+                </div>
             </div>
         </div>
 
@@ -50,9 +59,12 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
             <button class="faq-question" type="button" aria-expanded="false">
                 <i class="fas fa-menorah faq-icon"></i>
                 <Editable field="faq.q-holidays.question">Do you follow Jewish holidays and traditions?</Editable>
+                <span class="faq-marker" aria-hidden="true"></span>
             </button>
-            <div class="faq-answer" hidden>
-                <Editable field="faq.q-holidays.answer" as="p">Yes. We observe Shabbat and the Jewish holidays while recognizing Yeshua as our Messiah.</Editable>
+            <div class="faq-answer" inert aria-hidden="true">
+                <div class="faq-answer-inner">
+                    <Editable field="faq.q-holidays.answer" as="p">Yes. We observe Shabbat and the Jewish holidays while recognizing Yeshua as our Messiah.</Editable>
+                </div>
             </div>
         </div>
 
@@ -60,9 +72,12 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
             <button class="faq-question" type="button" aria-expanded="false">
                 <i class="fas fa-language faq-icon"></i>
                 <Editable field="faq.q-hebrew-required.question">Is Hebrew required?</Editable>
+                <span class="faq-marker" aria-hidden="true"></span>
             </button>
-            <div class="faq-answer" hidden>
-                <Editable field="faq.q-hebrew-required.answer" as="p">No. We pray and read in Hebrew and English, with transliteration and explanations for visitors.</Editable>
+            <div class="faq-answer" inert aria-hidden="true">
+                <div class="faq-answer-inner">
+                    <Editable field="faq.q-hebrew-required.answer" as="p">No. We pray and read in Hebrew and English, with transliteration and explanations for visitors.</Editable>
+                </div>
             </div>
         </div>
 
@@ -70,9 +85,12 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
             <button class="faq-question" type="button" aria-expanded="false">
                 <i class="fas fa-scroll faq-icon"></i>
                 <Editable field="faq.q-torah.question">What is the Torah?</Editable>
+                <span class="faq-marker" aria-hidden="true"></span>
             </button>
-            <div class="faq-answer" hidden>
-                <Editable field="faq.q-torah.answer" as="p">The Torah is the first five books of the Bible (Genesis through Deuteronomy), containing God's instructions for living. We believe Torah remains relevant for believers today.</Editable>
+            <div class="faq-answer" inert aria-hidden="true">
+                <div class="faq-answer-inner">
+                    <Editable field="faq.q-torah.answer" as="p">The Torah is the first five books of the Bible (Genesis through Deuteronomy), containing God's instructions for living. We believe Torah remains relevant for believers today.</Editable>
+                </div>
             </div>
         </div>
 
@@ -80,9 +98,12 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
             <button class="faq-question" type="button" aria-expanded="false">
                 <i class="fas fa-balance-scale faq-icon"></i>
                 <Editable field="faq.q-vs-christianity.question">How is Messianic Judaism different from Christianity?</Editable>
+                <span class="faq-marker" aria-hidden="true"></span>
             </button>
-            <div class="faq-answer" hidden>
-                <Editable field="faq.q-vs-christianity.answer" as="p">We believe Yeshua is the Messiah while remaining rooted in Jewish identity, worship, and practice.</Editable>
+            <div class="faq-answer" inert aria-hidden="true">
+                <div class="faq-answer-inner">
+                    <Editable field="faq.q-vs-christianity.answer" as="p">We believe Yeshua is the Messiah while remaining rooted in Jewish identity, worship, and practice.</Editable>
+                </div>
             </div>
         </div>
 
@@ -90,9 +111,12 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
             <button class="faq-question" type="button" aria-expanded="false">
                 <i class="fas fa-tshirt faq-icon"></i>
                 <Editable field="faq.q-what-to-wear.question">What should I wear to services?</Editable>
+                <span class="faq-marker" aria-hidden="true"></span>
             </button>
-            <div class="faq-answer" hidden>
-                <Editable field="faq.q-what-to-wear.answer" as="p">Come in casual or semi-formal clothing. Men may wear a kippah, but visitors are not required to do so.</Editable>
+            <div class="faq-answer" inert aria-hidden="true">
+                <div class="faq-answer-inner">
+                    <Editable field="faq.q-what-to-wear.answer" as="p">Come in casual or semi-formal clothing. Men may wear a kippah, but visitors are not required to do so.</Editable>
+                </div>
             </div>
         </div>
 
@@ -100,9 +124,12 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
             <button class="faq-question" type="button" aria-expanded="false">
                 <i class="fas fa-child faq-icon"></i>
                 <Editable field="faq.q-children.question">Can children attend?</Editable>
+                <span class="faq-marker" aria-hidden="true"></span>
             </button>
-            <div class="faq-answer" hidden>
-                <Editable field="faq.q-children.answer" as="p">Children are welcome. We are planning a Shabbat School as the congregation grows, and families are welcome in our services.</Editable>
+            <div class="faq-answer" inert aria-hidden="true">
+                <div class="faq-answer-inner">
+                    <Editable field="faq.q-children.answer" as="p">Children are welcome. We are planning a Shabbat School as the congregation grows, and families are welcome in our services.</Editable>
+                </div>
             </div>
         </div>
 
@@ -110,9 +137,12 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
             <button class="faq-question" type="button" aria-expanded="false">
                 <i class="fas fa-graduation-cap faq-icon"></i>
                 <Editable field="faq.q-learn-more.question">How can I learn more?</Editable>
+                <span class="faq-marker" aria-hidden="true"></span>
             </button>
-            <div class="faq-answer" hidden>
-                <Editable field="faq.q-learn-more.answer" as="p">Attend a Shabbat service, speak with Rabbi Charles, or contact us with your questions.</Editable>
+            <div class="faq-answer" inert aria-hidden="true">
+                <div class="faq-answer-inner">
+                    <Editable field="faq.q-learn-more.answer" as="p">Attend a Shabbat service, speak with Rabbi Charles, or contact us with your questions.</Editable>
+                </div>
             </div>
         </div>
     </div>
@@ -131,10 +161,13 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
         answer.id = `faq-answer-${index + 1}`;
         question.setAttribute('aria-controls', answer.id);
 
+        // A closed answer stays in the layout (at zero height) so it can glide open and shut;
+        // inert and aria-hidden keep it out of the tab order and away from assistive tech.
         const setOpen = (open: boolean) => {
             item.classList.toggle('active', open);
             question.setAttribute('aria-expanded', String(open));
-            answer.hidden = !open;
+            answer.inert = !open;
+            answer.setAttribute('aria-hidden', String(!open));
         };
 
         question.addEventListener('click', () => {
@@ -146,7 +179,10 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
                 const otherAnswer = otherItem.querySelector<HTMLElement>('.faq-answer');
                 otherItem.classList.remove('active');
                 otherQuestion?.setAttribute('aria-expanded', 'false');
-                if (otherAnswer) otherAnswer.hidden = true;
+                if (otherAnswer) {
+                    otherAnswer.inert = true;
+                    otherAnswer.setAttribute('aria-hidden', 'true');
+                }
             });
 
             setOpen(willOpen);
@@ -172,7 +208,6 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
         border: 1px solid var(--gray-200);
         border-radius: 8px;
         overflow: hidden;
-        transition: all 0.3s ease;
     }
 
     .faq-item:hover {
@@ -185,7 +220,6 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
         padding: 20px;
         cursor: pointer;
         background: var(--gray-100);
-        transition: background 0.3s ease;
     }
 
     .faq-question:hover {
@@ -206,33 +240,9 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
         flex: 1;
     }
 
-    .faq-question::after {
-        width: 0.55rem;
-        height: 0.55rem;
-        border-right: 2px solid var(--text-secondary);
-        border-bottom: 2px solid var(--text-secondary);
-        content: '';
-        transform: rotate(45deg);
-        transition: transform 0.3s ease;
-    }
-
-    .faq-item.active .faq-question::after {
-        transform: rotate(225deg);
-    }
-
-    .faq-answer {
-        max-height: 0;
-        overflow: hidden;
-        transition: max-height 0.3s ease;
-    }
-
-    .faq-item.active .faq-answer {
-        max-height: 500px;
-    }
-
+    /* The indent lives on the paragraph's margin (interior.css), so the row can close to zero height. */
     .faq-answer p {
         padding: 20px;
-        margin: 0;
         background: white;
         color: var(--text-secondary);
         line-height: 1.6;

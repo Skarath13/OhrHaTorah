@@ -78,7 +78,9 @@ const updateRequestId = crypto.randomUUID();
                     )}
                     <p id="newsletter-privacy" class="newsletter-privacy">Cloudflare-protected. The optional phone field does not authorize texts or automated calls.</p>
                     <button type="submit" class="newsletter-btn-full" disabled={!turnstileSiteKey}>
-                        Request weekly emails <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        <span class="newsletter-btn-face">Request weekly emails <span class="icon-swap" aria-hidden="true"><i class="fas fa-arrow-right"></i><i class="fas fa-arrow-right"></i></span></span>
+                        <span class="newsletter-btn-face" aria-hidden="true"><span class="newsletter-btn-spinner"></span> Sending</span>
+                        <span class="newsletter-btn-face" aria-hidden="true"><svg class="newsletter-btn-check" viewBox="0 0 24 24" focusable="false"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Request received</span>
                     </button>
                     <p id="newsletter-status" class="form-status" role="status" aria-live="polite"></p>
                 </form>
@@ -171,8 +173,18 @@ const updateRequestId = crypto.randomUUID();
     const backToTopButton = document.getElementById('backToTop');
 
     if (backToTopButton) {
+        // The ring around the button fills with reading progress (--p, 0-100), written once per frame.
+        let backToTopProgressFrame = 0;
+        const writeBackToTopProgress = () => {
+            backToTopProgressFrame = 0;
+            const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0;
+            backToTopButton.style.setProperty('--p', progress.toFixed(1));
+        };
+
         const syncBackToTopVisibility = () => {
             backToTopButton.classList.toggle('visible', window.scrollY > 300);
+            if (!backToTopProgressFrame) backToTopProgressFrame = window.requestAnimationFrame(writeBackToTopProgress);
         };
 
         window.addEventListener('scroll', syncBackToTopVisibility, { passive: true });
@@ -190,6 +202,19 @@ const updateRequestId = crypto.randomUUID();
     // Email-updates request submission
     const newsletterForm = document.getElementById('newsletter-form');
     const statusEl = document.getElementById('newsletter-status');
+    // The submit button shows progress itself ("sending", then "sent"); the status line stays the spoken record.
+    const NEWSLETTER_SENT_MS = 4000;
+    let newsletterSentTimer = 0;
+
+    function setNewsletterButtonState(button: Element | null, state: 'sending' | 'sent' | null) {
+        if (!(button instanceof HTMLButtonElement)) return;
+        window.clearTimeout(newsletterSentTimer);
+        if (state) button.dataset.state = state;
+        else delete button.dataset.state;
+        if (state === 'sent') {
+            newsletterSentTimer = window.setTimeout(() => { delete button.dataset.state; }, NEWSLETTER_SENT_MS);
+        }
+    }
 
     if (newsletterForm instanceof HTMLFormElement && statusEl) {
         newsletterForm.addEventListener('submit', async function(e) {
@@ -207,6 +232,7 @@ const updateRequestId = crypto.randomUUID();
             statusEl.textContent = 'Sending your request…';
             statusEl.className = 'form-status loading';
             if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = true;
+            setNewsletterButtonState(submitBtn, 'sending');
 
             try {
                 const response = await fetch(this.action, {
@@ -231,6 +257,7 @@ const updateRequestId = crypto.randomUUID();
                 if (response.ok && data?.success) {
                     statusEl.textContent = 'Your update request was received.';
                     statusEl.className = 'form-status success';
+                    setNewsletterButtonState(submitBtn, 'sent');
                     newsletterForm.reset();
                     const requestIdInput = newsletterForm.elements.namedItem('submissionId');
                     if (requestIdInput instanceof HTMLInputElement) requestIdInput.value = crypto.randomUUID();
@@ -239,10 +266,12 @@ const updateRequestId = crypto.randomUUID();
                         ? 'Please wait a little while before trying again.'
                         : 'We could not receive your request. Please try again.');
                     statusEl.className = 'form-status error';
+                    setNewsletterButtonState(submitBtn, null);
                 }
             } catch (error) {
                 statusEl.textContent = 'We could not receive your request. Please try again.';
                 statusEl.className = 'form-status error';
+                setNewsletterButtonState(submitBtn, null);
             } finally {
                 if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = false;
                 if (newsletterTurnstileWidgetId !== null) {

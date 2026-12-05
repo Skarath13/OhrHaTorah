@@ -12,6 +12,12 @@
 .editorial-page .action-link:hover { background: #164770; }
 .editorial-page .action-link.secondary { color: #0b2d57; background: transparent; }
 .editorial-page .text-link { display: inline-flex; align-items: center; gap: .7rem; min-height: 48px; color: #0b2d57; font-size: 1.125rem; font-weight: 650; text-underline-offset: .25em; }
+/* A 2px rule draws in under the label from the left and retracts to the right; the color stays navy until pressed.
+   Only links whose label is its own element get it (one line, or a short wrap that keeps one rule under the label). */
+.editorial-page .text-link > span:first-child { background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 2px; }
+.editorial-page .text-link:active { color: var(--interior-gold-deep, #866622); }
+@media (hover: hover) and (pointer: fine) { .editorial-page .text-link:hover > span:first-child { background-position: 0 100%; background-size: 100% 2px; } }
+@media (prefers-reduced-motion: no-preference) { .editorial-page .text-link > span:first-child { transition: background-size 320ms var(--motion-ease-lux); } }
 .editorial-page a > .fa-arrow-up-right-from-square { font-size: .8em; }
 .interior-shell .interior-page .editorial-link-list { display: grid; list-style: none; margin: 0; padding: 0; }
 .interior-shell .interior-page .editorial-link-list li { margin: 0; border-bottom: 1px solid var(--editorial-line); }

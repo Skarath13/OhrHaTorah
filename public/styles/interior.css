@@ -873,22 +873,6 @@
     cursor: pointer;
 }
 
-.interior-shell .interior-page .page-body :where(.faq-question)::after {
-    content: '+';
-    position: absolute;
-    top: 50%;
-    right: 1.45rem;
-    color: var(--interior-gold);
-    font-family: var(--font-display);
-    font-size: 1.55rem;
-    line-height: 1;
-    transform: translateY(-50%);
-}
-
-.interior-shell .interior-page .page-body :where(.faq-item.active .faq-question)::after {
-    content: '−';
-}
-
 .interior-shell .interior-page .page-body :where(.faq-icon) {
     width: 1.25rem;
     margin: 0;
@@ -904,19 +888,108 @@
     line-height: 1.3;
 }
 
+.interior-shell .interior-page .page-body :where(.faq-question):active {
+    background: rgba(11, 45, 87, 0.04);
+}
+
+/* One marker: two bars that fold from + into − as the answer opens. */
+.interior-shell .interior-page .page-body :where(.faq-marker) {
+    position: absolute;
+    top: 50%;
+    right: 1.45rem;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    pointer-events: none;
+}
+
+.interior-shell .interior-page .page-body :where(.faq-marker)::before,
+.interior-shell .interior-page .page-body :where(.faq-marker)::after {
+    position: absolute;
+    top: 6px;
+    right: 0;
+    left: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--interior-gold);
+    content: '';
+}
+
+.interior-shell .interior-page .page-body :where(.faq-marker)::after {
+    transform: rotate(90deg);
+}
+
+.interior-shell .interior-page .page-body :where(.faq-item.active .faq-marker)::before {
+    transform: rotate(180deg);
+}
+
+.interior-shell .interior-page .page-body :where(.faq-item.active .faq-marker)::after {
+    opacity: 0;
+    transform: rotate(180deg);
+}
+
+.interior-shell .interior-page .page-body :where(.faq-item.active .faq-icon) {
+    transform: rotate(30deg) scale(1.1);
+}
+
+/* A closed answer keeps a zero-height row (faq.astro marks it inert and aria-hidden),
+   so it can glide open and shut instead of appearing in one frame. */
 .interior-shell .interior-page .page-body :where(.faq-answer) {
-    display: none;
-    padding: 0 1.5rem 1.6rem 3.65rem;
+    display: grid;
+    grid-template-rows: 0fr;
     border: 0;
     background: transparent;
 }
 
 .interior-shell .interior-page .page-body :where(.faq-item.active .faq-answer) {
-    display: block;
+    grid-template-rows: 1fr;
 }
 
-.interior-shell .interior-page .page-body :where(.faq-answer p) {
-    margin: 0;
+.interior-shell .interior-page .page-body :where(.faq-answer-inner) {
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.interior-shell .interior-page .page-body :where(.faq-item.active .faq-answer-inner) {
+    opacity: 1;
+    visibility: visible;
+}
+
+.interior-shell .interior-page .page-body :where(.faq-answer-inner > *) {
+    margin: 0 1.5rem 1.6rem 3.65rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .interior-shell .interior-page .page-body :where(.faq-question) {
+        transition: background-color 180ms ease;
+    }
+
+    .interior-shell .interior-page .page-body :where(.faq-marker)::before,
+    .interior-shell .interior-page .page-body :where(.faq-marker)::after {
+        transition: transform 420ms var(--motion-spring, ease-out), opacity 200ms ease;
+    }
+
+    .interior-shell .interior-page .page-body :where(.faq-icon) {
+        transition: transform 520ms var(--motion-spring, ease-out);
+    }
+
+    .interior-shell .interior-page .page-body :where(.faq-answer) {
+        transition: grid-template-rows 260ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .interior-shell .interior-page .page-body :where(.faq-item.active .faq-answer) {
+        transition: grid-template-rows 380ms var(--motion-ease-lux);
+    }
+
+    .interior-shell .interior-page .page-body :where(.faq-answer-inner) {
+        transition: opacity 160ms ease, visibility 0s linear 260ms;
+    }
+
+    .interior-shell .interior-page .page-body :where(.faq-item.active .faq-answer-inner) {
+        transition: opacity 300ms ease 90ms, visibility 0s;
+    }
 }
 
 .interior-shell .interior-page .page-body :where(.ministries-list) {
@@ -1324,8 +1397,8 @@
         padding: 1.25rem 3.25rem 1.25rem 1.15rem;
     }
 
-    .interior-shell .interior-page .page-body :where(.faq-answer) {
-        padding: 0 1.15rem 1.35rem;
+    .interior-shell .interior-page .page-body :where(.faq-answer-inner > *) {
+        margin: 0 1.15rem 1.35rem;
     }
 
     .interior-shell .interior-page .page-body :where(.contact-box) {

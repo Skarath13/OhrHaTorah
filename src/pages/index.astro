@@ -71,7 +71,7 @@ import EditableImage from '../components/content/EditableImage.astro';
                     <div class="home-hero-actions" aria-label="Plan a visit">
                         <a class="home-button home-button-primary" href="#location">
                             <Editable field="home.hero-cta-visit" as="span">Plan Your Visit</Editable>
-                            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            <span class="icon-swap" aria-hidden="true"><i class="fas fa-arrow-right"></i><i class="fas fa-arrow-right"></i></span>
                         </a>
                         <a
                             class="home-button home-button-secondary"
@@ -80,7 +80,7 @@ import EditableImage from '../components/content/EditableImage.astro';
                             rel="noopener noreferrer"
                         >
                             <Editable field="home.hero-cta-directions" as="span">Get Directions</Editable>
-                            <i class="fas fa-up-right-from-square" aria-hidden="true"></i>
+                            <span class="icon-swap" data-dir="up-right" aria-hidden="true"><i class="fas fa-up-right-from-square"></i><i class="fas fa-up-right-from-square"></i></span>
                         </a>
                     </div>
                 </div>
@@ -144,12 +144,12 @@ import EditableImage from '../components/content/EditableImage.astro';
                         <div class="home-umjc-links">
                             <a class="home-text-link" href="https://www.umjc.org/" target="_blank" rel="noopener noreferrer">
                                 <Editable field="home.umjc-link-visit" as="span">Visit the UMJC</Editable>
-                                <i class="fas fa-up-right-from-square" aria-hidden="true"></i>
+                                <span class="icon-swap" data-dir="up-right" aria-hidden="true"><i class="fas fa-up-right-from-square"></i><i class="fas fa-up-right-from-square"></i></span>
                                 <span class="visually-hidden"> (opens in a new tab)</span>
                             </a>
                             <a class="home-text-link" href="https://www.umjc.org/statement-of-faith" target="_blank" rel="noopener noreferrer">
                                 <Editable field="home.umjc-link-faith" as="span">UMJC Statement of Faith</Editable>
-                                <i class="fas fa-up-right-from-square" aria-hidden="true"></i>
+                                <span class="icon-swap" data-dir="up-right" aria-hidden="true"><i class="fas fa-up-right-from-square"></i><i class="fas fa-up-right-from-square"></i></span>
                                 <span class="visually-hidden"> (opens in a new tab)</span>
                             </a>
                         </div>
@@ -158,11 +158,11 @@ import EditableImage from '../components/content/EditableImage.astro';
                     <div class="home-about-actions">
                         <a class="home-text-link" href="/about">
                             <Editable field="home.about-link-learn" as="span">Learn more about us</Editable>
-                            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            <span class="icon-swap" aria-hidden="true"><i class="fas fa-arrow-right"></i><i class="fas fa-arrow-right"></i></span>
                         </a>
                         <a class="home-text-link" href="/umjc">
                             <Editable field="home.about-link-umjc" as="span">Our UMJC membership</Editable>
-                            <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            <span class="icon-swap" aria-hidden="true"><i class="fas fa-arrow-right"></i><i class="fas fa-arrow-right"></i></span>
                         </a>
                     </div>
                 </div>
@@ -258,7 +258,7 @@ import EditableImage from '../components/content/EditableImage.astro';
                             class="home-text-link"
                         >
                             <Editable field="home.map-link" as="span">Open directions</Editable>
-                            <i class="fas fa-up-right-from-square" aria-hidden="true"></i>
+                            <span class="icon-swap" data-dir="up-right" aria-hidden="true"><i class="fas fa-up-right-from-square"></i><i class="fas fa-up-right-from-square"></i></span>
                         </a>
                     </article>
 
@@ -326,7 +326,7 @@ import EditableImage from '../components/content/EditableImage.astro';
                             <Editable field="home.torah-club-text" as="p">Torah Club, from First Fruits of Zion, is a weekly small-group Bible study. Use their club finder to locate a club near you.</Editable>
                             <a class="home-text-link" href="https://ffoz.org/torahclub/clubfinder" target="_blank" rel="noopener noreferrer">
                                 <Editable field="home.torah-club-link" as="span">Find a Torah Club</Editable>
-                                <i class="fas fa-up-right-from-square" aria-hidden="true"></i>
+                                <span class="icon-swap" data-dir="up-right" aria-hidden="true"><i class="fas fa-up-right-from-square"></i><i class="fas fa-up-right-from-square"></i></span>
                                 <span class="visually-hidden"> (opens in a new tab)</span>
                             </a>
                         </aside>
@@ -550,5 +550,30 @@ import EditableImage from '../components/content/EditableImage.astro';
 
         reducedMotion.addEventListener('change', syncHomeMotion);
         syncHomeMotion();
+
+        // Identity rows: on desktop pointers one highlight glides between rows instead of each row fading its own.
+        const identityLinks = document.querySelector<HTMLElement>('.home-identity-links');
+        const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+        if (identityLinks) {
+            const highlight = document.createElement('span');
+            highlight.className = 'home-identity-highlight';
+            highlight.setAttribute('aria-hidden', 'true');
+            identityLinks.prepend(highlight);
+            identityLinks.addEventListener('pointerover', (event) => {
+                const row = (event.target as Element).closest<HTMLElement>('.home-identity-links a');
+                if (!row || !finePointer.matches) return;
+                const entering = !identityLinks.classList.contains('has-travelling-highlight');
+                // Arriving from outside the list, the highlight appears in place rather than sliding in.
+                if (entering) highlight.style.transition = 'none';
+                highlight.style.height = `${row.offsetHeight}px`;
+                highlight.style.transform = `translateY(${row.offsetTop}px)`;
+                if (entering) {
+                    void highlight.offsetHeight;
+                    highlight.style.transition = '';
+                }
+                identityLinks.classList.add('has-travelling-highlight');
+            });
+            identityLinks.addEventListener('pointerleave', () => identityLinks.classList.remove('has-travelling-highlight'));
+        }
     </script>
 </BaseLayout>

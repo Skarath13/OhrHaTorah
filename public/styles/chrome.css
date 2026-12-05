@@ -58,14 +58,17 @@ html.mobile-nav-open body {
         color: var(--site-chrome-ink) !important;
         box-shadow: -18px 0 50px rgba(6, 29, 53, 0.28) !important;
         z-index: 2000;
+        /* Vertical scrolling stays native; horizontal moves reach the swipe-to-close script. */
+        touch-action: pan-y;
     }
 
     .mobile-nav-dialog[open] {
         display: grid !important;
     }
 
+    /* --mobile-nav-drag-fade (0-1) is set while the drawer is dragged closed. */
     .mobile-nav-dialog::backdrop {
-        background: rgba(6, 29, 53, 0.58);
+        background: rgba(6, 29, 53, calc(0.58 * var(--mobile-nav-drag-fade, 1)));
     }
 
     /* The drawer slides in from the edge its button sits on and leaves the same
@@ -101,12 +104,40 @@ html.mobile-nav-open body {
         }
 
         .mobile-nav-dialog[open]::backdrop {
-            background: rgba(6, 29, 53, 0.58);
+            background: rgba(6, 29, 53, calc(0.58 * var(--mobile-nav-drag-fade, 1)));
         }
 
         @starting-style {
             .mobile-nav-dialog[open]::backdrop { background: rgba(6, 29, 53, 0); }
         }
+
+        /* Swipe to close: the drawer follows the finger, then springs back if kept. */
+        .mobile-nav-dialog[open][data-dragging],
+        .mobile-nav-dialog[open][data-dragging]::backdrop {
+            transition: none;
+        }
+
+        .mobile-nav-dialog[open][data-drag-settling] {
+            transition:
+                transform 420ms var(--motion-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+                overlay 260ms allow-discrete,
+                display 260ms allow-discrete;
+        }
+
+        /* Section rows arrive 34ms apart; they stay clickable while they do. */
+        .mobile-nav-dialog[open] .mobile-nav-list > * {
+            animation:
+                chrome-mnav-row-fade 220ms ease both,
+                chrome-mnav-row-slide 380ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)) both;
+            animation-delay: calc(80ms + var(--mobile-nav-row, 0) * 34ms);
+        }
+
+        .mobile-nav-list > :nth-child(2) { --mobile-nav-row: 1; }
+        .mobile-nav-list > :nth-child(3) { --mobile-nav-row: 2; }
+        .mobile-nav-list > :nth-child(4) { --mobile-nav-row: 3; }
+        .mobile-nav-list > :nth-child(5) { --mobile-nav-row: 4; }
+        .mobile-nav-list > :nth-child(6) { --mobile-nav-row: 5; }
+        .mobile-nav-list > :nth-child(7) { --mobile-nav-row: 6; }
 
         /* Sections open and close together, so the list below moves instead of jumping. */
         @supports (interpolate-size: allow-keywords) and selector(::details-content) {
@@ -576,8 +607,9 @@ html.mobile-nav-open body {
         border-bottom: 0 !important;
     }
 
-    .site-navigation-shell .dropdown-content a:hover,
-    .site-navigation-shell .dropdown-content a:focus-visible {
+    /* Without the script each row lights itself; with it one highlight travels (below). */
+    .site-navigation-shell .nav-container:not([data-nav-enhanced]) .dropdown-content a:hover,
+    .site-navigation-shell .nav-container:not([data-nav-enhanced]) .dropdown-content a:focus-visible {
         background: rgba(255, 255, 255, 0.72) !important;
         transform: none !important;
     }
@@ -686,6 +718,84 @@ html.mobile-nav-open body {
 @media (min-width: 1360px) and (prefers-reduced-motion: reduce) {
     .site-navigation-shell .nav-container[data-nav-enhanced] .dropdown::after {
         transition: none !important;
+    }
+}
+
+/* Travelling highlights. One bar under the tabs takes the hovered, open, focused
+   or current tab's colour; one highlight per open menu sits behind the hovered
+   or focused row. Navigation.astro sets the positions (--nav-bar-x/-w/-color on
+   the tab list, --nav-row-y/-h on the panel) and the states: "snap" places a
+   highlight without gliding, "on" glides it. Reduced motion never glides. */
+@media (min-width: 1360px) {
+    .site-navigation-shell .nav-container[data-nav-enhanced] .nav-links {
+        position: relative !important;
+    }
+
+    .site-navigation-shell .nav-container[data-nav-enhanced] .nav-links > li:is(:hover, :focus-within, .active) {
+        box-shadow: none !important;
+    }
+
+    .site-navigation-shell .nav-container[data-nav-enhanced] .nav-links::after {
+        content: "";
+        position: absolute;
+        z-index: 2;
+        bottom: 0;
+        left: 0;
+        width: var(--nav-bar-w, 0px);
+        height: 3px;
+        background-color: var(--nav-bar-color, transparent);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(var(--nav-bar-x, 0px));
+    }
+
+    .site-navigation-shell .nav-container[data-nav-enhanced] .nav-links[data-nav-bar]::after {
+        opacity: 1;
+    }
+
+    .site-navigation-shell .nav-container[data-nav-enhanced] .dropdown-content a {
+        position: relative;
+        z-index: 1;
+    }
+
+    .site-navigation-shell .nav-container[data-nav-enhanced] .dropdown-content::before {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        top: 0;
+        right: 0.4rem;
+        left: 0.4rem;
+        height: var(--nav-row-h, 48px);
+        border-radius: 0.35rem;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: 0 1px 0 rgba(6, 29, 53, 0.08);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(var(--nav-row-y, 0px));
+    }
+
+    .site-navigation-shell .nav-container[data-nav-enhanced] .dropdown-content[data-nav-row]::before {
+        opacity: 1;
+    }
+}
+
+@media (min-width: 1360px) and (prefers-reduced-motion: no-preference) {
+    .site-navigation-shell .nav-container[data-nav-enhanced] .nav-links::after,
+    .site-navigation-shell .nav-container[data-nav-enhanced] .dropdown-content::before {
+        transition: opacity 160ms ease;
+    }
+
+    .site-navigation-shell .nav-container[data-nav-enhanced] .nav-links[data-nav-bar='on']::after {
+        transition:
+            transform 380ms var(--motion-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+            background-color 220ms ease,
+            opacity 160ms ease;
+    }
+
+    .site-navigation-shell .nav-container[data-nav-enhanced] .dropdown-content[data-nav-row='on']::before {
+        transition:
+            transform 380ms var(--motion-spring, cubic-bezier(0.22, 1, 0.36, 1)),
+            opacity 160ms ease;
     }
 }
 
@@ -1344,7 +1454,7 @@ body .site-footer .newsletter-form-expanded .newsletter-field > input::placehold
 }
 
 body .site-footer .newsletter-btn-full {
-    display: inline-flex !important;
+    display: inline-grid !important;
     width: 100% !important;
     min-height: 46px !important;
     margin: 0 !important;
@@ -1352,8 +1462,8 @@ body .site-footer .newsletter-btn-full {
     border: 1px solid var(--site-chrome-gold) !important;
     border-radius: 0.45rem !important;
     align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
+    justify-items: center;
+    overflow: hidden;
     background: var(--site-chrome-gold) !important;
     color: var(--site-chrome-navy) !important;
     font-size: 1rem !important;
@@ -1366,6 +1476,135 @@ body .site-footer .newsletter-btn-full {
 body .site-footer .newsletter-btn-full:disabled {
     cursor: not-allowed;
     opacity: 0.62;
+}
+
+/* The button carries its own progress: three stacked faces in one grid cell,
+   chosen by data-state ("sending", "sent") from Footer.astro. */
+body .site-footer .newsletter-btn-full > .newsletter-btn-face {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+body .site-footer .newsletter-btn-full > .newsletter-btn-face:nth-child(n + 2),
+body .site-footer .newsletter-btn-full[data-state] > .newsletter-btn-face:first-child,
+body .site-footer .newsletter-btn-full[data-state='sent'] > .newsletter-btn-face:nth-child(2) {
+    opacity: 0;
+    transform: translateY(-120%);
+}
+
+body .site-footer .newsletter-btn-full > .newsletter-btn-face:nth-child(n + 2) {
+    transform: translateY(120%);
+}
+
+body .site-footer .newsletter-btn-full[data-state='sending'] > .newsletter-btn-face:nth-child(2),
+body .site-footer .newsletter-btn-full[data-state='sent'] > .newsletter-btn-face:nth-child(3) {
+    opacity: 1;
+    transform: none;
+}
+
+body .site-footer .newsletter-btn-full[data-state='sending']:disabled {
+    cursor: progress;
+    opacity: 1;
+}
+
+body .site-footer .newsletter-btn-full[data-state='sent'] {
+    border-color: #4ade80 !important;
+    background: #123f2c !important;
+    color: #d9fbe7 !important;
+}
+
+body .site-footer .newsletter-btn-spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgba(6, 29, 53, 0.25);
+    border-top-color: var(--site-chrome-navy);
+    border-radius: 50%;
+}
+
+body .site-footer .newsletter-btn-check {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+body .site-footer .newsletter-btn-check path {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+}
+
+body .site-footer .newsletter-btn-full[data-state='sent'] .newsletter-btn-check path {
+    stroke-dashoffset: 0;
+}
+
+/* The button shows progress now, so the status line no longer pulses. */
+body .site-footer #newsletter-status.loading {
+    animation: none;
+}
+
+/* Arrow hand-off (motion.css .icon-swap); the arrow sits one level down here,
+   and the legacy hover lift and arrow nudge in style.css are retired. */
+body .site-footer .newsletter-btn-full:hover {
+    transform: none;
+}
+
+body .site-footer .newsletter-btn-full .icon-swap > :first-child {
+    transform: none;
+}
+
+body .site-footer .newsletter-btn-full .icon-swap > :last-child {
+    transform: translateX(-140%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    body .site-footer .newsletter-btn-full:hover:not(:disabled) .icon-swap > :first-child {
+        transform: translateX(140%);
+    }
+
+    body .site-footer .newsletter-btn-full:hover:not(:disabled) .icon-swap > :last-child {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    body .site-footer .newsletter-btn-full {
+        transition:
+            background-color 260ms ease,
+            border-color 260ms ease,
+            color 260ms ease,
+            scale 560ms var(--motion-spring, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+
+    body .site-footer .newsletter-btn-full:active:not(:disabled) {
+        scale: 0.97;
+        transition-duration: 260ms, 260ms, 260ms, 90ms;
+    }
+
+    body .site-footer .newsletter-btn-full .icon-swap > i {
+        transition: transform 340ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+
+    body .site-footer .newsletter-btn-full > .newsletter-btn-face {
+        transition: transform 360ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)), opacity 200ms ease;
+    }
+
+    body .site-footer .newsletter-btn-full[data-state='sent'] .newsletter-btn-check path {
+        transition: stroke-dashoffset 320ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)) 140ms;
+    }
+
+    body .site-footer .newsletter-btn-full[data-state='sending'] .newsletter-btn-spinner {
+        animation: chrome-newsletter-spin 0.8s linear infinite;
+    }
+
+    /* The confirmation slides in beneath the button instead of blinking. */
+    body .site-footer #newsletter-status.success {
+        animation: chrome-status-arrive 320ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)) both;
+    }
 }
 
 body .site-footer .newsletter-turnstile {
@@ -1424,6 +1663,106 @@ body .site-footer .newsletter-form-expanded .newsletter-consent input[type='chec
     outline-offset: 3px;
 }
 
+/* Keyboard focus on the sign-up fields: a gold ring that grows out from the
+   field (style.css removes the outline and the rule above removes the shadow). */
+body .site-footer .newsletter-form-expanded .newsletter-field > input {
+    outline: 3px none #e6c978 !important;
+    outline-offset: 0;
+}
+
+body .site-footer .newsletter-form-expanded .newsletter-field > input:focus-visible {
+    outline-style: solid !important;
+    outline-offset: 3px;
+}
+
+/* Consent box: the native checkbox stays in place (name, validation, focus);
+   it fills gold and its tick is drawn by two strokes, short then long. */
+body .site-footer .newsletter-form-expanded .newsletter-consent input[type='checkbox'] {
+    position: relative;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+body .site-footer .newsletter-form-expanded .newsletter-consent input[type='checkbox']:checked {
+    border-color: var(--site-chrome-gold) !important;
+    background: var(--site-chrome-gold) !important;
+}
+
+body .site-footer .newsletter-consent input[type='checkbox']::before,
+body .site-footer .newsletter-consent input[type='checkbox']::after {
+    content: "";
+    position: absolute;
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--site-chrome-navy);
+    transform-origin: 0 50%;
+}
+
+body .site-footer .newsletter-consent input[type='checkbox']::before {
+    top: 9px;
+    left: 3.5px;
+    width: 6.6px;
+    transform: rotate(45deg) scaleX(0);
+}
+
+body .site-footer .newsletter-consent input[type='checkbox']::after {
+    top: 13.05px;
+    left: 7.55px;
+    width: 12.4px;
+    transform: rotate(-46.5deg) scaleX(0);
+}
+
+body .site-footer .newsletter-consent input[type='checkbox']:checked::before {
+    transform: rotate(45deg) scaleX(1);
+}
+
+body .site-footer .newsletter-consent input[type='checkbox']:checked::after {
+    transform: rotate(-46.5deg) scaleX(1);
+}
+
+@media (forced-colors: active) {
+    body .site-footer .newsletter-form-expanded .newsletter-consent input[type='checkbox'] {
+        appearance: auto;
+        -webkit-appearance: auto;
+    }
+
+    body .site-footer .newsletter-consent input[type='checkbox']::before,
+    body .site-footer .newsletter-consent input[type='checkbox']::after {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    body .site-footer .newsletter-form-expanded .newsletter-field > input,
+    body .site-footer .newsletter-form-expanded .newsletter-consent input[type='checkbox'] {
+        transition:
+            outline-offset var(--motion-fast, 180ms) var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)),
+            outline-color 120ms ease,
+            background-color 180ms ease,
+            border-color 180ms ease,
+            scale 460ms var(--motion-spring, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+
+    body .site-footer .newsletter-consent:active input[type='checkbox'] {
+        scale: 0.86;
+        transition-duration: var(--motion-fast, 180ms), 120ms, 180ms, 180ms, 90ms;
+    }
+
+    /* Unticking clears quickly; ticking draws the short stroke, then the long one (280ms). */
+    body .site-footer .newsletter-consent input[type='checkbox']::before,
+    body .site-footer .newsletter-consent input[type='checkbox']::after {
+        transition: transform 120ms ease;
+    }
+
+    body .site-footer .newsletter-consent input[type='checkbox']:checked::before {
+        transition: transform 90ms ease-in 20ms;
+    }
+
+    body .site-footer .newsletter-consent input[type='checkbox']:checked::after {
+        transition: transform 170ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)) 110ms;
+    }
+}
+
 body .site-footer .newsletter-consent strong {
     color: #fff;
 }
@@ -1460,15 +1799,61 @@ body .site-footer .newsletter-privacy a {
 body .back-to-top {
     min-width: 44px;
     min-height: 44px;
-    border: 1px solid rgba(234, 211, 154, 0.5);
+    border: 1px solid transparent;
     background-color: var(--site-chrome-ink);
     color: #fff;
     box-shadow: 0 10px 24px rgba(6, 29, 53, 0.28);
 }
 
+/* A gold ring around the button fills with reading progress (--p, 0-100, from Footer.astro). */
+body .back-to-top::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    background: conic-gradient(#e6c978 calc(var(--p, 0) * 1%), rgba(234, 211, 154, 0.28) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    pointer-events: none;
+}
+
+/* Hover deepens the navy and the chevron hops; no gold flip and no lift. */
 body .back-to-top:hover {
-    background-color: var(--site-chrome-gold);
-    color: var(--site-chrome-navy);
+    background-color: var(--site-chrome-ink);
+    color: #fff;
+    transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    body .back-to-top:hover {
+        background-color: #123f72;
+    }
+
+    body .back-to-top:hover i {
+        transform: translateY(-3px);
+    }
+}
+
+/* Pops in on the spring and leaves quickly; press sinks it a little. */
+@media (prefers-reduced-motion: no-preference) {
+    body .back-to-top {
+        scale: 0.6;
+        transition: opacity 160ms ease, scale 200ms ease-in, visibility 0s linear 200ms, background-color 180ms ease, color 180ms ease;
+    }
+
+    body .back-to-top.visible {
+        scale: 1;
+        transition: opacity 200ms ease, scale 520ms var(--motion-spring, ease-out), visibility 0s, background-color 180ms ease, color 180ms ease;
+    }
+
+    body .back-to-top.visible:active {
+        scale: 0.9;
+        transition: opacity 200ms ease, scale 90ms ease-out, visibility 0s, background-color 180ms ease, color 180ms ease;
+    }
+
+    body .back-to-top i {
+        transition: transform 420ms var(--motion-spring, ease-out);
+    }
 }
 
 body .site-footer .footer-bottom {
@@ -1652,6 +2037,22 @@ body .site-footer a:hover {
     body .site-footer .newsletter-name-fields {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+@keyframes chrome-mnav-row-fade {
+    from { opacity: 0; }
+}
+
+@keyframes chrome-mnav-row-slide {
+    from { transform: translateX(14px); }
+}
+
+@keyframes chrome-newsletter-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes chrome-status-arrive {
+    from { opacity: 0; transform: translateY(-4px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

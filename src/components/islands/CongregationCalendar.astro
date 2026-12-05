@@ -5,11 +5,21 @@
         class="kehilat-calendar"
         role="feed"
         aria-label="Upcoming Kehilat Ohr HaTorah gatherings, Shabbat candle-lighting times, and Jewish dates"
-    ></div>
+    >
+        <div class="kehilat-calendar-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="kehilat-calendar-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="kehilat-calendar-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
     <p class="kehilat-calendar-empty" tabindex="-1" hidden>No upcoming dates are available right now.</p>
     <div class="kehilat-calendar-actions" hidden>
-        <button class="kehilat-calendar-show-more" type="button">Show more dates</button>
-        <button class="kehilat-calendar-show-fewer" type="button" hidden>Show fewer dates</button>
+        <button class="kehilat-calendar-show-more" type="button">
+            <span class="kehilat-calendar-show-more-label">Show more dates</span>
+            <span class="icon-swap" data-dir="down" aria-hidden="true"><i class="fas fa-chevron-down"></i><i class="fas fa-chevron-down"></i></span>
+        </button>
+        <button class="kehilat-calendar-show-fewer" type="button" hidden>
+            <span>Show fewer dates</span>
+            <span class="icon-swap" data-dir="up" aria-hidden="true"><i class="fas fa-chevron-up"></i><i class="fas fa-chevron-up"></i></span>
+        </button>
     </div>
 
     <article class="kehilat-calendar-details" id="kehilat-calendar-event-details" aria-live="polite" hidden>
@@ -99,6 +109,7 @@
     const emptyElement = calendarRoot?.querySelector<HTMLElement>('.kehilat-calendar-empty');
     const actionsElement = calendarRoot?.querySelector<HTMLElement>('.kehilat-calendar-actions');
     const showMoreButton = actionsElement?.querySelector<HTMLButtonElement>('.kehilat-calendar-show-more');
+    const showMoreLabel = showMoreButton?.querySelector<HTMLElement>('.kehilat-calendar-show-more-label');
     const showFewerButton = actionsElement?.querySelector<HTMLButtonElement>('.kehilat-calendar-show-fewer');
     const detailsElement = calendarRoot?.querySelector<HTMLElement>('.kehilat-calendar-details');
     const detailsTitle = detailsElement?.querySelector<HTMLElement>('.kehilat-calendar-details-title');
@@ -116,6 +127,7 @@
         && emptyElement
         && actionsElement
         && showMoreButton
+        && showMoreLabel
         && showFewerButton
         && detailsElement
         && detailsTitle
@@ -302,6 +314,10 @@
                 hebrew.className = 'kehilat-calendar-event-hebrew';
                 if (appendHebrewMetadata(hebrew, event)) button.append(hebrew);
             }
+            const chevron = document.createElement('i');
+            chevron.className = 'fas fa-chevron-right kehilat-calendar-event-chevron';
+            chevron.setAttribute('aria-hidden', 'true');
+            button.append(chevron);
             button.addEventListener('click', () => showEventDetails(event, button));
             item.append(button);
             return item;
@@ -349,7 +365,8 @@
             const remainingCount = Math.max(0, dateGroups.length - visibleGroups.length);
             actionsElement.hidden = dateGroups.length <= defaultDateLimit;
             showMoreButton.hidden = remainingCount === 0;
-            showMoreButton.textContent = remainingCount > 0
+            // Only the label changes, so the chevron beside it stays.
+            showMoreLabel.textContent = remainingCount > 0
                 ? `Show ${Math.min(defaultDateLimit, remainingCount)} more ${remainingCount === 1 ? 'date' : 'dates'}`
                 : 'Show more dates';
             showFewerButton.hidden = visibleDateLimit <= defaultDateLimit;
@@ -375,6 +392,22 @@
                         return firstTime.localeCompare(secondTime) || first.title.localeCompare(second.title);
                     }),
                 }));
+        };
+
+        // The extra dates leave last-first: 150ms each, 40ms apart, at most six staggered.
+        let datesLeaving = false;
+        const leaveExtraDates = (onLeft: () => void) => {
+            if (datesLeaving) return;
+            datesLeaving = true;
+            const leaving = Array.from(calendarElement.children).slice(defaultDateLimit).reverse();
+            const animations = leaving.map((card, index) => card.animate(
+                [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px)' }],
+                { duration: 150, delay: Math.min(index, 5) * 40, easing: 'ease-in', fill: 'forwards' },
+            ));
+            void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+                datesLeaving = false;
+                onLeft();
+            });
         };
 
         const loadEvents = async () => {
@@ -444,6 +477,7 @@
         });
 
         showMoreButton.addEventListener('click', () => {
+            if (datesLeaving) return;
             const previouslyVisible = visibleDateLimit;
             visibleDateLimit = Math.min(dateGroups.length, visibleDateLimit + defaultDateLimit);
             renderDateGroups();
@@ -461,13 +495,17 @@
                 ?.focus();
         });
         showFewerButton.addEventListener('click', () => {
-            visibleDateLimit = defaultDateLimit;
-            renderDateGroups();
-            calendarElement.scrollIntoView({
-                block: 'start',
-                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            });
-            showMoreButton.focus({ preventScroll: true });
+            const collapseDates = () => {
+                visibleDateLimit = defaultDateLimit;
+                renderDateGroups();
+                calendarElement.scrollIntoView({
+                    block: 'start',
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                });
+                showMoreButton.focus({ preventScroll: true });
+            };
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) collapseDates();
+            else leaveExtraDates(collapseDates);
         });
         detailsClose.addEventListener('click', () => closeDetails(true));
         detailsElement.addEventListener('keydown', event => {

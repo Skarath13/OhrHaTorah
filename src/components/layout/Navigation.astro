@@ -136,6 +136,76 @@ import Editable from '../content/Editable.astro';
     // A menu closed by the pointer this recently means the visitor is moving tab to tab.
     const SWITCH_WINDOW_MS = 250;
     let lastHoverCloseAt = -Infinity;
+    const navLinks = navigation?.querySelector<HTMLElement>('.nav-links') ?? null;
+    const navTabs = Array.from(navLinks?.children ?? []) as HTMLElement[];
+    let hoveredTab: HTMLElement | null = null;
+    // The tab bar rests under the section of the page being read, if it is in the menu.
+    const currentTab = navTabs.find(tab => Array.from(tab.querySelectorAll<HTMLAnchorElement>('a[href]')).some(link => {
+        const url = new URL(link.href, location.href);
+        return !url.hash && url.origin === location.origin && url.pathname === location.pathname;
+    })) ?? null;
+
+    // A hidden highlight appears in place ("snap"); once shown, later moves glide ("on").
+    function showHighlight(host: HTMLElement, attribute: string, place: () => void) {
+        if (!host.hasAttribute(attribute)) {
+            host.setAttribute(attribute, 'snap');
+            place();
+            void host.offsetWidth;
+        } else {
+            place();
+        }
+        host.setAttribute(attribute, 'on');
+    }
+
+    // One bar under the tabs: hovered first, then the open menu, then keyboard focus, then this page's section.
+    function syncTabBar() {
+        if (!navLinks) return;
+        const focused = document.activeElement instanceof Element
+            ? document.activeElement.closest<HTMLElement>('.nav-links > li')
+            : null;
+        const openTab = dropdownItems.find(item => item.classList.contains('active')) ?? null;
+        const tab = hoveredTab ?? openTab ?? (focused && navLinks.contains(focused) ? focused : null) ?? currentTab;
+        if (!tab || !desktopNavQuery.matches) {
+            navLinks.removeAttribute('data-nav-bar');
+            return;
+        }
+        showHighlight(navLinks, 'data-nav-bar', () => {
+            navLinks.style.setProperty('--nav-bar-x', `${tab.offsetLeft}px`);
+            navLinks.style.setProperty('--nav-bar-w', `${tab.offsetWidth}px`);
+            navLinks.style.setProperty('--nav-bar-color', getComputedStyle(tab).getPropertyValue('--nav-accent').trim());
+        });
+    }
+
+    // One highlight per menu sits behind the hovered row, or the keyboard-focused row.
+    function wireRowHighlight(panel: HTMLElement) {
+        const rows = Array.from(panel.querySelectorAll<HTMLElement>('a[href]'));
+        let hoveredRow: HTMLElement | null = null;
+        const focusedRow = () => rows.find(row => row === document.activeElement && row.matches(':focus-visible')) ?? null;
+        const place = (row: HTMLElement | null) => {
+            if (!row || !desktopNavQuery.matches) {
+                panel.removeAttribute('data-nav-row');
+                return;
+            }
+            showHighlight(panel, 'data-nav-row', () => {
+                panel.style.setProperty('--nav-row-y', `${row.offsetTop}px`);
+                panel.style.setProperty('--nav-row-h', `${row.offsetHeight}px`);
+            });
+        };
+
+        rows.forEach(row => {
+            row.addEventListener('pointerenter', event => {
+                if (event.pointerType !== 'mouse') return;
+                hoveredRow = row;
+                place(row);
+            });
+            row.addEventListener('focus', () => place(focusedRow() ?? hoveredRow));
+            row.addEventListener('blur', () => window.setTimeout(() => place(hoveredRow ?? focusedRow()), 0));
+        });
+        panel.addEventListener('pointerleave', () => {
+            hoveredRow = null;
+            place(focusedRow());
+        });
+    }
 
     function cancelHoverIntent() {
         window.clearTimeout(hoverIntentTimer);
@@ -165,7 +235,11 @@ import Editable from '../content/Editable.astro';
 
         const trigger = dropdown.querySelector<HTMLButtonElement>('[data-nav-disclosure]');
         trigger?.setAttribute('aria-expanded', String(expanded));
-        if (!expanded) hoverOpenedDropdowns.delete(dropdown);
+        if (!expanded) {
+            hoverOpenedDropdowns.delete(dropdown);
+            dropdown.querySelector('.dropdown-content')?.removeAttribute('data-nav-row');
+        }
+        syncTabBar();
     }
 
     function closeAllDropdowns(except: HTMLElement | null = null) {
@@ -247,9 +321,28 @@ import Editable from '../content/Editable.astro';
         }
     });
 
+    navTabs.forEach(tab => {
+        tab.addEventListener('pointerenter', event => {
+            if (event.pointerType !== 'mouse') return;
+            hoveredTab = tab;
+            syncTabBar();
+        });
+    });
+    navLinks?.addEventListener('pointerleave', () => {
+        hoveredTab = null;
+        syncTabBar();
+    });
+    navigation?.addEventListener('focusin', syncTabBar);
+    navigation?.addEventListener('focusout', () => window.setTimeout(syncTabBar, 0));
+    navigation?.querySelectorAll<HTMLElement>('.dropdown-content').forEach(wireRowHighlight);
+
     desktopNavQuery.addEventListener('change', () => closeAllDropdowns());
-    window.addEventListener('resize', () => dropdownItems.forEach(measureScroll));
+    window.addEventListener('resize', () => {
+        dropdownItems.forEach(measureScroll);
+        syncTabBar();
+    });
     dropdownItems.forEach(measureScroll);
     // CSS hover/focus is a fallback only; enhanced menus share one visible/ARIA state.
     navigation?.setAttribute('data-nav-enhanced', '');
+    syncTabBar();
 </script>

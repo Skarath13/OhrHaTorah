@@ -222,7 +222,7 @@
     letter-spacing: 0.025em;
     line-height: 1.2;
     text-decoration: none;
-    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 260ms ease;
     isolation: isolate;
     overflow: hidden;
 }
@@ -240,27 +240,15 @@
     white-space: nowrap;
 }
 
-@media (hover: hover) and (pointer: fine) { .home-button:hover { transform: translateY(-2px); } }
 .home-button-primary { background: var(--home-gold-300); color: var(--home-blue-950); }
 .home-button-primary:hover { background: #efd58f; color: var(--home-blue-950); }
 .home-button-secondary { border-color: rgba(255, 255, 255, 0.72); background: rgba(6, 26, 50, 0.72); color: #fff; }
 .home-button-secondary:hover { border-color: #fff; background: rgba(6, 26, 50, 0.88); color: #fff; }
 
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-    .home-button::after {
-        position: absolute;
-        z-index: 0;
-        inset: -35% -55%;
-        background: linear-gradient(105deg, transparent 34%, rgba(255, 255, 255, 0.34) 49%, transparent 64%);
-        content: '';
-        pointer-events: none;
-        transform: translateX(-82%) skewX(-10deg);
-        transition: transform 520ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1));
-    }
-
-    .home-button:is(:hover, :focus-visible)::after {
-        transform: translateX(82%) skewX(-10deg);
-    }
+/* Hover is a colour change; the gold button also settles a soft shadow under itself.
+   The arrow hand-off comes from .icon-swap and the press from motion.css. */
+@media (hover: hover) and (pointer: fine) {
+    .home-button-primary:hover { box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.7); }
 }
 
 @media (min-width: 768px) {
@@ -489,6 +477,9 @@
     box-shadow: 0 24px 60px rgba(6, 26, 50, 0.14);
     color: rgba(255, 255, 255, 0.74);
     overflow: hidden;
+    /* Loading placeholders in CandleLighting and LiveClock read these on the navy panel. */
+    --skeleton-base: rgba(255, 255, 255, 0.08);
+    --skeleton-shine: rgba(255, 255, 255, 0.17);
 }
 
 .home-dashboard-heading {
@@ -700,7 +691,16 @@
 .home-map-caption strong { color: var(--home-blue-900); font-family: var(--font-display); font-size: 1.12rem; }
 .home-map-card .map-container { position: relative; flex: none; height: auto; margin: 0 0 0.8rem; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
 .home-text-link { display: inline-flex; min-height: 44px; align-items: center; gap: 0.6rem; color: var(--home-blue-800); font-size: 1rem; font-weight: 800; letter-spacing: 0.02em; text-decoration: none; }
-.home-text-link:hover { color: var(--home-gold-500); }
+/* The colour stays navy (gold on cream is 2.5:1); a 2px rule draws in from the left under the label and retracts to the right. */
+.home-text-link > span:first-child { padding-bottom: 3px; background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 2px; }
+.home-text-link:active { color: var(--home-gold-700); }
+@media (prefers-reduced-motion: no-preference) {
+    .home-text-link { transition: color 180ms ease; }
+    .home-text-link > span:first-child { transition: background-size 320ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)); }
+}
+@media (hover: hover) and (pointer: fine) {
+    .home-text-link:hover > span:first-child { background-position: 0 100%; background-size: 100% 2px; }
+}
 .home-visit-utility { display: grid; grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 2.5rem; border: 1px solid var(--home-line); border-top: 3px solid var(--home-gold-500); border-radius: 16px; overflow: hidden; background: color-mix(in srgb, var(--home-gold-300) 13%, white); }
 .home-visit-utility > div { display: grid; min-width: 0; min-height: 108px; padding: 1.1rem 1.25rem; grid-template-columns: 2.7rem minmax(0, 1fr); align-items: center; gap: 0.9rem; border-left: 1px solid var(--home-line); }
 .home-visit-utility > div:first-child { border-left: 0; }
@@ -764,10 +764,17 @@
 .home-identity-heading::before { display: block; width: 64px; height: 2px; margin-bottom: 1.25rem; background: var(--home-gold-500); content: ''; }
 .home-identity-heading h2 { margin: 0; font-size: clamp(2.6rem, 5vw, 4.8rem); line-height: 0.98; }
 .home-identity-statement { margin: 0; color: #fff; font-family: var(--font-display); font-size: clamp(1.35rem, 2.45vw, 2.12rem); line-height: 1.48; text-wrap: pretty; }
-.home-identity-links { position: static; display: grid; width: 100%; background: transparent; box-shadow: none; }
-.home-identity-links a { display: flex; min-height: 80px; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.35rem .5rem; border-bottom: 1px solid rgba(230, 201, 120, .3); color: #fff; font-family: var(--font-display); font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1.3; text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
+.home-identity-links { position: relative; display: grid; width: 100%; background: transparent; box-shadow: none; }
+.home-identity-links a { position: relative; z-index: 1; display: flex; min-height: 80px; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.35rem .5rem; border-bottom: 1px solid rgba(230, 201, 120, .3); color: #fff; font-family: var(--font-display); font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1.3; text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
 .home-identity-links a > span:last-child { flex-shrink: 0; color: var(--home-gold-300); }
 .home-identity-links a:hover { background: rgba(255, 255, 255, .06); color: var(--home-gold-300); }
+/* Desktop pointers: one highlight glides between rows (placed by the script in index.astro); each row's own hover tint is the fallback. */
+.home-identity-highlight { position: absolute; z-index: 0; top: 0; right: 0; left: 0; background: rgba(255, 255, 255, .06); opacity: 0; pointer-events: none; }
+.home-identity-links.has-travelling-highlight .home-identity-highlight { opacity: 1; }
+.home-identity-links.has-travelling-highlight a:hover { background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+    .home-identity-highlight { transition: transform 380ms var(--motion-spring, ease-out), opacity 160ms ease; }
+}
 .home-arrival-note { margin: 1.15rem 0 0; color: var(--home-muted); }
 
 .home-torah-quote { position: relative; padding-block: clamp(3.5rem, 6vw, 5.5rem); background: var(--home-blue-950) url('/media/hero/ohr-hatorah-hero-poster.webp') center 55% / cover no-repeat; color: #fff; isolation: isolate; }
@@ -840,17 +847,54 @@
 .kehilat-calendar-details-close { display: grid; width: 44px; height: 44px; margin: -0.35rem -0.45rem 0 0; padding: 0; border: 1px solid #cbd4de; border-radius: 50%; place-items: center; background: #fff; color: var(--home-blue-950); font-size: 1.35rem; line-height: 1; cursor: pointer; }
 .kehilat-calendar-details-close:hover,
 .kehilat-calendar-details-close:focus-visible { border-color: var(--home-gold-500); outline: 2px solid rgba(208, 163, 61, 0.32); outline-offset: 2px; }
+/* Each control keeps its own colours on a sticky touch hover, so the legacy global button hover never shows. */
+.kehilat-calendar-details-close:hover { background: #fff; }
 .kehilat-calendar { display: grid; min-width: 0; grid-template-columns: 1fr; align-items: start; gap: 1rem; }
 .kehilat-calendar-shell.is-loading .kehilat-calendar { opacity: 0.58; }
+/* First load: three quiet placeholder cards stand in for the feed (removed by the first render). */
+.kehilat-calendar-skeleton { display: none; min-height: 9.5rem; padding: 1rem; border: 1px solid rgba(13, 51, 91, 0.12); border-radius: 0.85rem; background: #fff; }
+.kehilat-calendar-shell.is-loading .kehilat-calendar-skeleton { display: grid; align-content: start; gap: 0.7rem; }
+.kehilat-calendar-skeleton > span { display: block; width: 85%; height: 1rem; border-radius: 5px; background: linear-gradient(100deg, #ece6d8 40%, #f7f3ea 50%, #ece6d8 60%) 0 0 / 300% 100%; }
+.kehilat-calendar-skeleton > span:first-child { width: 40%; height: 0.8rem; }
+.kehilat-calendar-skeleton > span:nth-child(2) { width: 70%; height: 1.3rem; }
+.kehilat-calendar-skeleton > span:last-child { margin-top: 0.9rem; }
+@keyframes kehilat-calendar-shimmer { to { background-position: -150% 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+    .kehilat-calendar { transition: opacity 200ms ease; }
+    .kehilat-calendar-shell.is-loading .kehilat-calendar-skeleton > span { animation: kehilat-calendar-shimmer 1.3s linear infinite; }
+
+    /* Event details rise in and leave in 150ms; [hidden] still removes the panel when the exit ends. */
+    .kehilat-calendar-details {
+        transition-property: opacity, transform, display;
+        transition-duration: 240ms;
+        transition-timing-function: var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1));
+        transition-behavior: allow-discrete;
+    }
+
+    .kehilat-calendar-details[hidden] {
+        opacity: 0;
+        transform: translateY(8px);
+        transition-duration: 150ms;
+        transition-timing-function: ease-in;
+    }
+
+    @starting-style {
+        .kehilat-calendar-details:not([hidden]) { opacity: 0; transform: translateY(8px); }
+    }
+}
 .kehilat-calendar-date-card { min-width: 0; overflow: hidden; border: 1px solid rgba(13, 51, 91, 0.16); border-radius: 0.85rem; background: #fff; box-shadow: 0 8px 22px rgba(6, 26, 50, 0.08); }
 .kehilat-calendar-date-header { display: grid; min-width: 0; padding: 0.95rem 1rem 0.9rem; border-bottom: 1px solid rgba(13, 51, 91, 0.12); grid-template-columns: minmax(0, 1fr); align-items: end; gap: 0.18rem; background: var(--home-cream-100); }
 .kehilat-calendar-date-weekday { grid-column: 1 / -1; margin: 0; color: var(--home-gold-700); font-size: 1rem; font-weight: 850; letter-spacing: 0.1em; line-height: 1.3; text-transform: uppercase; }
 .kehilat-calendar-date-heading { min-width: 0; margin: 0; color: var(--home-blue-950); font-family: var(--font-display); font-size: clamp(1rem, 1rem + 0.52vw, 1.3rem); line-height: 1.15; overflow-wrap: normal; white-space: nowrap; word-break: normal; }
 .kehilat-calendar-event-list { margin: 0; padding: 0; list-style: none; }
 .kehilat-calendar-event-item + .kehilat-calendar-event-item { border-top: 1px solid rgba(13, 51, 91, 0.1); }
-.kehilat-calendar-event-button { position: relative; display: grid; width: 100%; min-height: 54px; padding: 0.74rem 0.95rem 0.78rem 1.05rem; border: 0; border-left: 4px solid var(--event-accent, var(--home-blue-900)); grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0.2rem; background: #fff; color: var(--home-blue-950); text-align: left; cursor: pointer; touch-action: manipulation; transition: background-color 160ms ease; }
-.kehilat-calendar-event-button:hover { background: #fbf7ee; }
-.kehilat-calendar-event-button:active { background: #f6efe1; }
+.kehilat-calendar-event-button { position: relative; display: grid; width: 100%; min-height: 54px; padding: 0.74rem 2.1rem 0.78rem calc(1.05rem + 4px); border: 0; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0.2rem; background: #fff; color: var(--home-blue-950); text-align: left; cursor: pointer; touch-action: manipulation; transition: background-color 160ms ease; }
+/* The category colour is a bar that swells on hover; a chevron in the same colour says the row opens details. */
+.kehilat-calendar-event-button::before { position: absolute; top: 0; bottom: 0; left: 0; width: 4px; background: var(--event-accent, var(--home-blue-900)); content: ''; pointer-events: none; transform-origin: left center; }
+.kehilat-calendar-event-chevron { position: absolute; top: 50%; right: 0.85rem; margin-top: -0.5em; color: var(--event-accent, var(--home-blue-900)); font-size: 0.9rem; line-height: 1; opacity: 0.55; pointer-events: none; }
+.kehilat-calendar-event-button:hover { background: #fff; }
+.kehilat-calendar-event-button:active { background: #f3ead6; }
 .kehilat-calendar-event-button:focus-visible { z-index: 1; outline: 3px solid rgba(208, 163, 61, 0.42); outline-offset: -3px; }
 .kehilat-calendar-event-button--congregation { --event-accent: var(--home-blue-900); }
 .kehilat-calendar-event-button--holiday { --event-accent: #9b5a16; }
@@ -862,7 +906,24 @@
 .kehilat-calendar-event-time { grid-column: 1; justify-self: start; color: #35485c; font-size: 1rem; font-variant-numeric: tabular-nums; font-weight: 800; line-height: 1.35; white-space: nowrap; }
 .kehilat-calendar-event-description { margin-top: 0.3rem; color: #46566a; font-size: 1rem; font-weight: 400; line-height: 1.5; overflow-wrap: anywhere; }
 .kehilat-calendar-event-button--featured { --event-accent: var(--home-gold-500); background: #fcf5e3; }
-.kehilat-calendar-event-button--featured:hover { background: #f7edcf; }
+.kehilat-calendar-event-button--featured:hover { background: #fcf5e3; }
+.kehilat-calendar-event-button--featured:active { background: #f3ead6; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .kehilat-calendar-event-button::before { transition: transform 420ms var(--motion-spring, ease-out); }
+    .kehilat-calendar-event-button > :not(.kehilat-calendar-event-chevron) { transition: transform 380ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)); }
+    .kehilat-calendar-event-chevron { transition: opacity 180ms ease, transform 380ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .kehilat-calendar-event-chevron { opacity: 0; transform: translateX(-8px); }
+    .kehilat-calendar-event-button:hover { background: #fbf7ee; }
+    .kehilat-calendar-event-button--featured:hover { background: #f7edcf; }
+    .kehilat-calendar-event-button:active { background: #f3ead6; }
+    .kehilat-calendar-event-button:hover::before { transform: scaleX(2); }
+    .kehilat-calendar-event-button:hover > :not(.kehilat-calendar-event-chevron) { transform: translateX(4px); }
+    .kehilat-calendar-event-button:is(:hover, :focus-visible) > .kehilat-calendar-event-chevron { opacity: 1; transform: none; }
+}
 .kehilat-calendar-event-button--featured .kehilat-calendar-event-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }
 .kehilat-calendar-event-hebrew { grid-column: 1 / -1; color: #536476; font-size: clamp(1rem, 1rem + 0.18vw, 1rem); line-height: 1.35; }
 .kehilat-calendar-empty { margin: 0; padding: 1.15rem; border: 1px dashed #b7c1cc; background: #f7f9fb; color: #415365; font-size: 1rem; text-align: center; }
@@ -871,7 +932,7 @@
 .kehilat-calendar-actions[hidden] { display: none; }
 .kehilat-calendar-show-more,
 .kehilat-calendar-show-fewer,
-.kehilat-calendar-retry { min-height: 46px; padding: 0.68rem 1.05rem; border: 1px solid var(--home-blue-900); border-radius: 0.4rem; background: var(--home-blue-900); color: #fff; font-size: 1rem; font-weight: 800; line-height: 1.2; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
+.kehilat-calendar-retry { display: inline-flex; min-height: 46px; align-items: center; gap: 0.5rem; padding: 0.68rem 1.05rem; border: 1px solid var(--home-blue-900); border-radius: 0.4rem; background: var(--home-blue-900); color: #fff; font-size: 1rem; font-weight: 800; line-height: 1.2; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
 .kehilat-calendar-show-more[hidden],
 .kehilat-calendar-show-fewer[hidden],
 .kehilat-calendar-retry[hidden] { display: none; }
@@ -881,12 +942,42 @@
 .kehilat-calendar-show-more:focus-visible,
 .kehilat-calendar-show-fewer:focus-visible,
 .kehilat-calendar-retry:focus-visible { outline: 3px solid rgba(208, 163, 61, 0.42); outline-offset: 2px; }
+/* Own hover colours (touch keeps the resting colours), a spring press, and chevrons that lean the way the list moves. */
+.kehilat-calendar-show-more:hover,
+.kehilat-calendar-retry:hover { background: var(--home-blue-900); }
+.kehilat-calendar-show-fewer:hover { background: #fff; }
+.kehilat-calendar-retry[aria-disabled="true"]:hover { background: var(--home-muted); }
+.kehilat-calendar-show-more .icon-swap,
+.kehilat-calendar-show-fewer .icon-swap { font-size: 0.85em; }
+:is(.kehilat-calendar-show-more, .kehilat-calendar-show-fewer, .kehilat-calendar-retry, .kehilat-calendar-details-close):active { scale: 0.955; }
+
+@media (prefers-reduced-motion: no-preference) {
+    :is(.kehilat-calendar-show-more, .kehilat-calendar-show-fewer, .kehilat-calendar-retry, .kehilat-calendar-details-close) {
+        transition: background-color 180ms ease, border-color 180ms ease, scale 560ms var(--motion-spring, ease-out);
+    }
+
+    :is(.kehilat-calendar-show-more, .kehilat-calendar-show-fewer, .kehilat-calendar-retry, .kehilat-calendar-details-close):active {
+        transition-duration: 180ms, 180ms, 90ms;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .kehilat-calendar-show-more:hover,
+    .kehilat-calendar-retry:not([aria-disabled="true"]):hover { border-color: var(--home-blue-800); background: var(--home-blue-800); }
+    .kehilat-calendar-show-fewer:hover,
+    .kehilat-calendar-details-close:hover { background: #f1f5fa; }
+}
 .kehilat-calendar-attribution { margin: 1rem 0 0; color: #536476; font-size: 1rem; line-height: 1.55; }
 .kehilat-calendar-attribution > summary { display: inline-flex; min-height: 44px; padding: 0.48rem 0.72rem; border: 1px solid rgba(13, 51, 91, 0.18); border-radius: 999px; align-items: center; gap: 0.45rem; background: #fff; color: var(--home-blue-900); font-size: 1rem; font-weight: 800; line-height: 1.2; list-style: none; cursor: pointer; touch-action: manipulation; }
 .kehilat-calendar-attribution > summary::-webkit-details-marker { display: none; }
 .kehilat-calendar-attribution > summary:hover { border-color: #9fabb7; background: #f9fbfc; }
 .kehilat-calendar-attribution > summary:focus-visible { outline: 3px solid rgba(208, 163, 61, 0.42); outline-offset: 2px; }
 .kehilat-calendar-attribution[open] > summary { border-color: var(--home-gold-500); background: #fff8e6; }
+.kehilat-calendar-attribution > summary:active { scale: 0.97; }
+@media (prefers-reduced-motion: no-preference) {
+    .kehilat-calendar-attribution > summary { transition: background-color 180ms ease, border-color 180ms ease, scale 560ms var(--motion-spring, ease-out); }
+    .kehilat-calendar-attribution > summary:active { transition-duration: 180ms, 180ms, 90ms; }
+}
 .kehilat-calendar-attribution-icon { display: grid; width: 1.25rem; height: 1.25rem; border: 1px solid currentColor; border-radius: 50%; place-items: center; font-family: var(--font-body); font-size: 0.7rem; font-weight: 900; line-height: 1; }
 .kehilat-calendar-attribution > p { max-width: 44rem; margin: 0.65rem 0 0; padding: 0.75rem 0.85rem; border: 1px solid rgba(13, 51, 91, 0.14); border-radius: 0.5rem; background: #fff; color: #536476; font-size: 1rem; line-height: 1.6; }
 .kehilat-calendar-attribution a { color: var(--home-blue-900); font-weight: 800; text-underline-offset: 0.16em; }
@@ -1006,7 +1097,8 @@
     .home-calendar-frame { display: block; padding: 0.9rem 0.8rem 1.1rem; }
     .kehilat-calendar { gap: 0.85rem; }
     .kehilat-calendar-date-header { padding-inline: 0.9rem; }
-    .kehilat-calendar-event-button { padding-right: 0.85rem; padding-left: 0.95rem; }
+    .kehilat-calendar-event-button { padding-right: 2rem; padding-left: calc(0.95rem + 4px); }
+    .kehilat-calendar-event-chevron { right: 0.75rem; }
 }
 
 @media (max-width: 360px) {
@@ -1036,7 +1128,6 @@
 }
 
 @media (forced-colors: active) {
-    .home-button::after { display: none; }
     .home-site-chrome,
     .home-redesign .home-service-callout,
     .home-redesign .home-card,

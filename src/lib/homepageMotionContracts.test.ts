@@ -34,18 +34,17 @@ test('heading reveals are progressive enhancement and never hide full homepage s
     assert.doesNotMatch(homeStyles, /html\.home-motion-ready \.home-redesign\s*>\s*\.home-section/);
 });
 
-test('button sheen is a one-pass fine-pointer enhancement with preserved foreground content', () => {
-    assert.match(
-        homeStyles,
-        /@media \(prefers-reduced-motion: no-preference\) and \(hover: hover\) and \(pointer: fine\)/,
-    );
+test('hero buttons hand their arrows off instead of sweeping a sheen, with preserved foreground content', () => {
     assert.match(homeStyles, /\.home-button > :is\(span, i, svg\) \{ position: relative; z-index: 1; \}/);
-    assert.match(homeStyles, /\.home-button:is\(:hover, :focus-visible\)::after/);
+    assert.doesNotMatch(homeStyles, /\.home-button[^{,]*::after/);
+    assert.doesNotMatch(homeStyles, /\.home-button:hover \{ transform: translateY\(-2px\)/);
+    const heroActions = homepage.match(/<div class="home-hero-actions"[\s\S]*?<\/div>/)?.[0] ?? '';
+    assert.equal((heroActions.match(/<span class="icon-swap"[^>]*aria-hidden="true">/g) ?? []).length, 2);
+    assert.match(heroActions, /<span class="icon-swap" data-dir="up-right"/);
     assert.match(
         homeStyles,
         /@media \(max-width: 360px\) \{[\s\S]*?\.home-button \{ font-size: 1rem; \}/,
     );
-    assert.doesNotMatch(homeStyles, /\.home-button::after[^}]*animation-iteration-count:\s*infinite/s);
 });
 
 test('homepage supporting labels remain legible at production mobile sizes', () => {

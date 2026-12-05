@@ -51,26 +51,47 @@
   .login-subtitle { color: #46566a; font-size: 1.125rem; margin-bottom: 2rem; }
   .pin-label { display: block; text-align: left; margin: 0 0 .75rem; color: #46566a; font-size: 1rem; font-weight: 600; }
   .pin-inputs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(.3rem, 1.5vw, .55rem); margin-bottom: 1.5rem; }
-  .pin-input { width: 100%; min-width: 0; height: 3.4rem; padding: 0; border: 1px solid #a9b1b7; border-radius: .4rem; background: white; color: #061d35; font: 600 1.5rem var(--font-body); text-align: center; }
-  .pin-input:focus { border-color: #0b2d57; outline: 2px solid #0b2d57; outline-offset: 2px; }
+  .pin-input { width: 100%; min-width: 0; height: 3.4rem; padding: 0; border: 1px solid #a9b1b7; border-radius: .4rem; background: white; color: #061d35; font: 600 1.5rem var(--font-body); text-align: center; outline: 2px solid transparent; outline-offset: 0; }
+  .pin-input:focus { border-color: #0b2d57; outline-color: #0b2d57; outline-offset: 2px; }
   .pin-input.filled { border-color: #6d8298; background: #edf1f3; }
   .pin-input.error { border-color: #a52626; }
-  .submit-btn { display: flex; justify-content: center; align-items: center; gap: .5rem; width: 100%; min-height: 52px; padding: .8rem 1rem; background: #0b2d57; color: #fff; border: 0; border-radius: .4rem; font: 650 1.125rem var(--font-body); cursor: pointer; }
+  .pin-input.success { border-color: #4f8a5b; background: #dcefdf; }
+  .submit-btn { display: grid; place-items: center; width: 100%; min-height: 52px; padding: .8rem 1rem; background: #0b2d57; color: #fff; border: 0; border-radius: .4rem; font: 650 1.125rem var(--font-body); cursor: pointer; }
   .submit-btn:hover:not(:disabled) { background: #164770; }
   .submit-btn:disabled { opacity: .55; cursor: not-allowed; }
-  .error-message { display: none; color: #8f2020; background: #fbece6; border-left: 3px solid #a52626; padding: .8rem; margin-top: 1rem; font-size: 1.125rem; line-height: 1.5; text-align: left; }
-  .error-message.show { display: block; }
-  .loading-spinner { display: none; width: 20px; height: 20px; border: 2px solid #ffffff50; border-top-color: white; border-radius: 50%; animation: spin .8s linear infinite; }
-  .submit-btn.loading .loading-spinner { display: block; }
-  .submit-btn.loading .btn-text { display: none; }
+  .error-message { display: none; opacity: 0; transform: translateY(-6px); color: #8f2020; background: #fbece6; border-left: 3px solid #a52626; padding: .8rem; margin-top: 1rem; font-size: 1.125rem; line-height: 1.5; text-align: left; }
+  .error-message.show { display: block; opacity: 1; transform: none; }
+  .submit-btn > * { grid-area: 1 / 1; }
+  .loading-spinner { width: 20px; height: 20px; border: 2px solid #ffffff50; border-top-color: white; border-radius: 50%; opacity: 0; }
+  .submit-btn.loading .loading-spinner { opacity: 1; animation: spin .8s linear infinite; }
+  .submit-btn.loading .btn-text { opacity: 0; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .loading-spinner { animation: none; } }
+  /* Digits pop, the focus ring glides, the error row shakes, the button presses and swaps label for spinner. */
+  @media (prefers-reduced-motion: no-preference) {
+    .pin-input { transition: border-color 160ms ease-out, background-color 160ms ease-out, outline-color 160ms ease-out, outline-offset 160ms ease-out; }
+    .pin-input.pop { animation: login-pop 300ms var(--motion-spring, ease-out) both; }
+    .pin-input.success { transition-duration: 220ms; transition-delay: calc(var(--i, 0) * 45ms); }
+    .pin-inputs.shake { animation: oht-shake 420ms ease-out; }
+    .error-message { transition: opacity 200ms ease-out, transform 200ms var(--motion-ease-lux, ease-out), display 200ms allow-discrete; }
+    @starting-style { .error-message.show { opacity: 0; transform: translateY(-6px); } }
+    .submit-btn { transition: transform 300ms var(--motion-spring, ease-out), background-color 160ms ease-out, opacity 160ms ease-out; }
+    .submit-btn:active:not(:disabled) { transform: scale(0.97); transition-duration: 90ms; }
+    .btn-text, .loading-spinner { transition: opacity 180ms ease-out; }
+    @keyframes login-pop { from { transform: scale(0.9); } }
+  }
   /* The card settles in from 0.96 while the backdrop fades; both short. */
   @media (prefers-reduced-motion: no-preference) {
     .login-modal.visible .login-modal-backdrop { animation: login-fade 180ms ease-out both; }
     .login-modal.visible .login-modal-content { animation: login-settle 200ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)) both; }
     @keyframes login-fade { from { opacity: 0; } }
     @keyframes login-settle { from { opacity: 0; transform: scale(0.96); } }
+    /* Close: the dialog is already closed natively; .visible keeps it painted while .closing plays the exit. */
+    .login-modal.closing { pointer-events: none; }
+    .login-modal.closing .login-modal-backdrop { animation: login-fade-out 150ms ease-in both; }
+    .login-modal.closing .login-modal-content { animation: login-leave 150ms ease-in both; }
+    @keyframes login-fade-out { to { opacity: 0; } }
+    @keyframes login-leave { to { opacity: 0; transform: scale(0.98); } }
   }
 </style>
 
@@ -86,13 +107,31 @@
   const submitBtn = document.getElementById('loginSubmitBtn');
   const pinValue = document.getElementById('loginPinValue');
   const errorMessage = document.getElementById('loginErrorMessage');
+  const pinRow = modal.querySelector('.pin-inputs');
+  inputs.forEach((inp, i) => inp.style?.setProperty?.('--i', String(i)));
 
   let loginPreviousFocus = null;
   let activeLoginRequest = null;
   let loginErrorTimer;
+  let closeTimer;
+
+  // Replays a CSS animation class even when it is already on the element.
+  function replayClass(el, name) {
+    el.classList.remove(name);
+    void el.offsetWidth;
+    el.classList.add(name);
+  }
+
+  // Ends the exit animation: the dialog stops being painted.
+  function finishClose() {
+    clearTimeout(closeTimer);
+    closeTimer = undefined;
+    modal.classList.remove('visible', 'closing');
+  }
 
   // Expose global function to show modal
   window.showLoginModal = function() {
+    finishClose();
     loginPreviousFocus = document.activeElement;
     modal.classList.add('visible');
     modal.showModal();
@@ -102,8 +141,15 @@
   };
 
   window.hideLoginModal = function() {
+    if (modal.classList.contains('closing')) return;
     modal.close();
-    modal.classList.remove('visible');
+    // Closed natively at once; keep it painted for the 150ms exit, then hide it.
+    if (window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
+      modal.classList.add('closing');
+      closeTimer = setTimeout(finishClose, 400);
+    } else {
+      modal.classList.remove('visible');
+    }
     loginPreviousFocus?.focus({ preventScroll: true });
     document.body.style.overflow = '';
     resetForm();
@@ -116,12 +162,17 @@
     loginErrorTimer = undefined;
     inputs.forEach(inp => {
       inp.value = '';
-      inp.classList.remove('filled', 'error');
+      inp.classList.remove('filled', 'error', 'pop', 'success');
     });
+    pinRow.classList.remove('shake');
     submitBtn.classList.remove('loading');
     errorMessage.classList.remove('show');
     updateInputStates();
   }
+
+  modal.addEventListener('animationend', (event) => {
+    if (event.animationName === 'login-leave' && modal.classList.contains('closing')) finishClose();
+  });
 
   // Close modal handlers
   closeBtn.addEventListener('click', window.hideLoginModal);
@@ -152,6 +203,7 @@
       }
 
       // Move to next input
+      if (/^\d$/.test(e.target.value)) replayClass(input, 'pop');
       if (/^\d$/.test(e.target.value) && index < inputs.length - 1) {
         inputs[index + 1].focus();
       }
@@ -246,6 +298,8 @@
       if (response.ok && data.success) {
         // Success - close modal and dispatch event
         window.hideLoginModal();
+        // Green wash left to right while the dialog leaves; it never delays the redirect.
+        inputs.forEach(inp => inp.classList.add('success'));
 
         // Dispatch custom event for InlineEditor to listen to
         window.dispatchEvent(new CustomEvent('adminLoginSuccess', { detail: data.user }));
@@ -282,6 +336,7 @@
     errorMessage.textContent = message;
     errorMessage.classList.add('show');
     inputs.forEach(inp => inp.classList.add('error'));
+    replayClass(pinRow, 'shake');
 
     // Clear inputs
     inputs.forEach(inp => {
