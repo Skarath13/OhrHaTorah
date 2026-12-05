@@ -154,6 +154,8 @@ const requestState = Astro.url.searchParams.get('giving');
     }
 
     .giving-request-header {
+        /* style.css gives every <header> a 100px minimum on phones; this one is a title bar. */
+        min-height: 0;
         display: flex;
         flex: 0 0 auto;
         gap: 1rem;
@@ -597,6 +599,7 @@ const requestState = Astro.url.searchParams.get('giving');
     /* Phones: the form is a bottom sheet anchored to the lower edge, with the top of the page still visible. */
     @media (max-width: 640px) {
         .giving-request-dialog {
+            box-sizing: border-box;
             width: 100%;
             max-width: 100%;
             max-height: calc(100dvh - 2.5rem);
