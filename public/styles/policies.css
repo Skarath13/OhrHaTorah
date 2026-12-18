@@ -14,7 +14,7 @@
     display: block;
     position: relative;
     padding: clamp(1.5rem, 4vw, 2.75rem);
-    margin: 0 0 clamp(2.75rem, 6vw, 5rem);
+    margin: 0 0 clamp(2rem, 4vw, 3rem);
     border: 1px solid rgba(209, 161, 45, 0.48);
     border-radius: 1.2rem;
     background:
@@ -39,7 +39,7 @@
     margin: 0 !important;
     color: var(--policy-navy) !important;
     font-family: var(--font-display);
-    font-size: clamp(1.4rem, 2.9vw, 2.15rem) !important;
+    font-size: clamp(1.3rem, 2.4vw, 1.85rem) !important;
     line-height: 1.35 !important;
 }
 
@@ -51,6 +51,8 @@
 }
 
 .policy-contents {
+    position: static;
+    background: transparent;
     display: flex;
     flex-wrap: wrap;
     gap: 0.55rem;
@@ -59,10 +61,11 @@
 
 .policy-contents a {
     display: inline-flex;
-    min-height: 2.35rem;
+    min-height: 44px;
+    box-sizing: border-box;
     padding: 0.5rem 0.75rem;
     border: 1px solid rgba(6, 26, 50, 0.18);
-    border-radius: 999px;
+    border-radius: .35rem;
     align-items: center;
     background: rgba(255, 255, 255, 0.48);
     color: var(--policy-navy) !important;
@@ -82,7 +85,7 @@
     display: grid;
     grid-template-columns: minmax(11.5rem, 0.42fr) minmax(0, 1fr);
     gap: clamp(1.5rem, 5vw, 4.5rem);
-    padding: clamp(2rem, 4.5vw, 3.5rem) 0;
+    padding: clamp(1.75rem, 3.5vw, 3rem) 0;
     border-top: 1px solid var(--policy-line);
     scroll-margin-top: 6rem;
 }
@@ -211,14 +214,14 @@
 
 @media (max-width: 760px) {
     .policy-intro {
-        margin-bottom: 2.35rem;
+        margin-bottom: 1.75rem;
     }
 
     .policy-section,
     .policy-section-contact {
         grid-template-columns: minmax(0, 1fr);
         gap: 1rem;
-        padding: 2rem 0;
+        padding: 1.6rem 0;
     }
 
     .policy-section > h2 {

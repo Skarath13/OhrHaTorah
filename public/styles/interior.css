@@ -123,7 +123,7 @@
 
 .interior-shell .interior-page .page-body {
     min-width: 0;
-    padding: clamp(3.5rem, 6vw, 5.25rem) 0 clamp(2rem, 3vw, 3rem);
+    padding: clamp(2.25rem, 4vw, 3.75rem) 0 clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .interior-shell .interior-page .page-body > * {
@@ -146,6 +146,7 @@
 
 .interior-shell .interior-page .page-body :where(p) {
     margin: 0 0 1.1rem;
+    text-wrap: pretty;
 }
 
 .interior-shell .interior-page .page-body :where(strong) {
@@ -536,10 +537,10 @@
 .interior-shell .interior-page .page-body :where(.timeline-item) {
     display: grid;
     grid-template-columns: 118px minmax(0, 1fr);
-    gap: clamp(1.25rem, 4vw, 3rem);
+    gap: clamp(1rem, 2vw, 1.75rem);
     align-items: start;
     margin: 0;
-    padding: 1.7rem 0;
+    padding: 1.25rem 0;
     border: 0;
     border-bottom: 1px solid var(--interior-line);
     border-radius: 0;
@@ -579,12 +580,12 @@
 }
 
 .interior-shell .interior-page .page-body :where(.service-schedule > :is(h2, h3) + .schedule-note) {
-    margin: -0.9rem 0 2.5rem;
+    margin: 0 0 1.5rem;
 }
 
 .interior-shell .interior-page .page-body :where(.service-schedule > :is(h2, h3):nth-of-type(2)) {
-    margin-top: 3.5rem;
-    padding-top: 2.5rem;
+    margin-top: 1.75rem;
+    padding-top: 1.75rem;
     border-top: 1px solid var(--interior-line);
 }
 
@@ -1070,7 +1071,7 @@
 }
 
 .interior-shell .interior-page .page-footer {
-    padding: 0 0 clamp(4rem, 7vw, 6.5rem);
+    padding: 0 0 clamp(2.5rem, 4vw, 4rem);
     border: 0;
     background: transparent;
     text-align: left;
@@ -1089,7 +1090,7 @@
 }
 
 .page-home-link:hover {
-    color: var(--interior-gold);
+    color: var(--interior-gold-deep);
 }
 
 .interior-shell .footer {
@@ -1289,7 +1290,7 @@
     }
 
     .interior-shell .interior-page .page-body {
-        padding: 3.5rem 0 3rem;
+        padding: 2rem 0 1.5rem;
     }
 
     .interior-shell .interior-page .page-body > :where(.intro-text, .faq-intro, .description) {
@@ -1332,13 +1333,15 @@
     }
 
     .interior-shell .interior-page .page-body :where(.timeline-item) {
-        grid-template-columns: 104px minmax(0, 1fr);
-        gap: 1rem;
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        gap: .8rem;
         padding: 1rem 0;
     }
 
     .interior-shell .interior-page .page-body :where(.time-badge) {
-        width: 104px;
+        width: 100%;
+        min-height: 42px;
+        padding-inline: .25rem !important;
         min-width: 0;
         font-size: 1rem !important;
     }
@@ -1496,14 +1499,14 @@
     }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 374px) {
     .interior-shell .interior-page .page-body :where(.timeline-item) {
         grid-template-columns: minmax(0, 1fr);
     }
 
     .interior-shell .interior-page .page-body :where(.time-badge) {
         width: max-content;
-        min-width: 104px;
+        min-width: 5.5rem;
     }
 }
 
@@ -1516,4 +1519,36 @@
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
     }
+}
+
+/* Keep the schedule introduction and time descriptions together. */
+.interior-shell .interior-page .page-body > .intro-text:has(+ .service-schedule) {
+    margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
+    padding-left: 1rem;
+    border-left-width: 2px;
+    font-size: clamp(1.3rem, 2.1vw, 1.7rem);
+    line-height: 1.45;
+}
+
+.interior-shell .interior-page .page-body .service-schedule h2:first-child { margin-top: 0; }
+
+.interior-shell .interior-page .service-schedule h2 {
+    margin: 0 0 .75rem;
+    font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+    line-height: 1.2;
+}
+
+.interior-shell .interior-page .timeline-content strong {
+    font-size: clamp(1.125rem, 1.5vw, 1.25rem);
+    line-height: 1.35;
+    text-wrap: pretty;
+}
+
+.interior-shell .interior-page .page-body .timeline-content p {
+    margin-bottom: 0;
+    line-height: 1.55;
+}
+
+@media (min-width: 375px) and (max-width: 680px) {
+    .interior-shell .interior-page .page-container { width: calc(100% - 40px); }
 }

@@ -202,7 +202,7 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
 
     .giving-heading {
         max-width: 46rem;
-        margin: 0 auto clamp(2.25rem, 5vw, 3.75rem);
+        margin: 0 auto clamp(1.75rem, 3vw, 2.5rem);
         text-align: center;
     }
 
@@ -249,12 +249,10 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
         padding: 0;
         border: 1px solid var(--giving-line);
         border-top: 3px solid var(--payment-accent);
-        border-radius: 1.35rem;
+        border-radius: .875rem;
         flex-direction: column;
         background: var(--giving-paper);
-        box-shadow:
-            0 1.25rem 3.25rem rgba(6, 29, 53, 0.08),
-            0 0.15rem 0.45rem rgba(6, 29, 53, 0.035);
+        box-shadow: none;
         text-align: left;
     }
 
@@ -338,8 +336,8 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
         font-family: var(--font-display);
         font-size: clamp(2rem, 3.5vw, 2.75rem);
         font-weight: 600;
-        letter-spacing: -0.035em;
-        line-height: 1;
+        letter-spacing: -0.025em;
+        line-height: 1.12;
     }
 
     .payment-intro p {
@@ -919,7 +917,7 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
         }
 
         .payment-card-body {
-            padding: 1.15rem;
+            padding: 1rem;
         }
 
         .payment-qr-frame {
@@ -927,7 +925,7 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
         }
 
         .payment-qr-link {
-            width: min(15rem, 82vw);
+            width: min(15rem, 100%);
         }
 
         .payment-details > div,

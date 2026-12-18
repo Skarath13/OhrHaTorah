@@ -35,7 +35,7 @@
 .identity-introduction {
     position: relative;
     min-width: 0;
-    margin-bottom: clamp(5rem, 9vw, 8rem);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
     overflow: hidden;
     border: 1px solid rgba(234, 211, 154, 0.34);
     border-radius: 1.25rem 1.25rem 4rem 1.25rem;
@@ -63,7 +63,7 @@
     position: relative;
     z-index: 1;
     max-width: 970px;
-    padding: clamp(2.25rem, 6vw, 5.5rem);
+    padding: clamp(2rem, 4.5vw, 4rem);
 }
 
 
@@ -73,7 +73,7 @@
     margin: 0 0 clamp(1.5rem, 3vw, 2.25rem);
     color: #fff;
     font-family: var(--font-display);
-    font-size: clamp(2rem, 5.5vw, 4.6rem);
+    font-size: clamp(2rem, 4.5vw, 3.85rem);
     font-weight: 500;
     letter-spacing: -0.03em;
     line-height: 1.02;
@@ -176,7 +176,7 @@
     display: grid;
     grid-template-columns: 3.4rem minmax(0, 1fr);
     max-width: 920px;
-    margin-bottom: clamp(2rem, 4vw, 3.4rem);
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
     padding: 0;
     align-items: start;
     gap: clamp(1rem, 2vw, 1.6rem);
@@ -210,7 +210,7 @@
     margin: 0;
     color: var(--interior-ink);
     font-family: var(--font-display);
-    font-size: clamp(2.15rem, 5vw, 4.15rem);
+    font-size: clamp(2rem, 4.4vw, 3.6rem);
     font-weight: 500;
     letter-spacing: -0.03em;
     line-height: 1.02;
@@ -323,7 +323,7 @@
     grid-template-columns: 1rem minmax(0, 1fr);
     min-width: 0;
     margin: 0;
-    padding: clamp(1.45rem, 3vw, 2.35rem) 0;
+    padding: clamp(1.2rem, 2.5vw, 2rem) 0;
     border-top: 1px solid var(--interior-line);
     align-items: start;
     gap: clamp(1rem, 2.5vw, 2rem);
@@ -437,7 +437,7 @@
     grid-template-columns: 1rem minmax(0, 1fr);
     min-width: 0;
     margin: 0;
-    padding: clamp(1.3rem, 2.5vw, 1.9rem) 0;
+    padding: clamp(1.1rem, 2vw, 1.6rem) 0;
     border-top: 1px solid var(--interior-line);
     align-items: start;
     gap: 0.9rem;
@@ -507,7 +507,7 @@
     }
 
     .identity-introduction__copy {
-        padding: 2rem clamp(1rem, 5vw, 1.35rem) 2.3rem;
+        padding: 1.5rem clamp(1rem, 5vw, 1.35rem) 1.75rem;
     }
 
     .identity-page .identity-introduction h2 {
@@ -518,7 +518,7 @@
 
 
     .identity-navigation a {
-        padding: 1.15rem 1.35rem;
+        padding: 1rem 1.15rem;
     }
 
     .identity-section-heading {
@@ -528,7 +528,7 @@
 
     .identity-commitments .identity-section-heading h2 {
         max-width: none;
-        font-size: clamp(1.85rem, 8vw, 2.1rem);
+        font-size: clamp(1.65rem, 7.6vw, 2.1rem);
         text-wrap: pretty;
     }
 
@@ -556,7 +556,7 @@
     }
 
     .identity-value-group__heading {
-        min-height: 190px;
+        min-height: 0;
         padding: 1.6rem;
     }
 
