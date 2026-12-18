@@ -39,7 +39,7 @@ test('the published PayPal destination matches the PayPal-hosted Donate artifact
     assert.match(donateSource, /href=\{paypalDonationUrl\}/);
     assert.match(donateSource, /href=\{paypalQrDonationUrl\}/);
     assert.match(donateSource, /https:\/\/www\.paypalobjects\.com\/digitalassets\/c\/website\/logo\/full-text\/pp_fc_hl\.svg/);
-    assert.match(donateSource, /class="fab fa-paypal"/);
+    assert.match(donateSource, /alt="PayPal"/);
     assert.match(donateSource, /\/images\/payments\/paypal-donation-qr\.png/);
     assert.match(donateSource, /one-time, monthly, or yearly gift/);
     assert.equal(createHash('sha256').update(paypalQrAsset).digest('hex'), expectedPaypalQrSha256);
@@ -52,90 +52,53 @@ test('payment presentation stays accurate and does not fabricate provider trust'
     assert.match(donateSource, /does not receive your PayPal password or payment credentials/);
     assert.match(donateSource, /bank-generated QR code/);
     assert.match(donateSource, /Confirm recipient/);
-    assert.match(donateSource, /Hosted checkout/);
+    assert.match(donateSource, /PayPal’s hosted donation page/);
     assert.doesNotMatch(donateSource, /PayPal-hosted giving is being prepared|No payment is collected here yet/);
     assert.doesNotMatch(donateSource, /Friends and Family/i);
     assert.doesNotMatch(donateSource, /verified Zelle|trust badge|purchase-protection badge|guaranteed secure/i);
     assert.doesNotMatch(donateSource, /confirmed charity|tax-deductible gift|used with permission/i);
 });
 
-test('primary payment cards remain side by side on desktop and stack Zelle first on mobile', () => {
-    const zelleCardIndex = donateSource.indexOf('donation-card donation-card-zelle');
-    const paypalCardIndex = donateSource.indexOf('donation-card donation-card-paypal');
-    const checkDisclosureIndex = donateSource.indexOf('Giving by check');
+const givingStyles = readFileSync(`${repositoryRoot}/public/styles/giving.css`, 'utf8');
 
-    assert.ok(zelleCardIndex >= 0);
-    assert.ok(paypalCardIndex > zelleCardIndex, 'PayPal should follow Zelle in source and mobile order');
-    assert.ok(checkDisclosureIndex > paypalCardIndex, 'Check giving should remain a quieter disclosure after the primary cards');
-    assert.equal([...donateSource.matchAll(/<section class="donation-card /g)].length, 2);
-    assert.match(
-        donateSource,
-        /\.donation-grid\.donation-methods\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s,
-    );
-    assert.match(
-        donateSource,
-        /\.payment-card-body\s*\{[^}]*display:\s*flex[^}]*flex:\s*1[^}]*flex-direction:\s*column/s,
-    );
-    assert.match(
-        donateSource,
-        /@media \(max-width: 860px\)[\s\S]*?\.donation-grid\.donation-methods,[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)/,
-    );
+test('giving methods are a keyboard-accessible radio group with Zelle initially selected', () => {
+    const options = [...donateSource.matchAll(/<input type="radio" name="giving-method" value="(\w+)" aria-controls="([^"]+)"( checked)?/g)];
+    assert.deepEqual(options.map(([, value, id, checked]) => [value, id, !!checked]), [
+        ['zelle', 'give-zelle', true],
+        ['paypal', 'give-paypal', false],
+        ['check', 'give-check', false],
+    ]);
+    for (const [, value, id] of options) {
+        assert.ok(donateSource.includes(`id="${id}"`));
+        assert.ok(givingStyles.includes(`:has(.giving-methods [value="${value}"]:checked) .giving-panel:not(#${id})`));
+    }
+    assert.match(givingStyles, /label:has\(:focus-visible\)/);
+    assert.match(donateSource, /<legend[^>]*>Giving method<\/legend>/);
 });
 
-test('provider themes use recognizable palettes and provider-issued payment artifacts', () => {
-    assert.match(donateSource, /--zelle-purple:\s*#6d1ed4/);
-    assert.match(donateSource, /--paypal-blue:\s*#0070ba/);
-    assert.match(donateSource, /--paypal-deep:\s*#003087/);
-    assert.match(donateSource, /#ffc439/);
-    assert.match(donateSource, /https:\/\/www\.paypalobjects\.com\/digitalassets\/c\/website\/logo\/full-text\/pp_fc_hl\.svg/);
-    assert.match(donateSource, /\/images\/payments\/zelle-bank-wordmark\.png/);
-    assert.match(donateSource, /\/images\/payments\/zelle-ohrhatorahoc-qr\.png/);
-    assert.match(donateSource, /\/images\/payments\/paypal-donation-qr\.png/);
-    assert.match(donateSource, /\.payment-qr-link\s*\{[^}]*width:\s*min\(15\.25rem, 100%\)/s);
-    assert.match(donateSource, /\.payment-qr-frame\s*\{[^}]*width:\s*100%/s);
-    assert.match(donateSource, /width="240" height="240"/);
-    assert.match(donateSource, /\.donate-content \.donation-card\s*\{[^}]*box-sizing:\s*border-box[^}]*padding:\s*0/s);
-    assert.match(donateSource, /\.donate-content \.donation-card-zelle\s*\{[^}]*--payment-accent:\s*var\(--zelle-purple\)/s);
-    assert.match(donateSource, /\.donate-content \.donation-card-paypal\s*\{[^}]*--payment-accent:\s*var\(--paypal-blue\)/s);
-    assert.match(donateSource, /\.paypal-brand-mark\s*\{[^}]*width:\s*7\.25rem[^}]*\}/s);
-    assert.doesNotMatch(donateSource, /\.paypal-brand-mark\s*\{[^}]*(?:border|background):/s);
-    assert.match(donateSource, /\.paypal-brand-mark img\s*\{[^}]*width:\s*7\.25rem/s);
-    assert.match(donateSource, /\.zelle-tag-control\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) auto/s);
-    assert.match(donateSource, /\.zelle-tag-control code\s*\{[^}]*overflow-wrap:\s*normal[^}]*white-space:\s*nowrap[^}]*word-break:\s*normal/s);
-    assert.match(donateSource, /\.zelle-copy-button\s*\{[^}]*width:\s*auto[^}]*flex:\s*0 0 auto/s);
-    assert.match(donateSource, /\.zelle-copy-button\s*\{[^}]*font:\s*800 1\.125rem\/1 var\(--font-body\)/s);
+test('each digital method keeps its own link, QR code and readable warning', () => {
+    for (const [method, action, qr] of [
+        ['zelle', 'zellePaymentUrl', 'zellePaymentUrl'],
+        ['paypal', 'paypalDonationUrl', 'paypalQrDonationUrl'],
+    ]) {
+        const panel = donateSource.split(`id="give-${method}"`)[1].split('</section>')[0];
+        assert.ok(panel.includes(`class="provider-primary-action" href={${action}}`));
+        assert.ok(panel.includes(`class="payment-qr-link" href={${qr}}`));
+        assert.ok(panel.includes(`/images/payments/${method}-`));
+        assert.equal(panel.match(/target="_blank" rel="noopener noreferrer"/g)?.length, 2);
+        assert.ok(panel.indexOf('provider-primary-action') < panel.indexOf('payment-qr-link'));
+        assert.match(panel, /class="provider-note"/);
+    }
+    assert.match(givingStyles, /\.provider-note[^{}]*\{[^}]*font-size: 1rem;/);
+    assert.match(givingStyles, /@media \(max-width: 740px\)[\s\S]*\.giving-panel \{ grid-template-columns: minmax\(0, 1fr\)/);
+    assert.match(donateSource, /data-copy-zelle-tag data-zelle-tag=\{zelleTag\}/);
+    assert.match(donateSource, /role="status" aria-live="polite"/);
+    assert.match(donateSource, /range.selectNodeContents\(tagElement\)/);
 });
 
-test('the giving experience stays minimal, parallel, and progressively discloses secondary details', () => {
-    assert.match(donateSource, /class="giving-heading"/);
-    assert.match(donateSource, /<Editable field="donate\.heading" as="h1" id="giving-title">Donate<\/Editable>/);
-    assert.match(donateSource, /class="provider-primary-action zelle-primary-action"/);
-    assert.match(donateSource, /class="provider-primary-action paypal-primary-action"/);
-    assert.equal([...donateSource.matchAll(/class="provider-primary-action /g)].length, 2);
-    assert.match(donateSource, /<details class="giving-disclosure">/);
+test('check mailing instructions, giving records and provider notice remain available', () => {
+    assert.match(donateSource, /id="give-check"[\s\S]*Make payable to[\s\S]*\{congregationName\}[\s\S]*360 E\. 1st Street, #856<br \/>Tustin, CA 92780/);
     assert.match(donateSource, /Giving records and special gifts/);
-    assert.match(donateSource, /\.giving-heading h1\s*\{[^}]*line-height:\s*1\.06/s);
-    assert.match(donateSource, /\.donation-grid\.donation-methods\s*\{[^}]*overflow:\s*visible[^}]*border:\s*0[^}]*border-radius:\s*0/s);
-    assert.match(donateSource, /\.secondary-giving\s*\{[^}]*align-items:\s*start/s);
-    assert.match(donateSource, /\.donate-content \.provider-note\s*\{[^}]*margin:\s*1\.3rem 0 0/s);
-    assert.match(donateSource, /\.donate-content \.provider-note\s*\{[^}]*font-size:\s*1rem;[^}]*line-height:\s*1\.6/s);
     assert.match(donateSource, /<details class="provider-legal-disclosure">[\s\S]*?<summary>[\s\S]*?Provider notice[\s\S]*?<\/summary>/);
-    assert.match(
-        donateSource,
-        /\.provider-legal-disclosure summary \{[^}]*color: var\(--interior-muted\);[^}]*font-size: 1rem;[^}]*line-height: 1\.5;/s,
-    );
-    assert.match(
-        donateSource,
-        /\.donate-content \.provider-legal-disclosure p \{[^}]*color: var\(--interior-muted\);[^}]*font-size: 1rem;[^}]*line-height: 1\.6;/s,
-    );
-    assert.match(donateSource, /\.records-copy p \{[^}]*font-size:\s*1rem;/s);
-    assert.match(donateSource, /\.giving-record-trigger \{[^}]*font:\s*800 1\.125rem\/1\.2 var\(--font-body\)/s);
-    assert.doesNotMatch(donateSource, /<p class="giving-kicker">/);
-    assert.match(donateSource, /\.payment-brand-header > span \{[^}]*font-size: 1rem;/s);
-    assert.match(donateSource, /\.payment-scan-label \{[^}]*font-size: 1rem;/s);
-    assert.match(donateSource, /\.payment-details dt,[\s\S]*?\.check-details dt \{[^}]*font-size: 1rem;/s);
-    assert.doesNotMatch(donateSource, /<details class="provider-legal-disclosure"\s+open/);
-    assert.doesNotMatch(donateSource, /class="giving-intro"|class="giving-confidence"|class="giving-info"/);
-    assert.doesNotMatch(donateSource, /method-number|provider-state|payment-assurance-list|paypal-gift-options|paypal-official-button/);
-    assert.match(donateSource, /@media \(prefers-reduced-motion: reduce\)/);
+    assert.doesNotMatch(donateSource, /<details[^>]*\bopen\b/);
 });

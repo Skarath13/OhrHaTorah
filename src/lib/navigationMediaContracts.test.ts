@@ -160,3 +160,11 @@ test('responsive brand fills the fixed header and hero separates brand from copy
     assert.match(homeStyles, /@media \(min-width: 768px\) \{[\s\S]*?\.home-hero-copy \{[\s\S]*?justify-items: center;[\s\S]*?text-align: center;/);
     assert.match(homeStyles, /@media \(min-width: 768px\) \{[\s\S]*?\.home-hero-actions \{ margin-inline: auto; \}/);
 });
+
+test('the centered Give navigation keeps the established donation URL', () => {
+    for (const source of [navigationSource, mobileNavigationSource]) {
+        assert.match(source, /<a [^>]*href="\/donate"[^>]*>\s*<i[^>]*><\/i>\s*<Editable field="nav\.donate" as="span">Give<\/Editable>/);
+    }
+    assert.match(chromeStyles, /grid-auto-columns: max-content;\s*justify-content: center !important;/);
+    assert.match(chromeStyles, /\.mobile-nav-summary,\s*\.mobile-nav-direct-link \{[^}]*justify-content: center;/);
+});

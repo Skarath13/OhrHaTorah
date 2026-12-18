@@ -1,5 +1,6 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
+import EditableImage from '../components/content/EditableImage.astro';
 import Editable from '../components/content/Editable.astro';
 import GivingRecordRequestDialog from '../components/forms/GivingRecordRequestDialog.astro';
 import { congregationName } from '../data/congregationIdentity';
@@ -12,43 +13,41 @@ const paypalDonationUrl = `https://www.paypal.com/donate/?hosted_button_id=${pay
 const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
 ---
 
-<PageLayout title="Donate - Kehilat Ohr HaTorah" description="Support Kehilat Ohr HaTorah through Zelle, PayPal, or check.">
-    <section class="donate-content" aria-labelledby="giving-title">
-        <div class="giving-heading">
-
-            <Editable field="donate.heading" as="h1" id="giving-title">Donate</Editable>
-            <Editable field="donate.intro" as="p">Choose Zelle® or PayPal. Your gift is completed directly with the provider.</Editable>
-        </div>
-
-        <div class="donation-grid donation-methods">
-            <section class="donation-card donation-card-zelle" aria-labelledby="zelle-giving-title">
-                <header class="payment-brand-header">
-                    <div class="payment-brand-mark zelle-brand-mark">
-                        <img src="/images/payments/zelle-bank-wordmark.png" width="1800" height="834" alt="Zelle" />
-                    </div>
-                    <span>Banking app</span>
-                </header>
-
-                <div class="payment-card-body">
-                    <div class="payment-intro">
-                        <h2 id="zelle-giving-title">Giving with Zelle®</h2>
-                        <p>Scan the bank-generated QR code, or use the congregation’s Zelle® tag.</p>
-                    </div>
-
-                    <a
-                        class="payment-qr-link"
-                        href={zellePaymentUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Open the Zelle payment link for tag ${zelleTag}`}
-                    >
-                        <span class="payment-qr-frame">
-                            <img src="/images/payments/zelle-ohrhatorahoc-qr.png" width="240" height="240" alt={`Zelle QR code for congregation tag ${zelleTag}`} />
-                        </span>
-                        <span class="payment-scan-label"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i> Scan with your banking app</span>
-                    </a>
-
-                    <dl class="payment-details">
+<PageLayout title="Give - Kehilat Ohr HaTorah" description="Support Kehilat Ohr HaTorah through Zelle, PayPal, or check." stylesheets={['/styles/giving.css']}>
+    <section id="giving" aria-labelledby="giving-title">
+        <header class="giving-banner">
+            <EditableImage field="donate.olive-branches" src="/images/generated/olive-branches.webp"
+                srcset="/images/generated/olive-branches-480.webp 480w, /images/generated/olive-branches-960.webp 960w, /images/generated/olive-branches.webp 1536w"
+                sizes="(max-width: 740px) 76vw, 61vw" alt="" width="1536" height="1024" />
+            <div class="giving-wrap">
+                <Editable field="donate.heading" as="h1" id="giving-title">Give to<br />{congregationName}</Editable>
+                <Editable field="donate.intro" as="p">Choose Zelle®, PayPal, or a check by mail to support our congregation.</Editable>
+            </div>
+        </header>
+        <div class="giving-wrap">
+            <fieldset class="giving-methods">
+                <legend class="visually-hidden">Giving method</legend>
+                <label>
+                    <input type="radio" name="giving-method" value="zelle" aria-controls="give-zelle" checked />
+                    <img src="/images/payments/zelle-bank-wordmark.png" width="1800" height="834" alt="Zelle" />
+                </label>
+                <label>
+                    <input type="radio" name="giving-method" value="paypal" aria-controls="give-paypal" />
+                    <img src="https://www.paypalobjects.com/digitalassets/c/website/logo/full-text/pp_fc_hl.svg" width="246" height="60" alt="PayPal" referrerpolicy="strict-origin-when-cross-origin" />
+                </label>
+                <label>
+                    <input type="radio" name="giving-method" value="check" aria-controls="give-check" />
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+                        <path d="M2 5h20v14H2z M5 9h5 M5 15h4 M13 14l2 2 4-5" />
+                    </svg>
+                    Check
+                </label>
+            </fieldset>
+            <section class="giving-panel" id="give-zelle" aria-labelledby="zelle-giving-title">
+                <div>
+                    <h2 id="zelle-giving-title">Give with Zelle®</h2>
+                    <p>Use the tag below in your banking app. Before sending, check that the recipient name matches exactly.</p>
+                    <dl>
                         <div>
                             <dt>Zelle® tag</dt>
                             <dd class="zelle-tag-control">
@@ -64,91 +63,53 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
                             <dd><strong>{zelleRecipientName}</strong></dd>
                         </div>
                     </dl>
-
                     <p class="zelle-copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
-
-                    <a class="provider-primary-action zelle-primary-action" href={zellePaymentUrl} target="_blank" rel="noopener noreferrer">
-                        Open Zelle®
-                        <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    <a class="provider-primary-action" href={zellePaymentUrl} target="_blank" rel="noopener noreferrer">
+                        Open Zelle® <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
                     </a>
-
-                    <p class="provider-note">Before sending, confirm the recipient name and tag. Payments to an enrolled recipient generally cannot be canceled, and Zelle® does not offer purchase protection.</p>
+                    <p class="provider-note">Payments to an enrolled recipient generally cannot be canceled. Zelle® does not offer purchase protection.</p>
                 </div>
+                <a class="payment-qr-link" href={zellePaymentUrl} target="_blank" rel="noopener noreferrer">
+                    <img src="/images/payments/zelle-ohrhatorahoc-qr.png" width="240" height="240" alt="Zelle bank-generated QR code for Kehilat Ohr HaTorah" />
+                    Scan with your banking app
+                </a>
             </section>
-
-            <section class="donation-card donation-card-paypal" aria-labelledby="paypal-giving-title">
-                <header class="payment-brand-header">
-                    <a class="payment-brand-mark paypal-brand-mark" href={paypalDonationUrl} target="_blank" rel="noopener noreferrer" aria-label="Open the Kehilat Ohr HaTorah donation page on PayPal">
-                        <img src="https://www.paypalobjects.com/digitalassets/c/website/logo/full-text/pp_fc_hl.svg" width="246" height="60" alt="PayPal" referrerpolicy="strict-origin-when-cross-origin" />
+            <section class="giving-panel" id="give-paypal" aria-labelledby="paypal-giving-title">
+                <div>
+                    <h2 id="paypal-giving-title">Give with PayPal</h2>
+                    <p>Make a one-time, monthly, or yearly gift on PayPal’s hosted donation page.</p>
+                    <a class="provider-primary-action" href={paypalDonationUrl} target="_blank" rel="noopener noreferrer">
+                        Continue to PayPal <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
                     </a>
-                    <span>Hosted checkout</span>
-                </header>
-
-                <div class="payment-card-body">
-                    <div class="payment-intro">
-                        <h2 id="paypal-giving-title">Giving with PayPal</h2>
-                        <p>Make a one-time, monthly, or yearly gift on PayPal’s hosted donation page.</p>
-                    </div>
-
-                    <a
-                        class="payment-qr-link"
-                        href={paypalQrDonationUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Open the PayPal donation page for Kehilat Ohr HaTorah"
-                    >
-                        <span class="payment-qr-frame">
-                            <img src="/images/payments/paypal-donation-qr.png" width="240" height="240" alt="PayPal QR code for Kehilat Ohr HaTorah donations" />
-                        </span>
-                        <span class="payment-scan-label"><i class="fas fa-camera" aria-hidden="true"></i> Scan with your camera</span>
-                    </a>
-
-                    <dl class="payment-details">
+                    <p class="provider-note">PayPal processes the donation on its website. This site does not receive your PayPal password or payment credentials.</p>
+                </div>
+                <a class="payment-qr-link" href={paypalQrDonationUrl} target="_blank" rel="noopener noreferrer">
+                    <img src="/images/payments/paypal-donation-qr.png" width="240" height="240" alt="PayPal QR code for Kehilat Ohr HaTorah" />
+                    Scan with your camera
+                </a>
+            </section>
+            <section class="giving-panel" id="give-check" aria-labelledby="check-giving-title">
+                <div>
+                    <Editable field="donate.check-label" as="h2" id="check-giving-title">Give by check</Editable>
+                    <Editable field="donate.check-intro" as="p">Mail your check to the congregation’s mailbox in Tustin. Please keep your check or bank record.</Editable>
+                    <dl>
                         <div>
-                            <dt>Giving options</dt>
-                            <dd><strong>One-time, monthly, or yearly</strong></dd>
+                            <dt><Editable field="donate.check-payable-label">Make payable to</Editable></dt>
+                            <dd><strong>{congregationName}</strong></dd>
                         </div>
                         <div>
-                            <dt>Payment handled by</dt>
-                            <dd><strong>PayPal</strong></dd>
+                            <dt><Editable field="donate.check-mailbox-label">Mailbox</Editable></dt>
+                            <dd><address>360 E. 1st Street, #856<br />Tustin, CA 92780</address></dd>
                         </div>
                     </dl>
-
-                    <p class="payment-status-placeholder" aria-hidden="true"></p>
-
-                    <a class="provider-primary-action paypal-primary-action" href={paypalDonationUrl} target="_blank" rel="noopener noreferrer">
-                        <i class="fab fa-paypal" aria-hidden="true"></i>
-                        Continue to PayPal
-                        <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                    </a>
-
-                    <p class="provider-note">PayPal processes the donation on its website. This site does not receive your PayPal password or payment credentials.</p>
                 </div>
             </section>
         </div>
-
-        <div class="secondary-giving" aria-label="Additional giving information">
-            <details class="giving-disclosure">
-                <summary>
-                    <span><i class="fas fa-money-check" aria-hidden="true"></i> <Editable field="donate.check-label">Giving by check</Editable></span>
-                    <i class="disclosure-plus" aria-hidden="true"></i>
-                </summary>
-                <dl class="check-details">
-                    <div>
-                        <dt><Editable field="donate.check-payable-label">Make payable to</Editable></dt>
-                        <dd><strong>{congregationName}</strong></dd>
-                    </div>
-                    <div>
-                        <dt><Editable field="donate.check-mailbox-label">Mailbox</Editable></dt>
-                        <dd><address>360 E. 1st Street, #856<br />Tustin, CA 92780</address></dd>
-                    </div>
-                </dl>
-            </details>
-
+        <div class="giving-wrap giving-support">
             <details class="giving-disclosure giving-disclosure-records" id="giving-records">
                 <summary>
                     <span><i class="fas fa-file-shield" aria-hidden="true"></i> <Editable field="donate.records-label">Giving records and special gifts</Editable></span>
-                    <i class="disclosure-plus" aria-hidden="true"></i>
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
                 </summary>
                 <div class="records-copy">
                     <Editable field="donate.records-heading" as="h2">Giving acknowledgments and special contributions</Editable>
@@ -167,793 +128,18 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
                     <Editable field="donate.records-tax-note" as="p">Whether a contribution is deductible depends on applicable law and your individual circumstances; nothing on this website is tax advice. Please consult a qualified adviser. Contact us before sending a non-cash or other special contribution so we can confirm whether it can be accepted.</Editable>
                 </div>
             </details>
+
+            <details class="provider-legal-disclosure">
+                <summary>
+                    <span><i class="fas fa-circle-info" aria-hidden="true"></i> Provider notice</span>
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </summary>
+                <p>Zelle® is a registered trademark of Early Warning Services, LLC. Kehilat Ohr HaTorah is not affiliated with, sponsored by, or endorsed by Early Warning Services, LLC.</p>
+            </details>
         </div>
-
-        <details class="provider-legal-disclosure">
-            <summary>
-                <span><i class="fas fa-circle-info" aria-hidden="true"></i> Provider notice</span>
-                <i class="disclosure-plus" aria-hidden="true"></i>
-            </summary>
-            <p>Zelle® is a registered trademark of Early Warning Services, LLC. Kehilat Ohr HaTorah is not affiliated with, sponsored by, or endorsed by Early Warning Services, LLC.</p>
-        </details>
     </section>
-
     <GivingRecordRequestDialog />
 </PageLayout>
-
-<style>
-    .donate-content {
-        --giving-navy: #061d35;
-        --giving-ink: #0b2d57;
-        --giving-muted: #5d6877;
-        --giving-line: rgba(11, 45, 87, 0.14);
-        --giving-paper: #fffdf8;
-        --zelle-purple: #6d1ed4;
-        --zelle-deep: #4f1499;
-        --zelle-soft: #f7f1ff;
-        --paypal-blue: #0070ba;
-        --paypal-deep: #003087;
-        --paypal-yellow: #ffc439;
-        --paypal-soft: #f1f8fd;
-        max-width: 72rem;
-        margin: 0 auto;
-        color: var(--giving-ink);
-    }
-
-    .giving-heading {
-        max-width: 46rem;
-        margin: 0 auto clamp(1.75rem, 3vw, 2.5rem);
-        text-align: center;
-    }
-
-
-    .giving-heading h1 {
-        margin: 0;
-        color: var(--giving-navy);
-        font-family: var(--font-display);
-        font-size: clamp(2.25rem, 4.5vw, 3.65rem);
-        font-weight: 600;
-        letter-spacing: -0.03em;
-        line-height: 1.06;
-        text-wrap: balance;
-    }
-
-    .giving-heading > p:last-child {
-        max-width: 38rem;
-        margin: 1.1rem auto 0;
-        color: var(--giving-muted);
-        font-size: var(--text-body);
-        line-height: 1.65;
-    }
-
-    .donation-grid.donation-methods {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: clamp(1rem, 2.5vw, 1.75rem);
-        overflow: visible;
-        border: 0;
-        border-radius: 0;
-        align-items: stretch;
-        margin: 0;
-        background: transparent;
-    }
-
-    .donate-content .donation-card {
-        --payment-accent: #8b671b;
-        --payment-deep: var(--giving-navy);
-        --payment-soft: #faf7ef;
-        display: flex;
-        min-width: 0;
-        box-sizing: border-box;
-        overflow: hidden;
-        padding: 0;
-        border: 1px solid var(--giving-line);
-        border-top: 3px solid var(--payment-accent);
-        border-radius: .875rem;
-        flex-direction: column;
-        background: var(--giving-paper);
-        box-shadow: none;
-        text-align: left;
-    }
-
-    .donate-content .donation-card-zelle {
-        --payment-accent: var(--zelle-purple);
-        --payment-deep: var(--zelle-deep);
-        --payment-soft: var(--zelle-soft);
-    }
-
-    .donate-content .donation-card-paypal {
-        --payment-accent: var(--paypal-blue);
-        --payment-deep: var(--paypal-deep);
-        --payment-soft: var(--paypal-soft);
-    }
-
-    .payment-brand-header {
-        display: flex;
-        min-height: 5.2rem;
-        box-sizing: border-box;
-        gap: 1rem;
-        padding: 1rem clamp(1.25rem, 3vw, 1.75rem);
-        border-bottom: 1px solid color-mix(in srgb, var(--payment-accent) 16%, transparent);
-        align-items: center;
-        justify-content: space-between;
-        background: var(--payment-soft);
-    }
-
-    .payment-brand-header > span {
-        color: var(--payment-deep);
-        font-size: 1rem;
-        font-weight: 800;
-        line-height: 1.3;
-        text-align: right;
-    }
-
-    .payment-brand-mark {
-        display: grid;
-        width: 7.1rem;
-        height: 3rem;
-        flex: 0 0 auto;
-        box-sizing: border-box;
-        place-items: center;
-    }
-
-    .zelle-brand-mark {
-        padding: 0.2rem 0;
-    }
-
-    .zelle-brand-mark img {
-        display: block;
-        width: 7rem;
-        height: auto;
-    }
-
-    .paypal-brand-mark {
-        width: 7.25rem;
-    }
-
-    .paypal-brand-mark img {
-        display: block;
-        width: 7.25rem;
-        height: auto;
-    }
-
-    .payment-card-body {
-        display: flex;
-        min-width: 0;
-        flex: 1;
-        flex-direction: column;
-        padding: clamp(1.4rem, 3vw, 2rem);
-    }
-
-    .payment-intro {
-        min-height: 7rem;
-        text-align: center;
-    }
-
-    .payment-intro h2 {
-        margin: 0;
-        color: var(--payment-deep);
-        font-family: var(--font-display);
-        font-size: clamp(2rem, 3.5vw, 2.75rem);
-        font-weight: 600;
-        letter-spacing: -0.025em;
-        line-height: 1.12;
-    }
-
-    .payment-intro p {
-        max-width: 31rem;
-        margin: 0.85rem auto 0;
-        color: var(--giving-muted);
-        font-size: 1.125rem;
-        line-height: 1.6;
-        text-align: center;
-    }
-
-    .payment-qr-link {
-        display: grid;
-        width: min(15.25rem, 100%);
-        max-width: 100%;
-        min-height: 44px;
-        gap: 0.8rem;
-        margin: 0.25rem auto 1.45rem;
-        justify-items: center;
-        color: var(--payment-deep);
-        text-decoration: none;
-    }
-
-    .payment-qr-frame {
-        display: grid;
-        width: 100%;
-        aspect-ratio: 1;
-        box-sizing: border-box;
-        padding: 0.8rem;
-        border: 1px solid color-mix(in srgb, var(--payment-accent) 27%, transparent);
-        border-radius: 1rem;
-        place-items: center;
-        background: #ffffff;
-        box-shadow: 0 0.85rem 2rem rgba(6, 29, 53, 0.075);
-        transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-    }
-
-    .payment-qr-frame img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        image-rendering: pixelated;
-    }
-
-    .payment-scan-label {
-        display: inline-flex;
-        gap: 0.5rem;
-        align-items: center;
-        color: var(--payment-deep);
-        font-size: 1rem;
-        font-weight: 800;
-        line-height: 1.35;
-    }
-
-    .payment-qr-link:hover .payment-qr-frame {
-        border-color: color-mix(in srgb, var(--payment-accent) 56%, transparent);
-        box-shadow: 0 1rem 2.3rem rgba(6, 29, 53, 0.11);
-    }
-
-    /* Lifts only where a pointer can hover; on touch they stick after a tap. */
-    @media (hover: hover) and (pointer: fine) {
-        .payment-qr-link:hover .payment-qr-frame { transform: translateY(-2px); }
-        .provider-primary-action:hover { transform: translateY(-2px); }
-        .giving-record-trigger:hover { transform: translateY(-1px); }
-    }
-
-    .payment-details {
-        margin: 0;
-        overflow: hidden;
-        border-top: 1px solid var(--giving-line);
-        border-bottom: 1px solid var(--giving-line);
-    }
-
-    .payment-details > div {
-        display: grid;
-        min-height: 4.65rem;
-        box-sizing: border-box;
-        grid-template-columns: minmax(7.25rem, 0.7fr) minmax(0, 1.3fr);
-        gap: 1rem;
-        padding: 0.9rem 0.15rem;
-        align-items: center;
-    }
-
-    .payment-details > div + div {
-        border-top: 1px solid var(--giving-line);
-    }
-
-    .payment-details dt,
-    .check-details dt {
-        color: var(--giving-muted);
-        font-size: 1rem;
-        font-weight: 850;
-        letter-spacing: 0.09em;
-        line-height: 1.35;
-        text-transform: uppercase;
-        text-wrap: balance;
-    }
-
-    .payment-details dd,
-    .check-details dd {
-        min-width: 0;
-        margin: 0;
-        color: var(--giving-ink);
-        font-size: 1.125rem;
-        line-height: 1.4;
-        overflow-wrap: anywhere;
-    }
-
-    .payment-details strong,
-    .check-details strong {
-        color: inherit;
-    }
-
-    .zelle-tag-control {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 0.65rem;
-        align-items: center;
-    }
-
-    .zelle-tag-control code {
-        min-width: max-content;
-        font-family: var(--font-body);
-        font-size: 1.125rem;
-        font-weight: 850;
-        overflow-wrap: normal;
-        white-space: nowrap;
-        word-break: normal;
-    }
-
-    .zelle-copy-button {
-        display: inline-grid;
-        width: auto;
-        min-width: 4.5rem;
-        min-height: 44px;
-        box-sizing: border-box;
-        flex: 0 0 auto;
-        padding: 0.6rem 0.75rem;
-        border: 1px solid color-mix(in srgb, var(--payment-accent) 45%, transparent);
-        border-radius: 999px;
-        place-items: center;
-        overflow: hidden;
-        background: #ffffff;
-        box-shadow: none;
-        color: var(--payment-deep);
-        font: 800 1.125rem/1 var(--font-body);
-        cursor: pointer;
-    }
-
-    /* "Copy" and "Copied" share one grid cell; the inactive one waits below (or above) the clip. */
-    .zelle-copy-face {
-        display: inline-flex;
-        grid-area: 1 / 1;
-        gap: 0.35rem;
-        align-items: center;
-    }
-
-    .zelle-copy-face i {
-        margin: 0;
-    }
-
-    .zelle-copy-face + .zelle-copy-face {
-        opacity: 0;
-        transform: translateY(130%);
-    }
-
-    .zelle-copy-check {
-        width: 1.125rem;
-        height: 1.125rem;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 3;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-    }
-
-    .zelle-copy-check path {
-        stroke-dasharray: 24;
-        stroke-dashoffset: 24;
-    }
-
-    /* Confirmation on the button itself: "Copied" rolls in with a drawn check for two seconds. */
-    .zelle-copy-button.is-copied {
-        border-color: #216b4b;
-        background: #e6f2ec;
-        color: #1c5c40;
-    }
-
-    .zelle-copy-button.is-copied .zelle-copy-face:first-child {
-        opacity: 0;
-        transform: translateY(-130%);
-    }
-
-    .zelle-copy-button.is-copied .zelle-copy-face + .zelle-copy-face {
-        opacity: 1;
-        transform: none;
-    }
-
-    .zelle-copy-button.is-copied .zelle-copy-check path {
-        stroke-dashoffset: 0;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-        .zelle-copy-button:not(.is-copied):hover {
-            background: #eef3f9;
-        }
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-        .zelle-copy-button {
-            transition:
-                background-color 240ms ease,
-                color 240ms ease,
-                border-color 240ms ease,
-                scale 560ms var(--motion-spring, ease-out);
-        }
-
-        .zelle-copy-button:active {
-            scale: 0.94;
-            transition-duration: 240ms, 240ms, 240ms, 90ms;
-        }
-
-        .zelle-copy-face {
-            transition: transform 380ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)), opacity 180ms ease;
-        }
-
-        .zelle-copy-button.is-copied .zelle-copy-check path {
-            transition: stroke-dashoffset 320ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)) 140ms;
-        }
-    }
-
-    .zelle-copy-status,
-    .payment-status-placeholder {
-        min-height: 1.05rem;
-        margin: 0.45rem 0 0;
-        color: #216b4b;
-        font-size: 1rem;
-        font-weight: 750;
-        line-height: 1.4;
-    }
-
-    .provider-primary-action {
-        display: flex;
-        width: 100%;
-        min-height: 52px;
-        box-sizing: border-box;
-        gap: 0.6rem;
-        margin: 0.8rem 0 0;
-        padding: 0.8rem 1rem;
-        border-radius: 999px;
-        align-items: center;
-        justify-content: center;
-        font-size: 1rem;
-        font-weight: 850;
-        line-height: 1.25;
-        text-align: center;
-        text-decoration: none;
-        transition: box-shadow 180ms ease, transform 180ms ease;
-    }
-
-
-    .zelle-primary-action {
-        background: var(--zelle-deep);
-        box-shadow: 0 0.75rem 1.5rem rgba(79, 20, 153, 0.15);
-        color: #ffffff;
-    }
-
-    .paypal-primary-action {
-        background: var(--paypal-yellow);
-        box-shadow: 0 0.75rem 1.5rem rgba(0, 48, 135, 0.13);
-        color: var(--paypal-deep);
-    }
-
-    .paypal-primary-action .fa-paypal {
-        color: var(--paypal-blue);
-        font-size: 1rem;
-    }
-
-    .donate-content .provider-note {
-        min-height: 4.25rem;
-        margin: 1.3rem 0 0;
-        color: var(--giving-muted);
-        font-size: 1rem;
-        line-height: 1.6;
-        text-align: center;
-    }
-
-    .secondary-giving {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.85rem;
-        margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
-        align-items: start;
-    }
-
-    .giving-disclosure {
-        min-width: 0;
-        border: 1px solid var(--giving-line);
-        border-radius: 0.9rem;
-        background: rgba(255, 253, 248, 0.72);
-    }
-
-    .giving-disclosure summary {
-        display: flex;
-        min-height: 54px;
-        box-sizing: border-box;
-        gap: 1rem;
-        padding: 0.85rem 1rem;
-        align-items: center;
-        justify-content: space-between;
-        color: var(--giving-ink);
-        font-size: 1rem;
-        font-weight: 800;
-        line-height: 1.35;
-        list-style: none;
-        cursor: pointer;
-    }
-
-    .giving-disclosure summary::-webkit-details-marker {
-        display: none;
-    }
-
-    .giving-disclosure summary > span {
-        display: inline-flex;
-        gap: 0.55rem;
-        align-items: center;
-    }
-
-    .giving-disclosure summary > span i {
-        color: #9b731d;
-    }
-
-    .giving-disclosure summary {
-        border-radius: 0.85rem;
-    }
-
-    .giving-disclosure summary > .disclosure-plus {
-        width: 0.8rem;
-        height: 0.8rem;
-        color: var(--giving-muted);
-    }
-
-    .giving-disclosure[open] summary {
-        border-bottom: 1px solid var(--giving-line);
-    }
-
-    .giving-disclosure[open] summary {
-        border-radius: 0.85rem 0.85rem 0 0;
-    }
-
-    /* The plus folds into a minus: the vertical bar turns flat and fades out. */
-    .disclosure-plus {
-        position: relative;
-        display: block;
-        flex: 0 0 auto;
-    }
-
-    .disclosure-plus::before,
-    .disclosure-plus::after {
-        content: '';
-        position: absolute;
-        top: calc(50% - 1px);
-        right: 0;
-        left: 0;
-        height: 2px;
-        border-radius: 2px;
-        background: currentColor;
-    }
-
-    .disclosure-plus::after {
-        transform: rotate(90deg);
-    }
-
-    details[open] > summary > .disclosure-plus::before {
-        transform: rotate(180deg);
-    }
-
-    details[open] > summary > .disclosure-plus::after {
-        opacity: 0;
-        transform: rotate(180deg);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-        .giving-disclosure summary:hover,
-        .provider-legal-disclosure summary:hover {
-            background: rgba(11, 45, 87, 0.045);
-        }
-    }
-
-    .giving-disclosure summary:active,
-    .provider-legal-disclosure summary:active {
-        background: rgba(11, 45, 87, 0.085);
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-        .giving-disclosure summary,
-        .provider-legal-disclosure summary {
-            transition: background-color 160ms ease;
-        }
-
-        .disclosure-plus::before,
-        .disclosure-plus::after {
-            transition: transform 420ms var(--motion-spring, ease-out), opacity 200ms ease;
-        }
-
-        .payment-qr-link,
-        .payment-brand-mark {
-            transition: scale 560ms var(--motion-spring, ease-out);
-        }
-
-        .payment-qr-link:active,
-        .payment-brand-mark:active {
-            scale: 0.98;
-            transition-duration: 90ms;
-        }
-    }
-
-    .check-details {
-        display: grid;
-        margin: 0;
-        padding: 1rem;
-        gap: 1rem;
-    }
-
-    .check-details > div {
-        display: grid;
-        grid-template-columns: minmax(7rem, 0.65fr) minmax(0, 1.35fr);
-        gap: 1rem;
-    }
-
-    .check-details address {
-        font-style: normal;
-    }
-
-    .records-copy {
-        padding: 1rem;
-    }
-
-    .records-copy h2 {
-        margin: 0 0 0.75rem;
-        color: var(--giving-ink);
-        font-family: var(--font-body);
-        font-size: 1rem;
-        font-weight: 850;
-        line-height: 1.4;
-    }
-
-    .records-copy p {
-        margin: 0;
-        color: var(--giving-muted);
-        font-size: 1rem;
-        line-height: 1.6;
-    }
-
-    .records-copy p + p {
-        margin-top: 0.7rem;
-    }
-
-    .giving-record-trigger {
-        display: inline-flex;
-        min-height: 44px;
-        gap: 0.55rem;
-        margin: 0.9rem 0 0;
-        padding: 0.65rem 0.95rem;
-        border: 1px solid var(--giving-ink);
-        border-radius: 999px;
-        align-items: center;
-        justify-content: center;
-        background: var(--giving-ink);
-        color: #ffffff;
-        font: 800 1.125rem/1.2 var(--font-body);
-        cursor: pointer;
-        transition: background-color 160ms ease, transform 160ms ease;
-    }
-
-    .giving-record-trigger:hover {
-        background: #17446f;
-    }
-
-    .giving-record-trigger + p {
-        margin-top: 0.9rem;
-    }
-
-    .provider-legal-disclosure {
-        max-width: 60rem;
-        margin: 1.25rem auto 0;
-        text-align: center;
-    }
-
-    .provider-legal-disclosure summary {
-        display: inline-flex;
-        min-height: 44px;
-        gap: 0.45rem;
-        align-items: center;
-        color: var(--interior-muted);
-        font-size: 1rem;
-        font-weight: 750;
-        line-height: 1.5;
-        list-style: none;
-        cursor: pointer;
-    }
-
-    .provider-legal-disclosure summary::-webkit-details-marker {
-        display: none;
-    }
-
-    .provider-legal-disclosure summary > span {
-        display: inline-flex;
-        gap: 0.4rem;
-        align-items: center;
-    }
-
-    .provider-legal-disclosure summary {
-        padding: 0 0.75rem;
-        border-radius: 999px;
-    }
-
-    .provider-legal-disclosure summary > .disclosure-plus {
-        width: 0.65rem;
-        height: 0.65rem;
-    }
-
-    .donate-content .provider-legal-disclosure p {
-        max-width: 54rem;
-        margin: 0 auto;
-        padding: 0.15rem 0 0.4rem;
-        color: var(--interior-muted);
-        font-size: 1rem;
-        line-height: 1.6;
-        text-align: center;
-    }
-
-    .payment-qr-link:focus-visible,
-    .payment-brand-mark:focus-visible,
-    .provider-primary-action:focus-visible,
-    .zelle-copy-button:focus-visible,
-    .giving-record-trigger:focus-visible,
-    .giving-disclosure summary:focus-visible,
-    .provider-legal-disclosure summary:focus-visible {
-        outline: 3px solid #0b6eb7;
-        outline-offset: 3px;
-    }
-
-    @media (max-width: 860px) {
-        .donation-grid.donation-methods,
-        .secondary-giving {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        .donation-card-zelle {
-            order: 1;
-        }
-
-        .donation-card-paypal {
-            order: 2;
-        }
-
-        .payment-intro {
-            min-height: 0;
-            margin-bottom: 0.5rem;
-        }
-
-        .donate-content .provider-note {
-            min-height: 0;
-        }
-    }
-
-    @media (max-width: 520px) {
-        .giving-heading {
-            margin-bottom: 1.8rem;
-        }
-
-        .payment-brand-header {
-            min-height: 4.75rem;
-            padding: 0.85rem 1rem;
-        }
-
-        .payment-card-body {
-            padding: 1rem;
-        }
-
-        .payment-qr-frame {
-            width: 100%;
-        }
-
-        .payment-qr-link {
-            width: min(15rem, 100%);
-        }
-
-        .payment-details > div,
-        .check-details > div {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 0.4rem;
-        }
-
-        .payment-details > div {
-            min-height: 0;
-        }
-
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .payment-qr-frame,
-        .provider-primary-action,
-        .giving-record-trigger {
-            transition: none;
-        }
-
-        .payment-qr-link:hover .payment-qr-frame,
-        .giving-record-trigger:hover,
-        .provider-primary-action:hover {
-            transform: none;
-        }
-    }
-</style>
 
 <script>
     const copyButton = document.querySelector<HTMLButtonElement>('[data-copy-zelle-tag]');
