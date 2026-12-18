@@ -17,7 +17,7 @@ import Editable from '../components/content/Editable.astro';
 import EditableImage from '../components/content/EditableImage.astro';
 ---
 
-<BaseLayout stylesheets={["/styles/home.css?rev=20261028-hero-scroll-1"]}>
+<BaseLayout stylesheets={["/styles/home.css?rev=20261218-home-1"]}>
     <div class="home-site-chrome site-navigation-shell">
         <Header showLogo={false} showMobileMark={false} />
         <Navigation />
@@ -205,6 +205,10 @@ import EditableImage from '../components/content/EditableImage.astro';
                     <div class="home-arrival-panel">
                         <h3><Editable field="sidebar-welcome-title">Shalom, visitor</Editable></h3>
                         <Editable field="home.visit-intro" as="p">Join us on Saturdays, beginning at 2:30 p.m.</Editable>
+                        <div class="home-service-address">
+                            <Editable field="home.visit-address-label" as="span">Service location</Editable>
+                            <Editable field="home.visit-address" as="strong">10460 Slater Ave<br>Fountain Valley, CA 92708</Editable>
+                        </div>
                         <nav aria-label="Visitor information">
                             <ol class="home-arrival-steps">
                                 <li>
@@ -239,10 +243,6 @@ import EditableImage from '../components/content/EditableImage.astro';
                                 </li>
                             </ol>
                         </nav>
-                        <div class="home-service-address">
-                            <Editable field="home.visit-address-label" as="span">Service location</Editable>
-                            <Editable field="home.visit-address" as="strong">10460 Slater Ave<br>Fountain Valley, CA 92708</Editable>
-                        </div>
                         <Editable field="home.visit-note" as="p" class="home-arrival-note">Just off the 405 freeway at the Brookhurst exit. Look for our signs at the two street entrances to Coastal Community Fellowship. Free parking is available beside our meeting space.</Editable>
                     </div>
 

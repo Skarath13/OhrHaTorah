@@ -386,7 +386,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: clamp(2rem, 4vw, 3.2rem);
+    padding: clamp(1.25rem,3vw,2.6rem);
     background:
         linear-gradient(145deg, rgba(6, 26, 50, 0.98), rgba(9, 43, 78, 0.91)),
         url('/images/generated/open-torah-scroll.webp') center 50% / cover no-repeat;
@@ -407,14 +407,14 @@
 
 .home-schedule-card > h3 { max-width: min(100%, 26ch); margin-bottom: 1.7rem; color: #fff; font-size: clamp(1.65rem, 2.5vw, 2.35rem); font-weight: 500; line-height: 1.08; }
 .home-shabbat-timeline { position: relative; }
-.home-timeline-row { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; padding: 0.95rem 0; border-top: 1px solid rgba(230, 201, 120, 0.2); }
+.home-timeline-row { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: .75rem; padding: 0.95rem 0; border-top: 1px solid rgba(230, 201, 120, 0.2); align-items: baseline; }
 .home-timeline-row:last-of-type { border-bottom: 1px solid rgba(230, 201, 120, 0.2); }
 .home-timeline-row time,
-.home-timeline-time { color: var(--home-gold-300); font-size: clamp(1rem, calc(1rem + 0.35vw), 1rem); font-variant-numeric: tabular-nums; font-weight: 850; letter-spacing: 0.03em; white-space: nowrap; }
-.home-timeline-row strong { display: block; margin-bottom: 0.2rem; color: #fff; font-family: var(--font-display); font-size: 1.08rem; }
+.home-timeline-time { color: var(--home-gold-300); font-size: 1.0625rem; font-variant-numeric: tabular-nums; font-weight: 850; letter-spacing: 0; white-space: nowrap; }
+.home-timeline-row strong { display: block; margin-bottom: 0.2rem; color: #fff; font-family: var(--font-display); font-size: 1.18rem; line-height: 1.4; font-weight: 550; text-wrap: pretty; }
 .home-timeline-row p { margin-bottom: 0; color: rgba(255, 255, 255, 0.64); font-size: 1rem; }
 .home-timeline-time span { display: inline-block; padding-bottom: 0.22rem; border-bottom: 1px solid var(--home-gold-300); }
-.home-timeline-note { margin: 1rem 0 0 6rem; color: rgba(255, 255, 255, 0.86); font-size: clamp(1rem, calc(1rem + 0.25vw), 1.125rem); line-height: 1.6; }
+.home-timeline-note { margin: 1rem 0 0; color: rgba(255, 255, 255, 0.86); font-size: clamp(1rem, calc(1rem + 0.25vw), 1.125rem); line-height: 1.45; }
 
 .home-schedule-card > h3,
 .home-shabbat-timeline { flex: none; }
@@ -423,7 +423,7 @@
     position: relative;
     flex: 1 0 16rem;
     min-height: 16rem;
-    margin: 2rem 0 0;
+    margin: 1.45rem 0 0;
     border-radius: 12px;
     overflow: hidden;
 }
@@ -435,7 +435,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
+    object-position: 50% 70%;
 }
 
 .home-reading-card {
@@ -450,7 +450,7 @@
 .home-reading-image {
     position: relative;
     flex: none;
-    aspect-ratio: 2 / 1;
+    aspect-ratio: 2.65;
     margin: 0;
     overflow: hidden;
     background: var(--home-blue-950);
@@ -669,22 +669,22 @@
 
 /* One practical arrival path, with the map as the dominant visual plane. */
 .home-visit { background: var(--home-cream-50); }
-.home-visit-grid { display: grid; grid-template-columns: minmax(300px, 0.72fr) minmax(0, 1.28fr); grid-template-rows: auto 1fr auto; gap: 0 clamp(2.5rem, 6vw, 6rem); align-items: stretch; }
-.home-visit-image { position: relative; grid-column: 1; grid-row: 1; aspect-ratio: 8 / 5; margin: 0; background: var(--home-blue-950); overflow: hidden; }
-.home-visit-image img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; transition: transform 650ms ease; }
+.home-visit-grid { display: grid; grid-template-columns: minmax(300px, 0.72fr) minmax(0, 1.28fr); grid-template-rows: auto 1fr auto; gap: 0 clamp(2rem, 4vw, 4rem); align-items: stretch; }
+.home-visit-image { position: relative; grid-column: 1; grid-row: 1; aspect-ratio: 2.45; margin: 0; background: var(--home-blue-950); overflow: hidden; border-radius: 8px; }
+.home-visit-image img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; transition: transform 650ms ease; }
 @media (hover: hover) and (pointer: fine) { .home-visit-image:hover img { transform: scale(1.025); } }
 .home-arrival-panel { min-width: 0; grid-column: 1; grid-row: 2; padding-top: 1.3rem; }
 .home-arrival-panel > h3 { margin-bottom: 1.6rem; font-size: clamp(1.55rem, 2.5vw, 2.15rem); font-weight: 500; }
 .home-arrival-steps { margin: 0; padding: 0; border-top: 1px solid var(--home-line); list-style: none; }
 .home-arrival-steps li { border-bottom: 1px solid var(--home-line); }
-.home-arrival-steps a { display: grid; min-height: 82px; grid-template-columns: 2.2rem minmax(0, 1fr) 1rem; align-items: center; gap: 0.8rem; color: var(--home-blue-900); text-decoration: none; }
+.home-arrival-steps a { display: grid; min-height: 62px; grid-template-columns: 1.7rem 1fr 1rem; align-items: center; gap: 0.8rem; color: var(--home-blue-900); text-decoration: none; }
 .home-arrival-steps a:hover { color: var(--home-gold-500); }
-.home-arrival-icon { display: inline-flex; width: 1.5rem; height: 1.5rem; align-items: center; justify-content: center; color: var(--home-gold-500); }
+.home-arrival-icon { display: inline-flex; width: 1.5rem; height: 1.5rem; align-items: center; justify-content: center; color: #866622; }
 .home-arrival-icon svg { display: block; width: 100%; height: 100%; }
-.home-arrival-steps strong { display: block; margin-bottom: 0.12rem; font-family: var(--font-display); font-size: 1rem; }
-.home-service-address { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; margin-top: 1.7rem; padding-top: 1.1rem; border-top: 3px solid var(--home-gold-500); }
+.home-arrival-steps strong { display: block; margin-bottom: 0.12rem; font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; }
+.home-service-address { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; margin: 0 0 1.1rem; padding-top: 1rem; border-top: 1px solid var(--home-gold-500); align-items: center; }
 .home-service-address span { color: var(--home-muted); font-size: 1rem; font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; }
-.home-service-address strong { color: var(--home-blue-900); font-family: var(--font-display); font-size: 1rem; line-height: 1.45; }
+.home-service-address strong { color: var(--home-blue-900); font-family: var(--font-display); font-size: 1.2rem; line-height: 1.45; }
 .home-map-card { display: flex; min-width: 0; min-height: 570px; grid-column: 2; grid-row: 1 / 3; flex-direction: column; }
 .home-map-caption { display: flex; min-height: 48px; align-items: center; justify-content: space-between; gap: 1rem; border-top: 3px solid var(--home-blue-900); }
 .home-map-caption span { color: var(--home-muted); font-size: 1rem; font-weight: 850; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -701,7 +701,7 @@
 @media (hover: hover) and (pointer: fine) {
     .home-text-link:hover > span:first-child { background-position: 0 100%; background-size: 100% 2px; }
 }
-.home-visit-utility { display: grid; grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 2.5rem; border: 1px solid var(--home-line); border-top: 3px solid var(--home-gold-500); border-radius: 16px; overflow: hidden; background: color-mix(in srgb, var(--home-gold-300) 13%, white); }
+.home-visit-utility { display: grid; grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 1.5rem; border: 1px solid var(--home-line); border-top: 3px solid var(--home-gold-500); border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--home-gold-300) 13%, white); }
 .home-visit-utility > div { display: grid; min-width: 0; min-height: 108px; padding: 1.1rem 1.25rem; grid-template-columns: 2.7rem minmax(0, 1fr); align-items: center; gap: 0.9rem; border-left: 1px solid var(--home-line); }
 .home-visit-utility > div:first-child { border-left: 0; }
 .home-utility-icon-wrap { display: grid; width: 2.7rem; height: 2.7rem; margin: 0; border: 0; border-radius: 0; place-items: center; color: var(--home-blue-800); }
@@ -713,17 +713,17 @@
 
 /* The congregational story joins editorial copy, atmosphere, and leadership in one plane. */
 .home-community { background: var(--home-cream-100); }
-.home-about-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(340px, 0.82fr); grid-template-rows: auto auto 1fr; column-gap: clamp(3rem, 7vw, 6.5rem); align-items: start; }
+.home-about-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(340px, 0.82fr); grid-template-rows: auto auto 1fr; column-gap: clamp(2rem,5vw,5rem); align-items: start; }
 /* Welcome, UMJC, and links stack on the left; the rabbi's portrait and story share the right column. */
 .home-about-copy { grid-column: 1; grid-row: 1; min-width: 0; }
 .home-umjc-story { grid-column: 1; grid-row: 2; min-width: 0; }
 .home-about-actions { grid-column: 1; grid-row: 3; min-width: 0; }
 .home-about-aside { grid-column: 2; grid-row: 1 / -1; min-width: 0; }
-.home-about-visual { position: relative; width: 100%; min-width: 0; aspect-ratio: 3 / 4; align-self: start; border: 1px solid rgba(200, 154, 52, 0.4); border-radius: 16px; background: var(--home-blue-900); overflow: hidden; }
+.home-about-visual { position: relative; width: 100%; min-width: 0; aspect-ratio: 1.1; align-self: start; border: 1px solid rgba(200, 154, 52, 0.4); border-radius: 10px; background: var(--home-blue-900); overflow: hidden; }
 .home-about-atmosphere { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 15% center; transform: scaleX(-1); }
 .home-about-visual::after { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6, 26, 50, 0.2), transparent 45%), linear-gradient(0deg, rgba(6, 26, 50, 0.2), transparent 48%); content: ''; }
-.home-rabbi-portrait { position: absolute; z-index: 1; right: 1.5rem; bottom: 1.5rem; width: 180px; margin: 0; padding: 8px; background: var(--home-cream-100); box-shadow: 0 8px 20px rgba(6, 26, 50, 0.15); }
-.home-rabbi-image-frame { width: 100%; aspect-ratio: 4 / 5; overflow: hidden; }
+.home-rabbi-portrait { position: absolute; z-index: 1; right: 1rem; bottom: 1rem; width: clamp(172px,15vw,214px); margin: 0; padding: 8px; background: var(--home-cream-100); box-shadow: 0 8px 20px rgba(6, 26, 50, 0.15); }
+.home-rabbi-image-frame { width: 100%; aspect-ratio: 1; overflow: hidden; }
 .home-rabbi-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
 .home-rabbi-portrait figcaption { padding: 0.8rem 0.2rem 0.35rem; }
 .home-about-copy { max-width: 62ch; padding: 0.35rem 0 0; }
@@ -742,9 +742,9 @@
 .home-about-actions { display: flex; flex-wrap: wrap; gap: .25rem 2rem; padding: .75rem 0 .35rem; }
 .home-rabbi-bio { max-width: 66ch; color: var(--home-muted); font-size: var(--text-body); line-height: 1.7; }
 .home-about-actions > .home-text-link { min-height: 48px; padding: .65rem 0; font-size: 1rem; line-height: 1.25; }
-.home-rabbi-name { margin-bottom: 0.1rem; color: var(--home-blue-900); font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
+.home-rabbi-name { margin-bottom: 0.1rem; color: var(--home-blue-900); font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }
 .home-rabbi-title { margin-bottom: 0; color: var(--home-gold-700); font-size: 1rem; font-weight: 600; line-height: 1.4; }
-.home-rabbi-bio { margin-bottom: 0; color: var(--home-muted); }
+.home-rabbi-bio { margin-bottom: 0; color: #425267; }
 
 /* One dark purpose chapter, continued by the Scripture reflection. */
 .home-purpose {
@@ -759,13 +759,13 @@
 .home-purpose .home-shell { position: relative; }
 .home-purpose :is(h2, h3, h4) { color: #fff; }
 .home-reading-heading { display: none; }
-.home-identity-intro { display: grid; grid-template-columns: minmax(220px, 0.58fr) minmax(0, 1.42fr); align-items: start; gap: clamp(2rem, 6vw, 6.5rem); padding-bottom: clamp(2.5rem, 5vw, 4.5rem); border-bottom: 1px solid rgba(230, 201, 120, 0.3); }
+.home-identity-intro { display: grid; grid-template-columns: 1fr 2fr; align-items: center; gap: 2rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(230, 201, 120, 0.3); }
 .home-identity-heading { padding-top: 0.35rem; }
 .home-identity-heading::before { display: block; width: 64px; height: 2px; margin-bottom: 1.25rem; background: var(--home-gold-500); content: ''; }
-.home-identity-heading h2 { margin: 0; font-size: clamp(2.6rem, 5vw, 4.8rem); line-height: 0.98; }
-.home-identity-statement { margin: 0; color: #fff; font-family: var(--font-display); font-size: clamp(1.35rem, 2.45vw, 2.12rem); line-height: 1.48; text-wrap: pretty; }
+.home-identity-heading h2 { margin: 0; font-size: clamp(2.1rem,3.9vw,3.55rem); line-height: 0.98; }
+.home-identity-statement { margin: 0; color: #fff; font-family: var(--font-display); font-size: clamp(1.25rem,2vw,1.8rem); line-height: 1.4; text-wrap: pretty; }
 .home-identity-links { position: relative; display: grid; width: 100%; background: transparent; box-shadow: none; }
-.home-identity-links a { position: relative; z-index: 1; display: flex; min-height: 80px; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.35rem .5rem; border-bottom: 1px solid rgba(230, 201, 120, .3); color: #fff; font-family: var(--font-display); font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1.3; text-decoration: none; transition: background-color 160ms ease, color 160ms ease; }
+.home-identity-links a { position: relative; z-index: 1; display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1rem 0; border-bottom: 1px solid rgba(230, 201, 120, .3); color: #fff; font-family: var(--font-display); font-size: clamp(1.25rem,1.7vw,1.55rem); line-height: 1.3; text-decoration: none; transition: background-color 160ms ease, color 160ms ease; text-wrap: balance; }
 .home-identity-links a > span:last-child { flex-shrink: 0; color: var(--home-gold-300); }
 .home-identity-links a:hover { background: rgba(255, 255, 255, .06); color: var(--home-gold-300); }
 /* Desktop pointers: one highlight glides between rows (placed by the script in index.astro); each row's own hover tint is the fallback. */
@@ -775,7 +775,7 @@
 @media (prefers-reduced-motion: no-preference) {
     .home-identity-highlight { transition: transform 380ms var(--motion-spring, ease-out), opacity 160ms ease; }
 }
-.home-arrival-note { margin: 1.15rem 0 0; color: var(--home-muted); }
+.home-arrival-note { margin: 1rem 0 0; color: var(--home-muted); }
 
 .home-torah-quote { position: relative; padding-block: clamp(3.5rem, 6vw, 5.5rem); background: var(--home-blue-950) url('/media/hero/ohr-hatorah-hero-poster.webp') center 55% / cover no-repeat; color: #fff; isolation: isolate; }
 .home-torah-quote::before { position: absolute; z-index: -1; inset: 0; background: linear-gradient(100deg, rgba(6, 26, 50, 0.97), rgba(6, 26, 50, 0.82) 58%, rgba(6, 26, 50, 0.72)); border-block: 1px solid rgba(230, 201, 120, 0.3); content: ''; }
@@ -822,7 +822,7 @@
 .home-calendar-layout { display: grid; grid-template-columns: minmax(220px, 0.23fr) minmax(0, 0.77fr); align-items: stretch; border-top: 3px solid var(--home-gold-500); }
 .home-calendar-image { min-width: 0; align-self: start; margin: 0; overflow: hidden; }
 .home-calendar-image img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; object-position: 50% 40%; }
-.home-calendar-image figcaption { padding: 1.5rem; color: #fff; }
+.home-calendar-image figcaption { padding: 1.2rem 1.1rem; color: #fff; }
 .home-calendar-image figcaption strong { display: block; margin-bottom: 0.45rem; font-family: var(--font-display); font-size: clamp(1.35rem, 2vw, 1.8rem); line-height: 1.18; }
 .home-calendar-image figcaption span { display: block; color: rgba(255, 255, 255, 0.76); font-size: 1rem; line-height: 1.5; }
 .home-calendar-frame { min-width: 0; padding: clamp(1rem, 2.4vw, 1.7rem); border: 0; border-radius: 0; background: var(--home-cream-50); box-shadow: none; overflow: visible; }
@@ -983,6 +983,22 @@
 .kehilat-calendar-attribution a { color: var(--home-blue-900); font-weight: 800; text-underline-offset: 0.16em; }
 .kehilat-calendar-noscript { margin: 1rem 0 0; padding: 1rem; border: 1px solid rgba(13, 51, 91, 0.14); color: var(--home-blue-950); font-size: 1rem; line-height: 1.55; }
 
+.home-section .home-section-heading { margin-bottom: clamp(1.4rem,2.5vw,2.25rem); }
+.home-section .home-section-heading h2 { letter-spacing: -.025em; text-wrap: balance; }
+.home-section p { text-wrap: pretty; }
+.home-section .home-text-link:focus-visible, .home-arrival-steps a:focus-visible { outline-color: #397ca6 !important; }
+.home-about-heading > p { font-size: clamp(1.125rem,1.5vw,1.375rem); line-height: 1.45; }
+.home-about-copy > p:first-child { font-size: clamp(1.24rem,1.65vw,1.54rem); line-height: 1.48; border-width: 2px; padding-left: 1rem; }
+.home-rabbi-story, .home-umjc-story { margin-top: 1.5rem; padding-top: 1rem; border-top-width: 1px; }
+.home-about-grid h3 { font-size: 1.5rem; font-weight: 550; margin-bottom: .5rem; }
+.home-arrival-panel > h3 { margin-bottom: .5rem; }
+.home-arrival-panel > p:first-of-type { margin-bottom: 1rem; }
+.home-shabbat-primary, .home-shabbat-dashboard { border-radius: 14px; box-shadow: none; }
+.home-schedule-card > h3 { text-wrap: balance; margin-bottom: 1.25rem; }
+
+.home-calendar-frame .kehilat-calendar-date-card { border-radius: 8px; box-shadow: none; }
+.home-calendar-frame .kehilat-calendar-event-title { line-height: 1.32; text-wrap: pretty; }
+.home-calendar-frame .kehilat-calendar-event-time { font-variant-numeric: tabular-nums; color: #425267; }
 @media (min-width: 1101px) {
     .home-candle-card,
     .home-clock-card { padding-inline: clamp(1.3rem, 2.5vw, 1.75rem); }
@@ -999,20 +1015,22 @@
 }
 
 @media (max-width: 980px) {
-    .home-visit-grid { grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.25fr); column-gap: 2.5rem; }
-    .home-about-grid { grid-template-columns: minmax(0, 1.06fr) minmax(300px, 0.94fr); column-gap: 3.5rem; }
-    .home-rabbi-portrait { right: 1.25rem; }
+    .home-visit-grid { grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.25fr); }
+    .home-about-grid { grid-template-columns: minmax(0, 1.06fr) minmax(300px, 0.94fr); }
     .home-calendar-layout { grid-template-columns: 1fr; }
-    .home-calendar-image { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; }
-    .home-calendar-image img { aspect-ratio: 4 / 5; }
-    .home-calendar-frame { min-height: 0; }
+    .home-calendar-image img { aspect-ratio: 1.5; }
+    .home-calendar-frame { min-height: 0; padding: .85rem; }
+    .home-visit-utility { grid-template-columns: 1fr; }
+    .home-visit-utility > div { min-height: 72px; border: 0; border-top: 1px solid var(--home-line); }
+    .home-about-visual { aspect-ratio: .84; }
+    .home-calendar-layout .home-calendar-image { display: grid; grid-template-columns: 32% 1fr; align-items: center; }
+    .home-calendar-image figcaption { padding: 1rem; }
 }
 
 @media (max-width: 900px) {
     .home-shabbat-primary { grid-template-columns: 1fr; }
     .home-schedule-card::after { top: auto; right: 2rem; bottom: 0; left: 2rem; width: auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(230, 201, 120, 0.5), transparent); }
     .home-schedule-image { flex: none; width: min(100%, 28rem); min-height: 0; aspect-ratio: 4 / 3; margin-inline: auto; }
-    .home-schedule-image img { object-position: center 72%; }
     .home-reading-card { padding: 0 0 2rem; border: 0; }
 }
 
@@ -1038,17 +1056,14 @@
     .home-hero-intro { max-width: 32rem; margin-bottom: 1.25rem; font-size: 1rem; line-height: 1.53; }
     .home-hero-actions { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
     .home-button { width: 100%; min-height: 50px; padding-inline: 0.65rem; font-size: 1rem; }
-    .home-section { padding-block: 3rem; }
+    .home-section { padding-block: 2.3rem; }
     .home-section-heading { grid-template-columns: 1fr; gap: 0.75rem; align-items: start; margin-bottom: 2.15rem; }
     .home-section-heading h2 { font-size: clamp(2rem, 9.5vw, 2.75rem); }
-    .home-shabbat-primary { border-radius: 20px; }
-    .home-schedule-card { padding: 1.6rem 1.35rem 1.8rem; }
     .home-schedule-card > h3 { font-size: 1.7rem; }
-    .home-timeline-row { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.75rem; }
-    .home-timeline-note { margin-left: 5.25rem; }
+    .home-timeline-row { grid-template-columns: 4.4rem minmax(0, 1fr); gap: 0.75rem; padding: .85rem 0; }
     .home-reading-heading { display: flex; min-height: 190px; aspect-ratio: 2 / 1; align-items: flex-end; margin: 0 0 1.25rem; padding: 1.15rem; background: linear-gradient(0deg, rgba(6, 26, 50, 0.86), rgba(6, 26, 50, 0.08) 72%), url('/images/generated/torah-study.webp') center 60% / cover no-repeat; background-color: var(--home-blue-950); color: #fff; font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
     .home-reading-card .home-reading-image { display: none; }
-    .home-shabbat-dashboard { margin-top: 2.25rem; padding: 1.35rem; border-radius: 20px; }
+    .home-shabbat-dashboard { margin-top: 2.25rem; padding: 1.35rem; }
     .home-dashboard-heading { gap: 0.8rem; align-items: center; margin-bottom: 0.85rem; padding: 0; }
     .home-dashboard-grid { grid-template-columns: 1fr; }
     .home-candle-card,
@@ -1061,25 +1076,24 @@
     .home-redesign .home-shabbat-dashboard :is(.candle-time, .clock-hebrew-date, .clock-gregorian-date, .clock-service-time, .clock-time) { min-width: 0; justify-content: flex-end !important; text-align: right !important; justify-self: stretch !important; }
     .home-redesign .home-shabbat-dashboard .last-updated { min-height: 42px; margin-top: 0.75rem !important; padding-top: 0.75rem !important; align-content: center; flex-wrap: wrap; }
     .home-visit-grid { grid-template-columns: 1fr; grid-template-rows: auto; gap: 0; }
-    .home-visit-image { grid-column: 1; grid-row: auto; }
-    .home-arrival-panel { grid-column: 1; grid-row: auto; padding-block: 1.5rem 2.25rem; }
+    .home-visit-image { grid-column: 1; grid-row: auto; aspect-ratio: 2.4; }
+    .home-arrival-panel { grid-column: 1; grid-row: auto; padding: 1.2rem 0 1.5rem; }
     .home-map-card { min-height: 0; grid-column: 1; grid-row: auto; }
-    .home-visit-utility { grid-column: 1; grid-row: auto; grid-template-columns: 1fr; margin-top: 2rem; }
-    .home-visit-utility > div { min-height: 82px; padding: 0.85rem 1rem; border-top: 1px solid var(--home-line); border-left: 0; }
+    .home-visit-utility { grid-column: 1; grid-row: auto; }
+    .home-visit-utility > div { padding: 0.85rem 1rem; border-top: 1px solid var(--home-line); border-left: 0; }
     .home-visit-utility > div:first-child { border-top: 0; }
     .home-calendar-layout { grid-template-columns: 1fr; min-height: 0; }
-    .home-calendar-frame { min-height: 0; }
+    .home-calendar-frame { min-height: 0; padding: .65rem; }
     .home-about-grid { grid-template-columns: 1fr; grid-template-rows: none; }
     /* One column in reading order: portrait, welcome, rabbi, UMJC, links. */
     .home-about-aside { display: contents; }
     .home-about-copy, .home-umjc-story, .home-about-actions { grid-row: auto; }
-    .home-about-visual { grid-column: 1; grid-row: 1; aspect-ratio: 1; min-height: 360px; margin: 0 0 2rem; }
-    .home-rabbi-portrait { right: 1rem; bottom: 1rem; width: 155px; }
-    .home-rabbi-story { padding-block: 0.85rem; border-top: 1px solid var(--home-line); border-bottom: 1px solid var(--home-line); }
+    .home-about-visual { grid-column: 1; grid-row: 1; aspect-ratio: 1.28; min-height: 0; margin: 0 0 1.5rem; }
+    .home-rabbi-portrait { right: .75rem; bottom: .75rem; width: 156px; }
+    .home-rabbi-story { padding-bottom: 0.85rem; border-top: 1px solid var(--home-line); border-bottom: 1px solid var(--home-line); }
     .home-umjc-story { margin-top: 0; border-top: 0; }
-    .home-identity-intro { grid-template-columns: 1fr; gap: 1.5rem; padding-bottom: 2.5rem; }
-    .home-identity-heading h2 { font-size: clamp(2.5rem, 12vw, 3.55rem); }
-    .home-identity-statement { font-size: clamp(1.25rem, 5.8vw, 1.6rem); line-height: 1.48; text-wrap: pretty; }
+    .home-identity-intro { grid-template-columns: 1fr; gap: 1rem; padding-bottom: 1.35rem; }
+    .home-identity-heading h2 { font-size: 2.45rem; }
     .home-torah-quote .home-shell { grid-template-columns: 1fr; gap: 1.25rem; }
     .home-torah-quote-icon { width: 52px; height: 52px; }
     .home-torah-quote-icon svg { width: 26px; height: 26px; }
@@ -1087,14 +1101,25 @@
     .home-torah-quote-primary p { font-size: 1.28rem; line-height: 1.45; }
     .home-torah-quote-secondary p { font-size: 1.21rem; }
     .home-redesign + .footer + .back-to-top { display: none !important; }
+    .home-section .home-shell { width: min(calc(100% - 40px),620px); }
+    .home-rabbi-image-frame { aspect-ratio: 1.1; }
+    .home-rabbi-portrait figcaption { padding: .5rem .15rem .25rem; }
+    .home-rabbi-name { font-size: 1.05rem; }
+    .home-about-copy > p:first-child { padding-left: .8rem; }
+    .home-identity-links a { gap: .7rem; min-height: 60px; }
+    .home-service-address { gap: .6rem; }
+    .home-service-address strong { font-size: 1.075rem; }
+    .home-timeline-row strong { font-size: 1.08rem; }
+    .home-timeline-row time { font-size: 1rem; }
+    .home-calendar-layout .home-calendar-image { grid-template-columns: 31% 1fr; }
+    .home-calendar-image img { height: 100%; aspect-ratio: auto; }
+    .home-calendar-image figcaption strong { font-size: 1.16rem; }
+    .home-calendar-image figcaption { padding: .9rem 0 .9rem .9rem; }
 }
 
 @media (max-width: 599px) {
-    .home-calendar-section .home-section-heading { margin-bottom: 0; }
     .home-calendar-layout { margin-top: 1.5rem; }
-    .home-calendar-image { display: block; }
-    .home-calendar-image figcaption { padding: 1.25rem .5rem 1.75rem; }
-    .home-calendar-frame { display: block; padding: 0.9rem 0.8rem 1.1rem; }
+    .home-calendar-frame { display: block; }
     .kehilat-calendar { gap: 0.85rem; }
     .kehilat-calendar-date-header { padding-inline: 0.9rem; }
     .kehilat-calendar-event-button { padding-right: 2rem; padding-left: calc(0.95rem + 4px); }
@@ -1107,6 +1132,21 @@
     .home-hero-intro { font-size: 1rem; }
     .home-button { font-size: 1rem; }
     .home-hero-actions { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 370px) {
+    .home-about-visual { min-height: 258px; }
+    .home-service-address { grid-template-columns: 1fr; }
+    .home-timeline-row { grid-template-columns: 1fr; gap: .15rem; }
+}
+
+.home-redesign .home-shabbat-dashboard .home-clock-card .clock-label { color: #d4deea !important; }
+
+.home-redesign .home-shabbat-dashboard .home-clock-card .clock-panel { grid-template-columns: minmax(6.5rem,1fr) minmax(0,1.65fr) !important; }
+
+@media (max-width: 550px), (min-width: 768px) and (max-width: 920px) {
+    .home-redesign .home-shabbat-dashboard .home-clock-card .clock-panel { grid-template-columns: minmax(0,1fr) !important; gap: .2rem !important; justify-items: start !important; }
+    .home-redesign .home-shabbat-dashboard .home-clock-card .clock-panel > * { text-align: left !important; justify-self: start !important; justify-content: start !important; grid-column: 1 !important; grid-row: auto !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -90,10 +90,10 @@ test('the leadership-approved welcome, About Us, and rabbi copy remains exact', 
 test('Shabbat timeline times scale legibly without squeezing service titles', () => {
     assert.match(
         homeStyles,
-        /\.home-timeline-row time,\s*\.home-timeline-time \{[^}]*font-size: clamp\(1rem, calc\(1rem \+ 0\.35vw\), 1rem\);[^}]*white-space: nowrap;/s
+        /\.home-timeline-row time,\s*\.home-timeline-time \{[^}]*font-size: 1\.0625rem;[^}]*white-space: nowrap;/s
     );
-    assert.match(homeStyles, /grid-template-columns: 5rem minmax\(0, 1fr\)/);
-    assert.match(homeStyles, /grid-template-columns: 4\.5rem minmax\(0, 1fr\)/);
+    assert.match(homeStyles, /grid-template-columns: 5\.4rem minmax\(0, 1fr\)/);
+    assert.match(homeStyles, /grid-template-columns: 4\.4rem minmax\(0, 1fr\)/);
 });
 
 test('homepage identity links lead to complete statements without excerpting commitments or values', () => {
