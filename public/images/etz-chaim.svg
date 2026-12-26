@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 90" stroke="#e4c47b" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="branch">
+      <path d="M40 24C42 39 37 47 28 54S18 68 40 73M40 50C47 39 55 39 57 24M40 61C46 45 56 55 67 38M40 74Q47 64 58 64"/>
+      <path d="M41 36C41 23 50 22 51 16 52 27 50 32 41 36ZM56 34Q53 18 66 15 66 29 56 34ZM53 42Q61 28 73 28 66 42 53 42ZM54 53Q68 42 76 47 68 56 54 53ZM44 61Q59 51 70 61 61 66 44 61Z" fill="#e4c47b" fill-opacity=".12"/>
+      <path d="M40 75Q49 71 61 78M40 77Q46 75 53 83M40 78Q42 79 45 85"/>
+      <circle cx="50" cy="36" r="2.2"/>
+      <circle cx="61" cy="45" r="2.3"/>
+      <circle cx="54" cy="13" r="2"/>
+    </g>
+  </defs>
+  <path d="M40 24Q29 12 40 3 51 12 40 24ZM40 10v67"/>
+  <use href="#branch"/>
+  <use href="#branch" transform="translate(80) scale(-1 1)"/>
+</svg>

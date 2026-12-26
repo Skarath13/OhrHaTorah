@@ -8,13 +8,14 @@ colors:
   ink-hover: "#164770"       # primary button hover
   gold: "#d1a12d"            # accents, rules, hover highlights (--interior-gold)
   gold-soft: "#ead39a"       # selection, hairline glows (--interior-gold-soft)
+  chrome-gold: "#e4c47b"     # actions and details on navy (--site-chrome-gold)
   gold-deep: "#866622"       # icons on light ground (--interior-gold-deep)
   gold-rule: "#b48a36"       # side rules, editorial borders
   cream: "#f4efe3"           # interior page ground (--interior-cream)
   paper: "#fbf8f1"           # cards, notices, mobile drawer (--interior-paper)
   editorial-line: "#d3c9b6"  # section dividers and card borders
   line: "rgba(11, 45, 87, 0.18)"  # hairlines on paper (--interior-line)
-  muted: "#59677b"           # secondary body text (--interior-muted), 5.0:1 on cream
+  muted: "#405268"           # secondary body text (--interior-muted)
   focus: "#397ca6"           # focus ring
 typography:
   display:
@@ -77,7 +78,8 @@ Key characteristics:
 
 `BaseLayout.astro` loads, in order: `style.css` (legacy base), page-specific
 sheets passed via `stylesheets`, then `chrome.css`, `motion.css`,
-`typography.css`. `PageLayout.astro` adds `interior.css` and `editorial.css`.
+`typography.css`. The last link loads `print.css` for print media only.
+`PageLayout.astro` adds `interior.css` and `editorial.css` to the page sheets.
 
 - Put styles in `public/styles/`; never create `src/styles/`.
 - Small page-only styles may use a scoped `<style>` block in the `.astro` page.
@@ -85,8 +87,8 @@ sheets passed via `stylesheets`, then `chrome.css`, `motion.css`,
   `BaseLayout.astro` and its contract test (`stylesheetVersioning.test.ts`).
 - `style.css` still defines legacy `--primary-blue` (#3A6EA5) and bright
   `--gold` (#FFD700). Do not use them in new work; use the interior tokens.
-- `home.css` has its own `--home-*` scale (e.g. `#061a32`), a few hex values off
-  the interior palette. Known drift; new interior work uses `--interior-*`.
+- The homepage and interior pages share the navy, ink, cream and paper tokens
+  defined in `chrome.css`. Use their local `--home-*` or `--interior-*` aliases.
 
 ## Colors
 
@@ -99,7 +101,8 @@ sheets passed via `stylesheets`, then `chrome.css`, `motion.css`,
 | Accent rule / hover | `--interior-gold` | #d1a12d |
 | Icons on light ground | `--interior-gold-deep` | #866622 |
 | Selection, glow | `--interior-gold-soft` | #ead39a |
-| Secondary text | `--interior-muted` | #59677b |
+| Actions and accents on navy | `--site-chrome-gold` | #e4c47b |
+| Secondary text | `--interior-muted` | #405268 |
 | Dividers | `--editorial-line` | #d3c9b6 |
 
 Rules:
@@ -109,8 +112,9 @@ Rules:
   `gold-deep` for icons and small gold elements on cream.
 - Errors use a warm terracotta (`#7a2b19` text on `#fbeee9`, border `#b5533c`),
   not a cool red.
-- Calendar category rails are the only multicolor element; do not spread those
-  colors elsewhere.
+- Keep the seven navigation tabs centered. Each section has a quiet accent
+  on the navy bar, its parchment menu and its corresponding phone drawer row.
+  The separate calendar palette identifies event categories.
 
 ## Typography
 
@@ -142,13 +146,14 @@ Editorial building blocks (`editorial.css`), use these before inventing new ones
 | `.editorial-section` | Vertical section with hairline top border |
 | `.editorial-split` | Label column + content column |
 | `.editorial-columns` | Two equal columns |
-| `.icon-heading` + `.editorial-icon` | Heading with a gold-deep Font Awesome icon |
+| `.icon-heading` + `.editorial-icon` | Heading with a deep gold line icon |
 | `.editorial-link-list` | Ruled list of links with trailing arrows |
 | `.editorial-note` | Callout on darker paper (`#ebe4d4`) |
 | `.pending-notice` | Single paper card (used for "under construction" and the access gate) |
 
-All grids collapse to one column at 900px. Content width is
-`min(1180px, calc(100% - 48px))`.
+Most editorial grids collapse to one column at 900px. Content is at most
+1180px wide. Allow extra room for device insets and enlarged text. Preserve
+the calendar's date grouping as cards reflow and the drawer below 1360px.
 
 ## Components
 
@@ -158,17 +163,30 @@ transparent with ink text. Homepage hero uses `.home-button-primary`
 (gold-300 fill, navy text) and `.home-button-secondary` (translucent navy,
 white border). Add `cursor: pointer` to every interactive element.
 
-**Text links.** `.text-link`: ink, 650 weight, underline offset .25em, Font
-Awesome `fa-arrow-right` after the label. External links use
-`fa-arrow-up-right-from-square` plus visually hidden "(opens in a new tab)".
+**Text links.** Use ink, weight 650 and an underline offset of .25em for
+`.text-link`. Use the `arrow` icon for internal actions and `external` for
+outbound links. Give new tabs an accessible hint via
+`aria-describedby="new-tab-description"` or existing hidden text.
 
-**Icons.** Font Awesome 6.4 (CDN). Decorative icons get `aria-hidden="true"`.
-Never use cross or crucifix icons; use the Star of David or neutral symbols.
+**Icons and ornament.** Use `SiteIcon.astro` for inline 24-unit line icons.
+Decorative icons get `aria-hidden="true"`. Name the enclosing control.
+The public site uses local artwork. The legacy icon font is limited to private
+draft previews. Use the Star of David or neutral symbols and avoid crosses
+and crucifixes. The welcome rule, Torah rosette, Tree of Life and olive sprig
+are decorative SVGs in `public/images/`. The sprig appears under the footer
+identity text only when the footer is wide enough for four columns.
 
-**Forms.** Labels always visible above fields. Inputs min-height 56px, white
-fill, 1px warm border, radius .35rem, 1.125rem+ text. One primary action per
-form. Errors appear above the field with `role="alert"` and plain-language
-recovery steps.
+**Forms.** Keep labels visible above fields. Use a warm hairline, .35rem
+radius and 1.125rem text. Standard fields are at least 50px high and the
+access field is 56px. Keep every control at least 44px tall. Give each form
+one primary action. Use `formFeedback.ts` to associate plain-language errors
+with the affected fields and keep existing descriptions. Announce the result
+in a live region and show one confirmation after the server accepts a request.
+
+**Printing.** Keep service times, contact details, the route diagram and the
+selected giving method readable without background colors. Keep dialogs,
+personal entries, navigation and floating controls off paper. Check US Letter
+output for broken date groups and headings separated from their text.
 
 **Dialogs and drawers.** Native `<dialog>` with navy backdrop
 `rgba(6, 29, 53, 0.58)` and paper surface (see mobile nav in `chrome.css`).
@@ -202,8 +220,10 @@ full hairline border.
 - Hover lifts are at most 2px and only under `(hover: hover) and
   (pointer: fine)`; on touch they stick after a tap. No bounce or overshoot.
 - No endless loops beside reading content; confirmation pulses run once or twice.
-- The home hero video has a pause control at 768px and wider. Phones get no
-  control by owner decision (2026-11-07); reduced motion still pauses it.
+- The welcome uses the Torah photograph until the video plays. Keep
+  `preload="none"` and let the visibility and motion checks start playback.
+  Reduced motion and a saved desktop pause skip the video download.
+  The pause control appears at 768px and wider by owner decision (2026-11-07).
 - Wrap non-essential motion in `prefers-reduced-motion: no-preference`.
 
 ## Accessibility baseline
@@ -211,8 +231,8 @@ full hairline border.
 - Focus ring: 3px solid `#397ca6`, offset 4px (global in `typography.css`).
 - Touch targets 44px minimum on phones.
 - Heading order without skips; footer headings are `h2`.
-- Page renders and works without JavaScript where possible (forms post
-  normally, notices are server-rendered).
+- Keep links, contact details and notices usable without JavaScript. For
+  features that need scripts, provide a direct path to contact the congregation.
 
 ## Checklist for a new page
 

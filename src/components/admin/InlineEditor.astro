@@ -21,13 +21,13 @@
 </button>
 
 <!-- Bottom Toolbar (visible only in edit mode) -->
-<div id="adminToolbar" class="admin-toolbar">
+<div id="adminToolbar" class="admin-toolbar" role="group" aria-label="Page editing">
   <div class="toolbar-left">
     <div class="toolbar-status">
       <span class="status-dot"></span>
       <span class="status-text">Edit Mode</span>
     </div>
-    <span class="change-indicator" id="changeIndicator"></span>
+    <span class="change-indicator" id="changeIndicator" role="status" aria-live="polite">No changes</span>
   </div>
   <div class="toolbar-right">
     <button class="toolbar-btn secondary" id="discardBtn" disabled title="Discard all changes">
@@ -64,7 +64,7 @@
 </div>
 
 <!-- Image Edit Overlay -->
-<div id="imageEditOverlay" class="image-edit-overlay">
+<div id="imageEditOverlay" class="image-edit-overlay" role="group" aria-label="Change image">
   <button class="change-image-btn" id="changeImageBtn">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
@@ -82,288 +82,159 @@
     </svg>
     Browse Library
   </button>
-  <input type="file" id="imageInput" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml" hidden />
+  <input type="file" id="imageInput" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" hidden />
 </div>
 
 <!-- Image Library Modal -->
-<div id="imageLibraryModal" class="image-library-modal">
+<dialog id="imageLibraryModal" class="image-library-modal" aria-labelledby="imageLibraryTitle">
   <div class="image-library-content">
     <div class="image-library-header">
-      <h3>Image Library</h3>
-      <button class="close-library-btn" id="closeLibraryBtn">
+      <h2 id="imageLibraryTitle">Image library</h2>
+      <button class="close-library-btn" id="closeLibraryBtn" type="button" aria-label="Close image library" autofocus>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
       </button>
     </div>
-    <div class="image-library-grid" id="imageLibraryGrid">
+    <div class="image-library-grid" id="imageLibraryGrid" aria-busy="false">
       <div class="library-loading">Loading images...</div>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Toast Notification -->
 <div id="adminToast" class="admin-toast-stack" role="status" aria-live="polite"></div>
 
 <style>
-  /* ==========================================
-     FLOATING ACTION BUTTON (FAB)
-     ========================================== */
-  .admin-fab {
+  /* Match the public palette, keeping the editing tools distinct on both navy and paper. */
+  .admin-fab, .admin-logout-fab {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(49, 130, 206, 0.85);
-    color: white;
-    border: none;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-    z-index: 9999;
-    display: none; /* Hidden by default, shown via JS when logged in */
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-body);
-    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
-    opacity: 0.7;
-  }
-
-  .admin-fab:hover {
-    transform: scale(1.1);
-    box-shadow: 0 4px 12px rgba(49, 130, 206, 0.4);
-    opacity: 1;
-    background: rgba(49, 130, 206, 1);
-  }
-
-  .admin-fab:active {
-    transform: scale(0.95);
-  }
-
-  .admin-fab svg {
-    flex-shrink: 0;
-  }
-
-  /* ==========================================
-     FLOATING LOGOUT BUTTON (above FAB)
-     ========================================== */
-  .admin-logout-fab {
-    position: fixed;
-    bottom: 70px;
-    right: 24px;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: rgba(239, 68, 68, 0.75);
-    color: white;
-    border: none;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     z-index: 9998;
+    right: max(1rem, env(safe-area-inset-right));
     display: none;
+    width: 48px;
+    height: 48px;
     align-items: center;
     justify-content: center;
-    font-family: var(--font-body);
-    transition: transform 0.2s, box-shadow 0.2s, background 0.2s, opacity 0.2s;
-    opacity: 0.6;
+    padding: 0;
+    border-radius: 50%;
+    box-shadow: 0 3px 14px rgb(6 29 53 / .2);
   }
-
-  .admin-logout-fab:hover {
-    transform: scale(1.1);
-    box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4);
-    opacity: 1;
-    background: rgba(239, 68, 68, 1);
+  .admin-fab {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    color: #fff;
+    background: var(--site-chrome-ink);
+    border: 1px solid var(--site-chrome-gold);
   }
-
-  .admin-logout-fab:active {
-    transform: scale(0.95);
+  .admin-logout-fab {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    background: var(--site-chrome-paper);
+    border: 1px solid var(--site-chrome-line);
+    color: var(--site-chrome-ink);
   }
-
-  .admin-logout-fab svg {
-    flex-shrink: 0;
+  :is(.admin-fab, .admin-logout-fab) svg { width: 21px; height: 21px; }
+  :global(html[data-editor-available] .back-to-top:not(.docked)) {
+    bottom: calc(8rem + env(safe-area-inset-bottom));
+    right: max(1rem, env(safe-area-inset-right));
   }
+  :global(html[data-editor-available] .back-to-top.docked) {
+    right: calc(5rem + env(safe-area-inset-right));
+  }
+  :global(body.admin-edit-mode .back-to-top) { display: none; }
 
-  /* ==========================================
-     BOTTOM TOOLBAR
-     ========================================== */
+  /* The editor and formatting bars share one bottom edge, including on phones. */
+  :global(body.admin-edit-mode) {
+    --editor-bottom: max(.75rem, env(safe-area-inset-bottom));
+    --editor-bar: 4.125rem;
+    padding-bottom: calc(var(--editor-bottom) + var(--editor-bar) + 1rem);
+  }
+  :global(body.admin-edit-mode :is([data-editable], [data-brit-editable], [data-editable-image], .calendar-manager :is(input, textarea, button))) {
+    scroll-margin-block: calc(var(--site-nav-height) + 1.5rem) calc(var(--editor-bar) + var(--editor-bottom) + 5rem);
+  }
   .admin-toolbar {
     position: fixed;
-    bottom: 24px;
+    z-index: 10000;
+    bottom: var(--editor-bottom, .75rem);
     left: 50%;
-    transform: translateX(-50%) translateY(100px);
-    opacity: 0;
-    background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
-    color: white;
-    padding: 12px 20px;
-    border-radius: 16px;
-    display: none; /* Hidden until edit mode */
+    display: none;
+    width: max-content;
+    max-width: var(--safe-content-width);
+    min-height: var(--editor-bar);
+    box-sizing: border-box;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-    z-index: 10000;
-    font-family: var(--font-body);
-    min-width: 400px;
+    gap: 1.7rem;
+    padding: .6rem .75rem .6rem 1.25rem;
+    border: 1px solid rgb(228 196 123 / .58);
+    border-radius: .7rem;
+    box-shadow: 0 8px 26px rgb(6 29 53 / .24);
+    background: var(--site-chrome-navy);
+    color: #fff;
+    font: 550 1rem/1.3 var(--font-body);
+    transform: translate(-50%, 1rem);
+    opacity: 0;
   }
-
-  /* .open puts the bar in the layout; .visible (added a frame later) slides it up. */
-  .admin-toolbar.open {
+  .admin-toolbar.open { display: flex; }
+  .admin-toolbar.visible { transform: translate(-50%, 0); opacity: 1; }
+  .toolbar-left, .toolbar-right, .toolbar-status, .toolbar-btn {
     display: flex;
-  }
-
-  .admin-toolbar.visible {
-    transform: translateX(-50%) translateY(0);
-    opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .admin-toolbar { transition: transform 200ms ease-in, opacity 200ms ease-in; }
-    .admin-toolbar.visible { transition: transform 520ms var(--motion-spring, ease-out), opacity 200ms ease-out; }
-  }
-
-  .toolbar-left {
-    display: flex;
+    gap: .5rem;
     align-items: center;
-    gap: 16px;
   }
-
-  .toolbar-status {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1rem;
-    font-weight: 500;
-  }
-
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    background: #48bb78;
-    border-radius: 50%;
-  }
-
-  /* Steady green in edit mode; pulsing gold only while changes are unsaved. */
-  .admin-toolbar.has-unsaved .status-dot {
-    background: #fbd38d;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .status-dot { transition: background-color 200ms ease-out; }
-    .admin-toolbar.has-unsaved .status-dot { animation: oht-editor-unsaved 1.6s ease-in-out infinite; }
-    @keyframes oht-editor-unsaved {
-      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(251, 211, 141, 0.5); }
-      50% { opacity: 0.55; box-shadow: 0 0 0 5px rgba(251, 211, 141, 0); }
-    }
-    :global(.count-num.roll) { animation: oht-editor-count-roll 380ms var(--motion-ease-lux, ease-out) both; }
-    @keyframes oht-editor-count-roll {
-      from { opacity: 0; transform: translateY(70%); }
-    }
-    .admin-toolbar .toolbar-btn { transition: transform 300ms var(--motion-spring, ease-out), background-color 200ms, color 200ms, opacity 200ms; }
-    .admin-toolbar .toolbar-btn.toolbar-btn:active:not(:disabled) { transform: scale(0.95); transition-duration: 90ms; }
-  }
-
-  :global(.count-num) {
-    display: inline-block;
-  }
-
-  .change-indicator {
-    font-size: 1rem;
-    color: rgba(255, 255, 255, 0.7);
-    padding-left: 16px;
-    border-left: 1px solid rgba(255, 255, 255, 0.2);
-  }
-
-  .change-indicator.has-changes {
-    color: #fbd38d;
-    font-weight: 500;
-  }
-
-  .toolbar-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
+  .toolbar-left { flex-direction: column; gap: .15rem; align-items: start; min-width: 9rem; }
+  .status-dot { width: .5rem; height: .5rem; background: #a8d1bd; border-radius: 50%; }
+  .admin-toolbar.has-unsaved .status-dot { background: var(--site-chrome-gold); }
+  .change-indicator { color: #c1cfdd; font-variant-numeric: tabular-nums; }
+  .change-indicator.has-changes { color: #efd18f; }
+  :global(.change-indicator .count-num) { display: inline-block; }
   .toolbar-btn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 1rem;
-    font-weight: 500;
-    font-family: inherit;
-    cursor: pointer;
-    transition: all 0.2s;
-    border: none;
+    width: auto;
+    min-height: 44px;
+    justify-content: center;
+    padding: .5rem .8rem;
+    border-radius: .4rem;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    font: 600 1rem/1.15 var(--font-body);
+    white-space: nowrap;
+  }
+  .toolbar-btn.primary { min-width: 6rem; background: #ebcc88; color: var(--site-chrome-navy); }
+  .toolbar-btn.done { background: rgb(255 255 255 / .12); }
+  .toolbar-btn:disabled { opacity: .64; }
+  .toolbar-btn.primary.saving { opacity: 1; cursor: progress; }
+  .toolbar-divider { width: 1px; height: 24px; background: rgb(255 255 255 / .23); margin: 0 .25rem; }
+  .toolbar-btn:focus-visible { outline-color: var(--site-chrome-gold); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .admin-fab:hover { background: #164770; }
+    .admin-logout-fab:hover { background: #fbeee9; color: #7a2b19; }
+    .toolbar-btn:hover:not(:disabled) { background: rgb(255 255 255 / .16); }
+    .toolbar-btn.primary:hover:not(:disabled) { background: #f5dc9e; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .admin-toolbar { transition: transform 160ms ease-in, opacity 160ms ease-in; }
+    .admin-toolbar.visible { transition: transform 260ms var(--motion-ease-lux), opacity 180ms ease-out; }
+    :global(.change-indicator .count-num.roll) { animation: oht-editor-count-roll 220ms var(--motion-ease-lux); }
+    @keyframes oht-editor-count-roll { from { opacity: 0; transform: translateY(.45em); } }
+    .toolbar-btn, .admin-fab, .admin-logout-fab { transition: scale 170ms ease, background-color 180ms, color 180ms, opacity 180ms; }
+    :is(.toolbar-btn, .admin-fab, .admin-logout-fab):active:not(:disabled) { scale: .97; transition-duration: 90ms; }
+  }
+  @media (max-width: 735px) {
+    :global(body.admin-edit-mode) { --editor-bar: 5.55rem; }
+    .admin-toolbar {
+      flex-direction: column;
+      width: min(29rem, calc(100% - 1rem));
+      max-width: none;
+      gap: .35rem;
+      padding: .5rem;
+    }
+    .toolbar-left { flex-direction: row; align-items: center; justify-content: space-between; width: 100%; padding-inline: .4rem; box-sizing: border-box; }
+    .toolbar-right { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .2rem; }
+    .toolbar-divider, .toolbar-btn svg { display: none; }
+    .toolbar-btn, .toolbar-btn.primary { min-width: 0; padding-inline: .125rem; }
   }
 
-  .toolbar-btn.secondary {
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
-  }
-
-  .toolbar-btn.secondary:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.2);
-  }
-
-  .toolbar-btn.secondary:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  .toolbar-btn.primary {
-    background: #48bb78;
-    color: white;
-  }
-
-  .toolbar-btn.primary:hover:not(:disabled) {
-    background: #38a169;
-    transform: translateY(-1px);
-  }
-
-  /* Nothing to save: the same green button, dimmed. "Saving..." disables it too, so .saving keeps it brighter. */
-  .toolbar-btn.primary:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .toolbar-btn.primary.saving:disabled {
-    opacity: 0.85;
-    cursor: progress;
-  }
-
-  .toolbar-btn.done {
-    background: rgba(255, 255, 255, 0.15);
-    color: white;
-  }
-
-  .toolbar-btn.done:hover {
-    background: rgba(255, 255, 255, 0.25);
-  }
-
-  .toolbar-divider {
-    width: 1px;
-    height: 24px;
-    background: rgba(255, 255, 255, 0.2);
-    margin: 0 4px;
-  }
-
-  .toolbar-btn.logout {
-    background: rgba(239, 68, 68, 0.2);
-    color: #fca5a5;
-  }
-
-  .toolbar-btn.logout:hover {
-    background: rgba(239, 68, 68, 0.4);
-    color: white;
-  }
-
-  /* ==========================================
-     EDITABLE ELEMENTS STYLING
-     ========================================== */
   :global(body.admin-edit-mode [data-editable]) {
     cursor: pointer;
     transition: outline 0.15s ease, background-color 0.15s ease;
@@ -374,8 +245,8 @@
   }
 
   :global(body.admin-edit-mode [data-editable]:hover) {
-    outline-color: #3182ce;
-    background-color: rgba(49, 130, 206, 0.08);
+    outline-color: #397ca6;
+    background-color: rgb(57 124 166 / .09);
   }
 
   /* "Click to edit" tooltip on hover */
@@ -385,7 +256,7 @@
     top: -28px;
     left: 50%;
     transform: translateX(-50%);
-    background: #1a365d;
+    background: var(--site-chrome-navy);
     color: white;
     font-size: 1rem;
     font-weight: 500;
@@ -406,7 +277,7 @@
     left: 50%;
     transform: translateX(-50%);
     border: 5px solid transparent;
-    border-top-color: #1a365d;
+    border-top-color: var(--site-chrome-navy);
     pointer-events: none;
     z-index: 9990;
     animation: tooltipFadeIn 0.15s ease;
@@ -430,272 +301,169 @@
   }
 
   :global(body.admin-edit-mode [data-editable].actively-editing) {
-    outline: 2px solid #3182ce !important;
+    outline: 2px solid #397ca6 !important;
     outline-offset: 4px;
     background-color: rgba(49, 130, 206, 0.12) !important;
     cursor: text;
   }
 
   :global(body.admin-edit-mode [data-editable].modified) {
-    outline-color: #ecc94b !important;
+    outline-color: #c6963c !important;
     outline-style: solid !important;
     background-color: rgba(236, 201, 75, 0.12);
   }
 
   :global(body.admin-edit-mode [data-editable].modified:hover) {
-    outline-color: #d69e2e !important;
+    outline-color: #bc913e !important;
   }
 
   /* Editable images */
   :global(body.admin-edit-mode [data-editable-image]) {
-    cursor: pointer;
     transition: outline 0.15s ease, filter 0.15s ease;
     outline: 2px dashed transparent;
     outline-offset: 4px;
-    position: relative;
+    cursor: pointer;
   }
 
   :global(body.admin-edit-mode [data-editable-image]:hover) {
-    outline-color: #3182ce;
+    outline-color: #397ca6;
     filter: brightness(0.9);
   }
 
-  /* Image edit indicator overlay */
-  :global(body.admin-edit-mode [data-editable-image]::after) {
-    content: '📷 Click to change';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(26, 54, 93, 0.9);
-    color: white;
-    font-size: 1rem;
-    font-weight: 500;
-    padding: 8px 14px;
-    border-radius: 6px;
-    white-space: nowrap;
-    pointer-events: none;
-    z-index: 9990;
-    font-family: var(--font-body);
-    opacity: 0;
-    transition: opacity 0.15s ease;
-  }
-
-  :global(body.admin-edit-mode [data-editable-image]:hover::after) {
-    opacity: 1;
-  }
-
   :global(body.admin-edit-mode [data-editable-image].modified) {
-    outline-color: #ecc94b !important;
-    outline-style: solid !important;
+    outline: 2px solid #bc913e !important;
   }
 
-  /* ==========================================
-     IMAGE EDIT OVERLAY
-     ========================================== */
+  :global(body.admin-edit-mode [data-editable-image]:focus-visible) {
+    outline: 3px solid #fff !important;
+    outline-offset: -6px;
+    box-shadow: inset 0 0 0 8px #061d35;
+  }
+
+  /* The action panel stays within the photo's visible bounds. */
   .image-edit-overlay {
     position: fixed;
     display: none;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(2px);
     z-index: 9998;
-    border-radius: 8px;
-    pointer-events: none;
+    box-sizing: border-box;
+    padding: .55rem;
+    align-content: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .55rem;
+    border-radius: .45rem;
+    background: rgb(6 29 53 / .54);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
   }
-
-  .image-edit-overlay.visible {
-    display: flex;
-    pointer-events: auto;
-  }
-
+  .image-edit-overlay.visible { display: flex; }
   .change-image-btn {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 20px;
-    background: white;
-    color: #2d3748;
-    border: none;
-    border-radius: 8px;
-    font-size: 1rem;
-    font-weight: 600;
-    font-family: var(--font-body);
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    transition: transform 0.2s;
-  }
-
-  .change-image-btn:hover {
-    transform: scale(1.05);
-  }
-
-  .change-image-btn.library-btn {
-    background: #e2e8f0;
-    color: #2d3748;
-  }
-
-  .change-image-btn.library-btn:hover {
-    background: #cbd5e0;
-  }
-
-  /* ==========================================
-     IMAGE LIBRARY MODAL
-     ========================================== */
-  .image-library-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(4px);
-    z-index: 10002;
-    display: none;
+    width: auto;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    gap: .55rem;
+    min-height: 46px;
+    padding: .65rem .9rem;
+    border-radius: .4rem;
+    border: 1px solid transparent;
+    background: #ebcc88;
+    color: var(--site-chrome-navy);
+    font: 640 1rem/1.2 var(--font-body);
   }
+  .change-image-btn.library-btn { background: var(--site-chrome-paper); }
+  .change-image-btn:focus-visible { outline-color: #fff; outline-offset: 2px; }
 
-  .image-library-modal.visible {
-    display: flex;
+  .image-library-modal {
+    width: min(50rem, calc(100% - 2rem));
+    max-width: var(--safe-content-width);
+    max-height: calc(100dvh - 2rem);
+    box-sizing: border-box;
+    padding: 0;
+    margin: auto;
+    background: var(--site-chrome-paper);
+    border: 1px solid var(--site-chrome-line);
+    border-radius: .7rem;
+    color: var(--site-chrome-ink);
+    box-shadow: 0 16px 45px rgb(6 29 53 / .26);
+    overscroll-behavior: contain;
   }
-
-  .image-library-content {
-    background: white;
-    border-radius: 16px;
-    width: 100%;
-    max-width: 800px;
-    max-height: 80vh;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
-  }
-
+  .image-library-modal::backdrop { background: rgb(6 29 53 / .65); }
   .image-library-header {
     display: flex;
+    position: sticky;
+    z-index: 1;
+    top: 0;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 24px;
-    border-bottom: 1px solid #e2e8f0;
+    gap: 1rem;
+    padding: .85rem 1.25rem;
+    background: var(--site-chrome-paper);
+    border-bottom: 1px solid var(--site-chrome-line);
   }
-
-  .image-library-header h3 {
+  .image-library-header h2 {
     margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    color: #1a365d;
+    color: var(--site-chrome-navy);
+    font: 520 clamp(1.5rem, 3vw, 2rem)/1.2 var(--font-display);
+    letter-spacing: -.025em;
   }
-
   .close-library-btn {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: #718096;
-    padding: 4px;
-    border-radius: 4px;
-    transition: all 0.2s;
-  }
-
-  .close-library-btn:hover {
-    background: #f7fafc;
-    color: #2d3748;
-  }
-
-  .image-library-grid {
-    padding: 20px;
-    overflow-y: auto;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 16px;
-    min-height: 200px;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: inherit;
   }
-
-  .library-loading {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 40px;
-    color: #718096;
-    font-size: 1rem;
+  .image-library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+    gap: 1rem;
+    padding: 1.25rem;
+    color: #405268;
+    font: 500 1rem/1.5 var(--font-body);
   }
-
-  .library-empty {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 40px;
-    color: #718096;
-    font-size: 1rem;
+  .image-library-grid :global(.library-image-item) {
+    display: grid;
+    min-width: 0;
+    gap: .45rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--site-chrome-ink);
+    font: 600 1rem/1.35 var(--font-body);
+    scroll-margin-block-start: 5.5rem;
   }
-
-  .library-image-item {
-    aspect-ratio: 1;
-    border-radius: 8px;
-    overflow: hidden;
-    cursor: pointer;
-    border: 2px solid transparent;
-    transition: all 0.2s;
-    position: relative;
-  }
-
-  .library-image-item:hover {
-    border-color: #3182ce;
-    transform: scale(1.02);
-  }
-
-  .library-image-item img {
+  .image-library-grid :global(img) {
     width: 100%;
-    height: 100%;
+    aspect-ratio: 1.25;
     object-fit: cover;
+    background: #efe7d7;
+    border-radius: .45rem;
   }
-
-  .library-image-item .image-info {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
-    padding: 8px;
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-
-  .library-image-item:hover .image-info {
-    opacity: 1;
-  }
-
-  .library-image-item .image-info span {
-    color: white;
-    font-size: 1rem;
-    display: block;
-    white-space: nowrap;
+  .image-library-grid :global(.image-info) {
     overflow: hidden;
+    white-space: nowrap;
     text-overflow: ellipsis;
   }
-
-  @media (max-width: 640px) {
-    .image-library-grid {
-      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-      gap: 12px;
-    }
-
-    .image-edit-overlay {
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .change-image-btn {
-      width: 100%;
-    }
+  .image-library-grid :global(.library-empty) { grid-column: 1 / -1; }
+  @media (hover: hover) and (pointer: fine) {
+    .change-image-btn:hover { background: #f5dc9e; }
+    .close-library-btn:hover { background: #efe7d7; border-radius: .4rem; }
+    .image-library-grid :global(.library-image-item:hover img) { outline: 2px solid #956e24; }
+  }
+  @media (max-width: 490px) {
+    .image-library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; padding: 1rem; }
+    .image-edit-overlay { gap: .35rem; padding: .25rem; }
+    .change-image-btn { min-height: 44px; padding: .5rem; gap: .3rem; }
+    .change-image-btn svg { display: none; }
   }
 
-  /* ==========================================
-     TOAST NOTIFICATIONS
-     ========================================== */
   /* Stack anchor: zero-size box so each toast centres on it and steps back by --lv. */
   :global(.admin-toast-stack) {
     position: fixed;
-    bottom: 100px;
+    top: calc(var(--site-nav-height) + 1rem);
     left: 50%;
     width: 0;
     height: 0;
@@ -706,19 +474,17 @@
   :global(.admin-toast) {
     position: absolute;
     left: 0;
-    bottom: 0;
+    top: 0;
     width: max-content;
     max-width: min(90vw, 32rem);
     box-sizing: border-box;
-    transform-origin: 50% 100%;
-    transform: translateX(-50%) translateY(calc(var(--lv, 0) * -9px)) scale(calc(1 - var(--lv, 0) * 0.06));
-    background: #2d3748;
+    transform-origin: 50% 0;
+    transform: translateX(-50%) translateY(calc(var(--lv, 0) * 9px)) scale(calc(1 - var(--lv, 0) * 0.06));
+    background: var(--site-chrome-navy);
     color: white;
     padding: 12px 24px;
     border-radius: 10px;
-    font-size: 1rem;
-    font-weight: 500;
-    font-family: var(--font-body);
+    font: 550 1rem/1.45 var(--font-body);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -745,120 +511,73 @@
   }
 
   :global(.admin-toast.success) {
-    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    background: #216448;
   }
 
   :global(.admin-toast.error) {
-    background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+    background: #7a2b19;
   }
 
   :global(.admin-toast.info) {
-    background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+    background: var(--site-chrome-ink);
   }
 
-  /* ==========================================
-     RESPONSIVE DESIGN
-     ========================================== */
-  @media (max-width: 640px) {
-    .admin-fab {
-      bottom: 16px;
-      right: 16px;
-      height: 44px;
-      padding: 0 16px;
-    }
-
-    .admin-fab span {
-      display: none;
-    }
-
-    .admin-toolbar {
-      bottom: 16px;
-      min-width: auto;
-      width: calc(100% - 32px);
-      max-width: 400px;
-      padding: 10px 16px;
-      gap: 12px;
-    }
-
-    .toolbar-left {
-      gap: 12px;
-    }
-
-    .toolbar-status .status-text {
-      display: none;
-    }
-
-    .change-indicator {
-      display: none;
-    }
-
-    .toolbar-btn {
-      padding: 8px 12px;
-    }
-
-    .toolbar-btn svg {
-      width: 14px;
-      height: 14px;
-    }
-
-    .toolbar-btn .btn-label {
-      display: none;
-    }
-
-    .toolbar-divider {
-      margin: 0 2px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .admin-toolbar {
-      transition: none;
-    }
-  }
-  /* Tiptap formatting bar: large labelled buttons, docked above the admin toolbar. */
+  /* Keep format actions in reach without covering the Save row. */
   :global(.oht-format-bar) {
+    display: flex;
     position: fixed;
     z-index: 10001;
     left: 50%;
-    bottom: 96px;
+    bottom: calc(var(--editor-bottom) + var(--editor-bar) + .55rem);
     transform: translateX(-50%);
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    gap: .15rem;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
+    max-width: calc(100% - 1rem);
     width: max-content;
-    max-width: calc(100vw - 32px);
-    padding: 8px;
-    border: 1px solid rgba(11, 45, 87, 0.22);
-    border-radius: 12px;
-    background: #fbf8f1;
-    box-shadow: 0 8px 22px rgba(6, 29, 53, 0.18);
-    font-family: var(--font-body, sans-serif);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    box-sizing: border-box;
+    padding: .35rem;
+    border: 1px solid var(--site-chrome-line);
+    border-radius: .6rem;
+    background: var(--site-chrome-paper);
+    box-shadow: 0 6px 20px rgb(6 29 53 / .16);
+    color: var(--site-chrome-ink);
   }
   :global(.oht-format-bar button) {
-    flex: 0 0 auto;
     width: auto;
-    margin: 0;
-    box-shadow: none;
+    flex: 0 0 auto;
     min-height: 44px;
-    padding: 0 14px;
-    border: 1px solid rgba(11, 45, 87, 0.28);
-    border-radius: 8px;
-    background: #fff;
-    color: #0b2d57;
-    font: 650 1rem/1 var(--font-body, sans-serif);
-    cursor: pointer;
+    min-width: 44px;
+    margin: 0;
+    padding: 0 .8rem;
+    border: 0;
+    border-radius: .35rem;
+    background: transparent;
+    color: inherit;
+    font: 620 1rem/1.2 var(--font-body);
   }
-  :global(.oht-format-bar button:hover) { background: #f4efe3; }
-  :global(.oht-format-bar button[aria-pressed='true']) { background: #0b2d57; border-color: #0b2d57; color: #fff; }
-  :global(.oht-format-hint) { padding: 0 8px; color: #59677b; font-size: 1rem; }
+  @media (hover: hover) and (pointer: fine) {
+    :global(.oht-format-bar button:hover) { background: #eee6d6; }
+  }
+  :global(.oht-format-bar button[aria-pressed='true']) { background: var(--site-chrome-ink); color: #fff; }
+  :global(.oht-format-bar button:focus-visible) { outline-offset: -3px; }
+  :global(.oht-format-hint) { padding-inline: .75rem; color: #46566a; font-size: 1rem; }
   :global(.oht-rich-editor) { outline: none; white-space: pre-wrap; }
-  :global(.oht-rich-inline), :global(.oht-rich-inline p) { display: inline; margin: 0; }
-  @media (max-width: 680px) {
-    :global(.oht-format-bar) { bottom: 140px; }
+  :global(.oht-rich-inline), :global(.oht-rich-inline p) { display: inline; margin: 0; font: inherit !important; color: inherit !important; }
+  @media (max-width: 1100px) {
     :global(.oht-format-hint) { display: none; }
+  }
+  @media (max-width: 735px) {
+    :global(.oht-format-bar button) { padding-inline: .48rem; }
+  }
+  @media (max-width: 359px) {
+    :global(.oht-format-bar button) { padding-inline: .3rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(body.admin-edit-mode [data-editable]),
+    :global(body.admin-edit-mode [data-editable-image]),
+    :global(body.admin-edit-mode [data-editable]:hover::after) { transition: none; animation: none; }
   }
 </style>
 
@@ -875,10 +594,11 @@
   // STATE
   // ==========================================
   let isEditMode = false;
-  let pendingChanges = new Map(); // key -> { original, current, element, type: 'text' | 'image' }
+  let pendingAction = null;
+  const imageAttributes = new WeakMap();
+  const pendingChanges = new Map();
   let currentlyEditing = null;
   let currentImageElement = null;
-  let britOriginalValue = null; // Store API-fetched value for reset
 
   // ==========================================
   // CSRF TOKEN HELPER
@@ -924,6 +644,7 @@
   function init() {
     // Check if user is logged in (has session cookie)
     if (hasSession()) {
+      document.documentElement.dataset.editorAvailable = '';
       fab.style.display = 'flex';
       logoutFab.style.display = 'flex';
     }
@@ -937,9 +658,12 @@
     logoutBtn.addEventListener('click', handleLogout);
     changeImageBtn.addEventListener('click', () => imageInput.click());
     imageInput.addEventListener('change', handleImageUpload);
+    window.addEventListener('scroll', positionImageOverlay, { passive: true });
+    window.addEventListener('resize', positionImageOverlay);
     browseLibraryBtn.addEventListener('click', openImageLibrary);
     closeLibraryBtn.addEventListener('click', closeImageLibrary);
     imageLibraryModal.addEventListener('click', handleLibraryBackdropClick);
+    imageLibraryModal.addEventListener('close', () => hideImageOverlay(true));
 
     // Global keyboard shortcuts
     document.addEventListener('keydown', handleKeyDown);
@@ -952,6 +676,7 @@
 
     // Listen for login success from LoginModal
     window.addEventListener('adminLoginSuccess', () => {
+      document.documentElement.dataset.editorAvailable = '';
       fab.style.display = 'flex';
       logoutFab.style.display = 'flex';
     });
@@ -970,6 +695,7 @@
   // Show: put the bar in the layout, force a reflow, then slide it up next frame.
   function showToolbar() {
     clearTimeout(toolbarHideTimer);
+    toolbar.inert = false;
     toolbar.classList.add('open');
     void toolbar.offsetWidth;
     toolbar.classList.add('visible');
@@ -977,6 +703,7 @@
 
   // Hide: drop it away (200ms), then take it out of the layout.
   function hideToolbar() {
+    toolbar.inert = true;
     toolbar.classList.remove('visible');
     clearTimeout(toolbarHideTimer);
     const animated = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
@@ -984,6 +711,7 @@
   }
 
   function enterEditMode() {
+    if (isEditMode || pendingAction) return;
     isEditMode = true;
     document.body.classList.add('admin-edit-mode');
 
@@ -991,15 +719,21 @@
     fab.style.display = 'none';
     logoutFab.style.display = 'none';
     showToolbar();
+    updateUI();
 
     // Add click listeners to editable elements
     document.querySelectorAll('[data-editable]').forEach(el => {
       el.addEventListener('click', handleEditableClick);
     });
 
-    // Add click listeners to editable images
+    // Only editable photos are buttons, and only while editing.
     document.querySelectorAll('[data-editable-image]').forEach(el => {
+      imageAttributes.set(el, ['tabindex', 'role', 'aria-label'].map(name => [name, el.getAttribute(name)]));
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', el.alt ? 'Edit photo. ' + el.alt : 'Edit photo');
       el.addEventListener('click', handleImageClick);
+      el.addEventListener('keydown', handleImageKey);
     });
 
     // Add click listeners to Brit Chadashah editable element
@@ -1016,20 +750,18 @@
     // Check if there's an existing override and show indicator
     checkBritOverrideStatus();
 
-    showToast('Edit mode enabled. Click any highlighted text to edit it.', 'info');
+    showToast('Select text or a photo to edit it.', 'info');
   }
 
   function exitEditMode() {
+    if (pendingAction) return;
+    finishActiveEditing();
     if (pendingChanges.size > 0) {
-      if (!confirm(`You have ${pendingChanges.size} unsaved change(s). Discard them?`)) {
+      if (!confirm('Discard unsaved changes and leave edit mode?')) {
         return;
       }
       // Restore all originals
       restoreOriginals();
-    }
-
-    if (currentlyEditing && currentlyEditing._ohtSession) {
-      cancelEditing(currentlyEditing);
     }
 
     isEditMode = false;
@@ -1039,6 +771,7 @@
     fab.style.display = 'flex';
     logoutFab.style.display = 'flex';
     hideToolbar();
+    fab.focus({ preventScroll: true });
 
     // Remove click listeners
     document.querySelectorAll('[data-editable]').forEach(el => {
@@ -1049,6 +782,12 @@
 
     document.querySelectorAll('[data-editable-image]').forEach(el => {
       el.removeEventListener('click', handleImageClick);
+      el.removeEventListener('keydown', handleImageKey);
+      for (const [name, value] of imageAttributes.get(el) || []) {
+        if (value === null) el.removeAttribute(name);
+        else el.setAttribute(name, value);
+      }
+      imageAttributes.delete(el);
       el.classList.remove('modified');
     });
 
@@ -1078,12 +817,13 @@
     if (!isEditMode) return;
     e.preventDefault();
     e.stopPropagation();
+    if (pendingAction) return;
 
     const element = e.currentTarget;
 
     // If already editing something else, finish it first
     if (currentlyEditing && currentlyEditing !== element) {
-      finishEditing(currentlyEditing);
+      finishActiveEditing();
     }
 
     // If clicking the same element that's being edited, let native behavior work
@@ -1136,7 +876,26 @@
         type: 'rich'
       });
     }
+    session.onChange(value => {
+      const data = pendingChanges.get(key);
+      if (data && element._ohtSession === session) {
+        data.current = value;
+        updateUI();
+      }
+    });
+    // Keep the caret clear of the sticky navigation and both editing bars.
+    const rect = element.getBoundingClientRect();
+    const formatBar = document.querySelector('.oht-format-bar');
+    if (rect.top < 76 || rect.bottom > (formatBar?.getBoundingClientRect().top ?? innerHeight) - 12) {
+      element.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
     updateUI();
+  }
+
+  function finishActiveEditing() {
+    if (!currentlyEditing) return;
+    if (currentlyEditing.hasAttribute('data-brit-editable')) finishBritEditing(currentlyEditing);
+    else finishEditing(currentlyEditing);
   }
 
   function finishEditing(element) {
@@ -1179,176 +938,170 @@
     document.execCommand('insertText', false, text);
   }
 
-  function handleInput(e) {
-    const element = e.target;
-    const key = element.dataset.editable;
-    const data = pendingChanges.get(key);
-
-    if (data) {
-      data.current = element.textContent;
-    }
-
-    updateUI();
-  }
-
   // ==========================================
   // INLINE IMAGE EDITING
   // ==========================================
+  function handleImageKey(e) {
+    if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) handleImageClick(e);
+  }
+
   function handleImageClick(e) {
     if (!isEditMode) return;
     e.preventDefault();
     e.stopPropagation();
+    if (pendingAction) return;
+    finishActiveEditing();
 
-    const img = e.currentTarget;
-    currentImageElement = img;
-
-    // Position overlay over the image
-    const rect = img.getBoundingClientRect();
-    imageOverlay.style.top = rect.top + 'px';
-    imageOverlay.style.left = rect.left + 'px';
-    imageOverlay.style.width = rect.width + 'px';
-    imageOverlay.style.height = rect.height + 'px';
+    currentImageElement = e.currentTarget;
     imageOverlay.classList.add('visible');
+    positionImageOverlay();
+    changeImageBtn.focus({ preventScroll: true });
   }
 
-  function hideImageOverlay() {
+  function positionImageOverlay() {
+    if (!currentImageElement || !imageOverlay.classList.contains('visible')) return;
+    const rect = currentImageElement.getBoundingClientRect();
+    const top = Math.max(rect.top, 0);
+    const bottom = Math.min(rect.bottom, toolbar.getBoundingClientRect().top);
+    if (bottom <= top) {
+      hideImageOverlay();
+      return;
+    }
+    const width = Math.min(innerWidth - 16, Math.max(265, rect.width));
+    imageOverlay.style.left = Math.max(8, Math.min(innerWidth - width - 8, rect.x + (rect.width - width) / 2)) + 'px';
+    imageOverlay.style.top = top + 'px';
+    imageOverlay.style.width = width + 'px';
+    imageOverlay.style.height = Math.max(110, bottom - top) + 'px';
+  }
+
+  function hideImageOverlay(restoreFocus = false) {
     imageOverlay.classList.remove('visible');
+    if (restoreFocus && isEditMode) currentImageElement?.focus({ preventScroll: true });
     currentImageElement = null;
+  }
+
+  function previewImage(element, url) {
+    if (!isEditMode || pendingAction || !element || !url.startsWith('/api/images/serve/')) return;
+    const key = element.dataset.editableImage;
+    const change = pendingChanges.get(key) || {
+      original: element.getAttribute('src'),
+      srcset: element.getAttribute('srcset'),
+      sizes: element.getAttribute('sizes'),
+      element,
+      type: 'image'
+    };
+
+    // Match EditableImage.astro. A responsive candidate otherwise wins over
+    // the preview; preserve both attributes for Discard.
+    element.removeAttribute('srcset');
+    element.removeAttribute('sizes');
+    element.src = url;
+    change.current = url;
+    element.classList.toggle('modified', url !== change.original);
+    if (url === change.original) pendingChanges.delete(key);
+    else pendingChanges.set(key, change);
+    updateUI();
+    showToast('Photo selected. Save to apply it.', 'success');
   }
 
   async function handleImageUpload(e) {
     const file = e.target.files[0];
-    if (!file || !currentImageElement) return;
-
-    const key = currentImageElement.dataset.editableImage;
-    const originalSrc = pendingChanges.has(key)
-      ? pendingChanges.get(key).original
-      : currentImageElement.src;
-
-    // Show uploading state
-    showToast('Uploading image...', 'info');
-
+    if (!file || !currentImageElement || pendingAction || changeImageBtn.disabled) return;
+    const target = currentImageElement;
+    changeImageBtn.disabled = true;
+    browseLibraryBtn.disabled = true;
+    showToast('Uploading photo…', 'info');
     try {
       const formData = new FormData();
       formData.append('file', file);
-
-      // For FormData, we can't use Content-Type header (browser sets it with boundary)
-      // So we add CSRF token separately
       const csrfToken = getCSRFToken();
       const headers = {};
-      if (csrfToken) {
-        headers['X-CSRF-Token'] = csrfToken;
-      }
+      if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
 
       const response = await fetch('/api/images/upload', {
         method: 'POST',
         headers,
         body: formData
       });
-
       const result = await response.json();
-
-      if (result.success && result.url) {
-        // Update the image src
-        currentImageElement.src = result.url;
-        currentImageElement.classList.add('modified');
-
-        // Track the change
-        pendingChanges.set(key, {
-          original: originalSrc,
-          current: result.url,
-          element: currentImageElement,
-          type: 'image'
-        });
-
-        showToast('Image uploaded. Click Save to apply.', 'success');
-        updateUI();
+      if (target !== currentImageElement || !isEditMode) return;
+      const url = result.data?.url;
+      if (response.ok && result.success && typeof url === 'string') {
+        previewImage(target, url);
       } else {
-        showToast(result.error || 'Upload failed', 'error');
+        showToast(result.error || 'The photo could not be uploaded.', 'error');
       }
-    } catch (err) {
-      showToast('Upload failed: ' + err.message, 'error');
+    } catch {
+      showToast('The photo could not be uploaded. Please try again.', 'error');
+    } finally {
+      changeImageBtn.disabled = false;
+      browseLibraryBtn.disabled = false;
+      imageInput.value = '';
+      if (target === currentImageElement) hideImageOverlay(true);
     }
-
-    // Reset input and hide overlay
-    imageInput.value = '';
-    hideImageOverlay();
   }
 
-  // ==========================================
-  // IMAGE LIBRARY
-  // ==========================================
+  // Keep the selected image until the library closes. The choice is a preview
+  // only, and the same Save and Discard controls apply as for an upload.
   async function openImageLibrary() {
-    hideImageOverlay();
-    imageLibraryModal.classList.add('visible');
-    imageLibraryGrid.innerHTML = '<div class="library-loading">Loading images...</div>';
-
+    if (!currentImageElement || imageLibraryModal.open) return;
+    imageOverlay.classList.remove('visible');
+    imageLibraryModal.showModal();
+    imageLibraryModal.scrollTop = 0;
+    const target = currentImageElement;
+    const message = (text) => {
+      const notice = document.createElement('div');
+      notice.className = 'library-empty';
+      notice.textContent = text;
+      imageLibraryGrid.replaceChildren(notice);
+    };
+    imageLibraryGrid.setAttribute('aria-busy', 'true');
+    message('Loading photos…');
     try {
       const response = await fetch('/api/images');
       const result = await response.json();
-
-      if (result.success && result.data) {
-        if (result.data.length === 0) {
-          imageLibraryGrid.innerHTML = '<div class="library-empty">No images uploaded yet. Upload your first image using "Upload New".</div>';
-        } else {
-          imageLibraryGrid.innerHTML = result.data.map(img => `
-            <div class="library-image-item" data-url="/api/images/serve/${img.r2_key}" data-filename="${img.filename}">
-              <img src="/api/images/serve/${img.r2_key}" alt="${img.alt_text || img.filename}" loading="lazy" />
-              <div class="image-info">
-                <span>${img.filename}</span>
-              </div>
-            </div>
-          `).join('');
-
-          // Add click handlers to each image
-          imageLibraryGrid.querySelectorAll('.library-image-item').forEach(item => {
-            item.addEventListener('click', () => selectLibraryImage(item.dataset.url));
-          });
-        }
-      } else {
-        imageLibraryGrid.innerHTML = '<div class="library-empty">Failed to load images.</div>';
+      if (!imageLibraryModal.open || target !== currentImageElement) return;
+      if (!response.ok || !result.success || !Array.isArray(result.data)) {
+        message('The image library is unavailable. Close it and try again.');
+        return;
       }
-    } catch (err) {
-      imageLibraryGrid.innerHTML = '<div class="library-empty">Failed to load images: ' + err.message + '</div>';
+      if (!result.data.length) {
+        message('There are no uploaded photos yet.');
+        return;
+      }
+      const items = result.data.map(img => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'library-image-item';
+        const photo = document.createElement('img');
+        const url = '/api/images/serve/' + img.r2_key;
+        photo.src = url;
+        photo.loading = 'lazy';
+        photo.alt = img.alt_text || '';
+        const caption = document.createElement('span');
+        caption.className = 'image-info';
+        caption.textContent = img.filename;
+        button.append(photo, caption);
+        button.addEventListener('click', () => {
+          previewImage(target, url);
+          closeImageLibrary();
+        });
+        return button;
+      });
+      imageLibraryGrid.replaceChildren(...items);
+    } catch {
+      if (target === currentImageElement) message('The image library is unavailable. Close it and try again.');
+    } finally {
+      if (target === currentImageElement) imageLibraryGrid.setAttribute('aria-busy', 'false');
     }
   }
 
   function closeImageLibrary() {
-    imageLibraryModal.classList.remove('visible');
+    imageLibraryModal.close();
   }
 
   function handleLibraryBackdropClick(e) {
-    if (e.target === imageLibraryModal) {
-      closeImageLibrary();
-    }
-  }
-
-  function selectLibraryImage(url) {
-    if (!currentImageElement) {
-      closeImageLibrary();
-      return;
-    }
-
-    const key = currentImageElement.dataset.editableImage;
-    const originalSrc = pendingChanges.has(key)
-      ? pendingChanges.get(key).original
-      : currentImageElement.src;
-
-    // Update the image src
-    currentImageElement.src = url;
-    currentImageElement.classList.add('modified');
-
-    // Track the change
-    pendingChanges.set(key, {
-      original: originalSrc,
-      current: url,
-      element: currentImageElement,
-      type: 'image'
-    });
-
-    showToast('Image selected. Click Save to apply.', 'success');
-    updateUI();
-    closeImageLibrary();
+    if (e.target === imageLibraryModal) closeImageLibrary();
   }
 
   // ==========================================
@@ -1358,12 +1111,13 @@
     if (!isEditMode) return;
     e.preventDefault();
     e.stopPropagation();
+    if (pendingAction) return;
 
     const element = e.currentTarget;
 
     // If already editing something else, finish it first
     if (currentlyEditing && currentlyEditing !== element) {
-      finishEditing(currentlyEditing);
+      finishActiveEditing();
     }
 
     // If clicking the same element that's being edited, let native behavior work
@@ -1381,7 +1135,6 @@
     return {
       key,
       date,
-      originalStorageKey: `oht_brit_original:${date}`,
       overrideStorageKey: `oht_brit_override:${date}`
     };
   }
@@ -1391,12 +1144,6 @@
     if (!context) {
       showToast('The weekly reading is still loading. Please try again.', 'info');
       return;
-    }
-
-    // Store the original API value for reset (not including any override)
-    if (britOriginalValue === null) {
-      const storedOriginal = localStorage.getItem(context.originalStorageKey);
-      britOriginalValue = storedOriginal || element.dataset.britOriginal || element.textContent;
     }
 
     const key = context.key;
@@ -1504,6 +1251,7 @@
     e.preventDefault();
     e.stopPropagation();
 
+    if (pendingAction || !isEditMode) return;
     if (!confirm('Reset Brit Chadashah to the automatic value from the reading schedule?')) {
       return;
     }
@@ -1526,7 +1274,7 @@
 
       if (result.success) {
         // Clear local storage
-        localStorage.removeItem(context.overrideStorageKey);
+        try { localStorage.removeItem(context.overrideStorageKey); } catch { /* Storage can be disabled. */ }
 
         showToast('Brit Chadashah reset to automatic. Reload to see updated value.', 'success');
 
@@ -1561,19 +1309,16 @@
   // KEYBOARD HANDLING
   // ==========================================
   function handleKeyDown(e) {
-    // Global: Ctrl/Cmd + S to save
-    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    if (!isEditMode || imageLibraryModal.open) return;
+    if (e.key === 'Escape' && imageOverlay.classList.contains('visible')) {
       e.preventDefault();
-      if (isEditMode && pendingChanges.size > 0) {
-        saveAllChanges();
-      }
+      hideImageOverlay(true);
       return;
     }
 
-    // Close image library on Escape
-    if (e.key === 'Escape' && imageLibraryModal.classList.contains('visible')) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
       e.preventDefault();
-      closeImageLibrary();
+      saveAllChanges();
       return;
     }
 
@@ -1654,12 +1399,7 @@
 
     // Finish editing when clicking outside the element
     if (currentlyEditing && !currentlyEditing.contains(e.target) && !e.target.closest('.oht-format-bar')) {
-      // Check if it's a Brit Chadashah element
-      if (currentlyEditing.hasAttribute('data-brit-editable')) {
-        finishBritEditing(currentlyEditing);
-      } else {
-        finishEditing(currentlyEditing);
-      }
+      finishActiveEditing();
     }
   }
 
@@ -1667,17 +1407,18 @@
   // SAVE / DISCARD
   // ==========================================
   async function saveAllChanges() {
-    if (pendingChanges.size === 0) return;
+    if (!isEditMode || pendingAction) return;
+    // A toolbar click runs before the document click handler and Cmd+S never
+    // blurs the editor. Always serialize the current selection first.
+    finishActiveEditing();
+    if (!pendingChanges.size) return;
 
-    saveBtn.disabled = true;
-    saveBtn.classList.add('saving');
-    saveBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg> Saving...';
-
+    pendingAction = 'save';
+    updateUI();
     let savedCount = 0;
-    let errorCount = 0;
-
-    for (const [key, data] of pendingChanges) {
-      if (data.type === 'text' || data.type === 'rich') {
+    let expired = false;
+    try {
+      for (const [key, data] of pendingChanges) {
         try {
           const response = await fetch('/api/content', {
             method: 'POST',
@@ -1688,103 +1429,45 @@
               contentType: data.type === 'rich' ? 'json' : 'text'
             })
           });
-
           const result = await response.json();
-
-          if (result.success) {
+          if (response.ok && result.success) {
             savedCount++;
             data.element.classList.remove('modified');
-            data.original = data.current; // Update baseline
-            if (data.type === 'rich') data.originalHTML = data.element.innerHTML;
             pendingChanges.delete(key);
-          } else {
-            // Check for CSRF error
-            if (result.error && result.error.includes('CSRF')) {
-              showToast('Session expired. Please refresh and try again.', 'error');
-              return;
+            if (data.type === 'brit') {
+              const context = getBritContext(data.element);
+              try {
+                if (context) localStorage.setItem(context.overrideStorageKey, data.current);
+              } catch { /* The server has confirmed the change even if storage is unavailable. */ }
             }
-            errorCount++;
+          } else if (response.status === 401 || response.status === 403 || result.error?.includes('CSRF')) {
+            expired = true;
+            break;
           }
-        } catch (err) {
-          errorCount++;
-        }
-      } else if (data.type === 'image') {
-        // Images are already uploaded, just need to persist the reference
-        try {
-          const response = await fetch('/api/content', {
-            method: 'POST',
-            headers: getAuthHeaders(),
-            body: JSON.stringify({
-              key,
-              value: data.current,
-              contentType: 'text'
-            })
-          });
-
-          const result = await response.json();
-
-          if (result.success) {
-            savedCount++;
-            data.element.classList.remove('modified');
-            data.original = data.current;
-            pendingChanges.delete(key);
-          } else {
-            errorCount++;
-          }
-        } catch (err) {
-          errorCount++;
-        }
-      } else if (data.type === 'brit') {
-        // Brit Chadashah override
-        try {
-          const response = await fetch('/api/content', {
-            method: 'POST',
-            headers: getAuthHeaders(),
-            body: JSON.stringify({
-              key,
-              value: data.current,
-              contentType: 'text'
-            })
-          });
-
-          const result = await response.json();
-
-          if (result.success) {
-            savedCount++;
-            data.element.classList.remove('modified');
-            data.original = data.current;
-            pendingChanges.delete(key);
-
-            // Also store in localStorage for the ParashahCard to use
-            const context = getBritContext(data.element);
-            if (context) localStorage.setItem(context.overrideStorageKey, data.current);
-
-          } else {
-            errorCount++;
-          }
-        } catch (err) {
-          errorCount++;
+        } catch {
+          // Leave unconfirmed edits pending and keep the controls available.
         }
       }
+    } finally {
+      pendingAction = null;
+      updateUI();
     }
 
-    // Restore button
-    saveBtn.classList.remove('saving');
-    saveBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg> Save';
-
-    if (errorCount === 0) {
-      showToast(`Saved ${savedCount} change${savedCount > 1 ? 's' : ''} successfully!`, 'success');
+    if (expired) {
+      showToast('Your session expired. Sign in again before saving the remaining changes.', 'error');
+    } else if (pendingChanges.size) {
+      showToast(`${savedCount} saved, ${pendingChanges.size} unconfirmed. Review your changes before trying again.`, 'error');
     } else {
-      showToast(`${savedCount} saved, ${errorCount} failed`, 'error');
+      showToast(`Saved ${savedCount} change${savedCount === 1 ? '' : 's'}.`, 'success');
     }
-
-    updateUI();
   }
 
   function discardAllChanges() {
+    if (pendingAction) return;
+    finishActiveEditing();
     if (pendingChanges.size === 0) return;
 
-    if (!confirm(`Discard ${pendingChanges.size} unsaved change(s)?`)) {
+    if (!confirm('Discard all unsaved changes?')) {
       return;
     }
 
@@ -1802,6 +1485,8 @@
         data.element.textContent = data.original;
       } else if (data.type === 'image') {
         data.element.src = data.original;
+        if (data.srcset !== null) data.element.setAttribute('srcset', data.srcset);
+        if (data.sizes !== null) data.element.setAttribute('sizes', data.sizes);
       }
       data.element.classList.remove('modified');
     }
@@ -1833,8 +1518,17 @@
     }
   }
 
+  // Opening an editor establishes a baseline. It is not an unsaved change.
+  function changeCount() {
+    let count = 0;
+    for (const change of pendingChanges.values()) {
+      if (change.current !== change.original) count++;
+    }
+    return count;
+  }
+
   function updateUI() {
-    const count = pendingChanges.size;
+    const count = changeCount();
     const hasChanges = count > 0;
 
     // Update change indicator
@@ -1843,8 +1537,18 @@
     toolbar.classList.toggle('has-unsaved', hasChanges);
 
     // Update buttons
-    saveBtn.disabled = !hasChanges;
-    discardBtn.disabled = !hasChanges;
+    const busy = pendingAction !== null;
+    const isSaving = pendingAction === 'save';
+    saveBtn.disabled = busy || !hasChanges;
+    discardBtn.disabled = busy || !hasChanges;
+    exitBtn.disabled = busy;
+    logoutBtn.disabled = busy;
+    fab.disabled = busy;
+    logoutFab.disabled = busy;
+    logoutBtn.setAttribute('aria-busy', String(pendingAction === 'logout'));
+    saveBtn.classList.toggle('saving', isSaving);
+    saveBtn.setAttribute('aria-busy', String(isSaving));
+    saveBtn.querySelector('.btn-label').textContent = isSaving ? 'Saving…' : 'Save';
   }
 
   // ==========================================
@@ -1899,35 +1603,28 @@
   // LOGOUT
   // ==========================================
   async function handleLogout() {
+    if (pendingAction) return;
+    finishActiveEditing();
     if (pendingChanges.size > 0) {
       if (!confirm('You have unsaved changes. Logout anyway?')) {
         return;
       }
     }
 
+    pendingAction = 'logout';
+    updateUI();
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      const response = await fetch('/api/auth/logout', { method: 'POST' });
+      if (!response.ok) throw new Error('Logout unavailable');
 
-      // Hide toolbar and FABs
-      hideToolbar();
+      pendingAction = null;
+      if (isEditMode) {
+        restoreOriginals();
+        exitEditMode();
+      }
+      delete document.documentElement.dataset.editorAvailable;
       fab.style.display = 'none';
       logoutFab.style.display = 'none';
-
-      // Exit edit mode if active
-      if (isEditMode) {
-        isEditMode = false;
-        document.body.classList.remove('admin-edit-mode');
-        document.querySelectorAll('[data-editable]').forEach(el => {
-          el.removeEventListener('click', handleEditableClick);
-          el.removeAttribute('contenteditable');
-          el.classList.remove('actively-editing', 'modified');
-        });
-        document.querySelectorAll('[data-editable-image]').forEach(el => {
-          el.removeEventListener('click', handleImageClick);
-          el.classList.remove('modified');
-        });
-        pendingChanges.clear();
-      }
 
       showToast('Logged out successfully', 'success');
 
@@ -1941,7 +1638,10 @@
         window.location.reload();
       }
     } catch (err) {
-      showToast('Logout failed', 'error');
+      showToast('Logout failed. Please try again.', 'error');
+    } finally {
+      pendingAction = null;
+      updateUI();
     }
   }
 
@@ -1949,7 +1649,7 @@
   // NAVIGATION WARNING
   // ==========================================
   function handleBeforeUnload(e) {
-    if (pendingChanges.size > 0) {
+    if (changeCount() > 0) {
       e.preventDefault();
       e.returnValue = 'You have unsaved changes. Leave anyway?';
       return e.returnValue;

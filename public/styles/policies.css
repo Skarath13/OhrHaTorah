@@ -17,22 +17,9 @@
     margin: 0 0 clamp(2rem, 4vw, 3rem);
     border: 1px solid rgba(209, 161, 45, 0.48);
     border-radius: 1.2rem;
-    background:
-        linear-gradient(115deg, rgba(209, 161, 45, 0.13), rgba(209, 161, 45, 0) 52%),
-        var(--policy-paper);
+    background: var(--policy-paper);
     overflow: hidden;
 }
-
-.policy-intro::after {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: clamp(5rem, 14vw, 10rem);
-    height: 4px;
-    background: var(--policy-gold);
-    content: '';
-}
-
 
 .policy-lede {
     max-width: none;
@@ -64,21 +51,20 @@
     min-height: 44px;
     box-sizing: border-box;
     padding: 0.5rem 0.75rem;
-    border: 1px solid rgba(6, 26, 50, 0.18);
+    border: 0;
     border-radius: .35rem;
     align-items: center;
-    background: rgba(255, 255, 255, 0.48);
+    background: var(--interior-cream);
     color: var(--policy-navy) !important;
     font-size: 1rem;
-    font-weight: 750;
+    font-weight: 600;
     line-height: 1.2;
     text-decoration: none !important;
 }
 
 .policy-contents a:hover,
 .policy-contents a:focus-visible {
-    border-color: var(--policy-gold);
-    background: #fff;
+    background: #eadcbf;
 }
 
 .policy-section {

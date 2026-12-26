@@ -2,16 +2,16 @@
    Keeps the homepage's navy, cream, gold, editorial typography, and restrained card language. */
 
 .interior-shell {
-    --interior-navy: #061d35;
+    --interior-navy: var(--site-chrome-navy);
     --interior-navy-soft: #102c49;
-    --interior-ink: #0b2d57;
+    --interior-ink: var(--site-chrome-ink);
     --interior-gold: #d1a12d;
     --interior-gold-soft: #ead39a;
     --interior-gold-deep: #866622;
-    --interior-cream: #f4efe3;
-    --interior-paper: #fbf8f1;
+    --interior-cream: var(--site-chrome-cream);
+    --interior-paper: var(--site-chrome-paper);
     --interior-line: rgba(11, 45, 87, 0.18);
-    --interior-muted: #59677b;
+    --interior-muted: #405268;
     min-width: 0;
     background: var(--interior-cream);
     color: var(--interior-ink);
@@ -40,29 +40,34 @@
 
 .page-hero {
     position: relative;
+    display: block;
+    padding: 0;
+    box-shadow: none;
     overflow: hidden;
     isolation: isolate;
-    background:
-        radial-gradient(circle at 84% 12%, rgba(209, 161, 45, 0.16), transparent 20rem),
-        linear-gradient(135deg, var(--interior-navy) 0%, #092746 100%);
-    color: #fff;
+    background: var(--interior-navy);
+    color: var(--interior-paper);
 }
 
-.page-hero::before { content: none; }
-
-.page-hero::after {
+/* Keep the text-led masthead. Crop the tracery into the outer margin;
+   it uses no layout space and recedes behind longer titles. */
+.page-hero::before {
     content: '';
     position: absolute;
     z-index: -1;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(234, 211, 154, 0.5), transparent);
+    right: max(-3rem, calc((100% - 91rem) / 2));
+    top: 45%;
+    width: clamp(23rem, 35vw, 34rem);
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    pointer-events: none;
+    opacity: .67;
+    background: url('/images/torah-rosette.svg') center / contain no-repeat;
 }
 
 .page-hero-inner {
     position: relative;
+    max-width: var(--safe-content-width);
     z-index: 1;
     display: grid;
     box-sizing: border-box;
@@ -71,7 +76,7 @@
     width: min(1180px, calc(100% - 48px));
     min-height: clamp(188px, 17vw, 236px);
     margin: 0 auto;
-    padding: clamp(2rem, 4vw, 3rem) 0;
+    padding: clamp(1.25rem, 2vw, 2rem) 0 clamp(2.75rem, 4vw, 4rem);
 }
 
 .page-hero-title {
@@ -82,10 +87,22 @@
 
 .page-hero-rule {
     display: block;
-    width: 64px;
-    height: 3px;
+    position: relative;
+    width: 4.85rem;
+    height: 1px;
     margin-bottom: 1.15rem;
-    background: var(--interior-gold);
+    background: var(--interior-gold-soft);
+}
+
+.page-hero-rule::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: .42rem;
+    height: .42rem;
+    background: var(--interior-gold-soft);
+    transform: translateY(-50%) rotate(45deg);
 }
 
 .page-hero h1 {
@@ -93,17 +110,17 @@
     margin: 0;
     color: #fff;
     font-family: var(--font-display);
-    font-size: clamp(2.55rem, 4.25vw, 3.85rem);
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    line-height: 1;
+    font-size: clamp(2.55rem, 4.4vw, 4.05rem);
+    font-weight: 480;
+    letter-spacing: -.025em;
+    line-height: 1.07;
     overflow-wrap: normal;
     word-break: normal;
     text-wrap: balance;
 }
 
 .interior-shell .interior-page {
-    min-height: 55vh;
+    min-height: 0;
     margin: 0;
     padding: 0;
     background: var(--interior-cream);
@@ -111,7 +128,7 @@
 
 .interior-shell .interior-page .page-container {
     width: min(1180px, calc(100% - 48px));
-    max-width: none;
+    max-width: var(--safe-content-width);
     min-width: 0;
     margin: 0 auto;
     overflow: visible;
@@ -126,7 +143,7 @@
     padding: clamp(2.25rem, 4vw, 3.75rem) 0 clamp(1.5rem, 3vw, 2.5rem);
 }
 
-.interior-shell .interior-page .page-body > * {
+.interior-shell .interior-page .page-body > :not(:where(dialog)) {
     max-width: 100%;
 }
 
@@ -138,13 +155,14 @@
     max-width: 100%;
 }
 
-.interior-shell .interior-page .page-body :where(p, li) {
+/* Forms in top-layer dialogs supply their own type and status colors. */
+.interior-shell .interior-page .page-body :where(p, li):not(:where(dialog *)) {
     color: var(--interior-muted);
     font-size: var(--text-body);
     line-height: 1.7;
 }
 
-.interior-shell .interior-page .page-body :where(p) {
+.interior-shell .interior-page .page-body :where(p):not(:where(dialog *)) {
     margin: 0 0 1.1rem;
     text-wrap: pretty;
 }
@@ -536,7 +554,7 @@
 
 .interior-shell .interior-page .page-body :where(.timeline-item) {
     display: grid;
-    grid-template-columns: 118px minmax(0, 1fr);
+    grid-template-columns: 7.375rem minmax(0, 1fr);
     gap: clamp(1rem, 2vw, 1.75rem);
     align-items: start;
     margin: 0;
@@ -550,18 +568,17 @@
 .interior-shell .interior-page .page-body :where(.time-badge, .time-badge.blue, .time-badge.gold, .time-badge.green) {
     display: grid;
     box-sizing: border-box;
-    width: 118px;
+    width: 100%;
     min-width: 0;
-    min-height: 54px;
-    padding: 0.65rem 0.75rem !important;
-    border: 1px solid rgba(209, 161, 45, 0.72) !important;
-    border-radius: 0.45rem !important;
-    place-items: center;
-    background: var(--interior-navy) !important;
-    color: #fff !important;
+    min-height: 1.75rem;
+    padding: 0 !important;
+    border: 0 !important;
+    place-items: center start;
+    background: transparent !important;
+    color: var(--interior-gold-deep) !important;
     font-family: var(--font-body) !important;
-    font-size: 1.05rem !important;
-    font-weight: 800 !important;
+    font-size: 1.125rem !important;
+    font-weight: 650 !important;
     font-variant-numeric: tabular-nums;
     line-height: 1.1;
     text-align: center;
@@ -772,7 +789,7 @@
     width: 100% !important;
     min-width: 0 !important;
     min-height: 48px !important;
-    height: 48px !important;
+    height: auto !important;
     margin: 0 !important;
     padding: 0.65rem 0.85rem !important;
     align-items: center !important;
@@ -781,7 +798,7 @@
     font-size: 1rem !important;
     line-height: 1.1 !important;
     text-align: center !important;
-    white-space: nowrap;
+    white-space: normal;
 }
 
 .interior-shell .interior-page .page-body :where(.service-contact-actions, .contact-box .contact-links, .involvement-section .contact-info) > a :where(svg, i) {
@@ -1086,8 +1103,11 @@
     align-items: center;
     gap: 0.65rem;
     color: var(--interior-ink);
-    font-weight: 750;
+    font-weight: 630;
+    text-decoration: none;
 }
+
+.page-home-link .site-icon { order: -1; transform: rotate(180deg); }
 
 .page-home-link:hover {
     color: var(--interior-gold-deep);
@@ -1229,7 +1249,7 @@
 @media (max-width: 900px) {
     .page-hero-inner {
         min-height: 176px;
-        padding-block: 1.85rem;
+        padding-block: 1.2rem 2.6rem;
     }
 
     .page-hero h1 {
@@ -1270,13 +1290,14 @@
     .page-hero-inner {
         grid-template-columns: minmax(0, 1fr);
         min-height: 156px;
-        padding: 1.55rem 0;
+        padding: 1rem 0 2.45rem;
     }
 
     .page-hero::before {
-        right: -3.5rem;
-        width: 8.5rem;
-        opacity: 0.68;
+        right: -9rem;
+        top: 40%;
+        width: 20rem;
+        opacity: .24;
     }
 
     .page-hero-rule {
@@ -1285,8 +1306,8 @@
     }
 
     .page-hero h1 {
-        font-size: clamp(2.15rem, 9vw, 2.75rem);
-        line-height: 1;
+        font-size: clamp(2rem, 9.4vw, 2.85rem);
+        line-height: 1.08;
     }
 
     .interior-shell .interior-page .page-body {
@@ -1523,9 +1544,9 @@
 
 /* Keep the schedule introduction and time descriptions together. */
 .interior-shell .interior-page .page-body > .intro-text:has(+ .service-schedule) {
-    margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
-    padding-left: 1rem;
-    border-left-width: 2px;
+    margin-bottom: clamp(1.5rem, 2.5vw, 2.25rem);
+    padding-left: 0;
+    border-left: 0;
     font-size: clamp(1.3rem, 2.1vw, 1.7rem);
     line-height: 1.45;
 }
@@ -1534,13 +1555,15 @@
 
 .interior-shell .interior-page .service-schedule h2 {
     margin: 0 0 .75rem;
-    font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+    font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+    font-weight: 500;
     line-height: 1.2;
 }
 
 .interior-shell .interior-page .timeline-content strong {
-    font-size: clamp(1.125rem, 1.5vw, 1.25rem);
-    line-height: 1.35;
+    font-size: clamp(1.22rem, 1.65vw, 1.45rem);
+    font-weight: 550;
+    line-height: 1.3;
     text-wrap: pretty;
 }
 
@@ -1549,6 +1572,24 @@
     line-height: 1.55;
 }
 
+.interior-shell .interior-page .service-schedule .future-note {
+    display: flex;
+    align-items: baseline;
+    gap: .65rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.service-schedule .future-note .site-icon {
+    align-self: flex-start;
+    margin-top: .27rem;
+    color: var(--interior-gold-deep);
+    font-size: 1.15rem;
+}
+
 @media (min-width: 375px) and (max-width: 680px) {
-    .interior-shell .interior-page .page-container { width: calc(100% - 40px); }
+    .page-hero-inner, .interior-shell .interior-page .page-container { width: calc(100% - 40px); }
 }

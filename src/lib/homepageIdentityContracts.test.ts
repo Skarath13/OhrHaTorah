@@ -31,12 +31,16 @@ test('Shabbat at a glance keeps candle lighting and presents the upcoming Shabba
     assert.match(homeSource, /<LiveClock \/>/);
     assert.match(homeStyles, /\.home-dashboard-grid \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
     assert.match(liveClockSource, />Upcoming Shabbat</);
+    assert.match(liveClockSource, /<dl class="clock-stack">/);
+    assert.equal(liveClockSource.match(/as="dt" class="clock-label"/g)?.length, 3);
+    assert.equal(liveClockSource.match(/<dd\b/g)?.length, 3);
     assert.match(liveClockSource, />Hebrew Date</);
     assert.match(liveClockSource, />Gregorian Date</);
     assert.match(liveClockSource, />Afternoon Shabbat Service</);
     assert.match(liveClockSource, /datetime="14:30"[^>]*>2:30 p\.m\.<\/time>/);
     assert.match(homeStyles, /\.clock-service-time[^)]*\.clock-time\) \{\s*color: #fff !important;/);
     assert.match(homeStyles, /\.clock-panel-service/);
+    assert.match(legacyStyles, /button\[hidden\] \{ display: none !important;/);
     assert.doesNotMatch(liveClockSource, /Pacific Time|sidebar-pacific-time|updatePacificTime/);
     assert.match(liveClockSource, /strictlyFollowing: true/);
     assert.match(candleLightingSource, /formatCongregationDate/);

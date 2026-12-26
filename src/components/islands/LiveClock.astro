@@ -1,142 +1,38 @@
 ---
 // Shows the upcoming Shabbat's dates alongside the full afternoon gathering start.
+import SiteIcon from '../SiteIcon.astro';
 import Editable from '../content/Editable.astro';
 ---
-<div class="sidebar-widget live-clock-widget" aria-labelledby="sidebar-date-time-title">
-    <div class="widget-header" role="heading" aria-level="3">
+<div class="sidebar-widget live-clock-widget" role="group" aria-labelledby="sidebar-date-time-title">
+    <div class="widget-header" role="heading" aria-level="4">
+        <SiteIcon name="calendar" />
         <Editable field="sidebar-date-time-title" id="sidebar-date-time-title">Upcoming Shabbat</Editable>
     </div>
     <div class="widget-content">
-        <div class="clock-stack">
+        <dl class="clock-stack">
             <div class="clock-panel">
-                <Editable field="clock.hebrew-date-label" as="div" class="clock-label" id="sidebar-hebrew-date-label">Hebrew Date</Editable>
-                <div
-                    class="clock-hebrew-date"
-                    id="sidebar-hebrew-date"
-                    aria-labelledby="sidebar-hebrew-date-label"
-                    aria-live="polite"
-                    aria-busy="true"
-                ><span class="clock-skeleton">Loading...</span></div>
+                <Editable field="clock.hebrew-date-label" as="dt" class="clock-label" id="sidebar-hebrew-date-label">Hebrew Date</Editable>
+                <dd class="clock-hebrew-date">
+                    <span id="sidebar-hebrew-date" aria-live="polite" aria-busy="true" tabindex="-1"><span class="clock-skeleton">Loading...</span></span>
+                    <button type="button" class="shabbat-retry" id="hebrew-date-retry" aria-label="Retry loading the Hebrew date" hidden>Retry</button>
+                </dd>
             </div>
             <div class="clock-panel clock-panel-date">
-                <Editable field="clock.gregorian-date-label" as="div" class="clock-label" id="sidebar-gregorian-date-label">Gregorian Date</Editable>
-                <time
-                    class="clock-gregorian-date"
-                    id="sidebar-gregorian-date"
-                    aria-labelledby="sidebar-gregorian-date-label"
-                ></time>
+                <Editable field="clock.gregorian-date-label" as="dt" class="clock-label" id="sidebar-gregorian-date-label">Gregorian Date</Editable>
+                <dd class="clock-gregorian-date"><time id="sidebar-gregorian-date"></time></dd>
             </div>
             <div class="clock-panel clock-panel-service">
-                <Editable field="clock.service-label" as="div" class="clock-label" id="sidebar-mincha-service-label">Afternoon Shabbat Service</Editable>
-                <time
-                    class="clock-service-time"
-                    datetime="14:30"
-                    aria-labelledby="sidebar-mincha-service-label"
-                >2:30 p.m.</time>
+                <Editable field="clock.service-label" as="dt" class="clock-label" id="sidebar-mincha-service-label">Afternoon Shabbat Service</Editable>
+                <dd class="clock-service-time"><time datetime="14:30">2:30 p.m.</time></dd>
             </div>
-        </div>
+        </dl>
     </div>
 </div>
 
 <style>
-    .live-clock-widget .widget-content {
-        background: transparent;
-    }
-
-    .clock-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-        border-top: 1px solid var(--home-line, rgba(13, 51, 91, 0.16));
-    }
-
-    .clock-panel {
-        display: grid;
-        grid-template-columns: minmax(140px, auto) minmax(0, 1fr);
-        align-items: start;
-        gap: 12px;
-        padding: 0.72rem 0;
-        border-bottom: 1px solid var(--home-line, rgba(13, 51, 91, 0.16));
-        background: transparent;
-    }
-
-    .clock-panel + .clock-panel {
-        padding-top: 0.72rem;
-    }
-
-    .clock-panel:last-child {
-        border-bottom-color: var(--home-line, rgba(13, 51, 91, 0.16));
-    }
-
-    .clock-label {
-        display: block;
-        margin-bottom: 0;
-        color: var(--home-blue-800, #123f72);
-        font-family: inherit;
-        font-size: 1rem;
-        font-weight: 700;
-        letter-spacing: 0;
-        text-transform: none;
-        line-height: 1.4;
-    }
-
-    .clock-hebrew-date {
-        color: var(--home-blue-900, #0b2f5b);
-        font-family: var(--font-display);
-        font-size: 1rem;
-        font-weight: 700;
-        line-height: 1.4;
-        text-align: right;
-        justify-self: stretch;
-        min-width: 0;
-        width: 100%;
-        max-width: none;
-        word-break: normal;
-        overflow-wrap: normal;
-    }
-
-    .clock-gregorian-date {
-        color: var(--home-ink, #172236);
-        font-family: inherit;
-        font-size: 1rem;
-        font-weight: 600;
-        line-height: 1.4;
-        text-align: right;
-        justify-self: stretch;
-        min-width: 0;
-        width: 100%;
-        max-width: none;
-        word-break: normal;
-        overflow-wrap: normal;
-    }
-
-    .clock-panel-date {
-        grid-template-columns: minmax(110px, auto) minmax(0, 1fr);
-    }
-
-    .clock-panel-date .clock-gregorian-date {
-        font-size: 1rem;
-    }
-
-    .clock-service-time {
-        color: var(--home-blue-900, #0b2f5b);
-        font-family: inherit;
-        font-size: 1rem;
-        font-weight: 700;
-        letter-spacing: 0;
-        display: flex;
-        align-items: baseline;
-        justify-content: flex-end;
-        gap: 4px;
-        font-variant-numeric: tabular-nums;
-        line-height: 1.4;
-        text-align: right;
-        justify-self: stretch;
-        min-width: 0;
-        width: 100%;
-        max-width: none;
-        white-space: nowrap;
-    }
+    .clock-stack { display: flex; flex-direction: column; margin: 0; }
+    .clock-panel > * { min-width: 0; margin: 0; }
+    .clock-service-time { display: flex; }
 
     /* Loading: a quiet bar the size of the Hebrew date; "Loading..." stays for screen readers. */
     .clock-skeleton {
@@ -153,17 +49,17 @@ import Editable from '../content/Editable.astro';
     }
 
     @media (prefers-reduced-motion: no-preference) {
-        .clock-hebrew-date[aria-busy="true"] .clock-skeleton {
+        #sidebar-hebrew-date[aria-busy="true"] .clock-skeleton {
             animation: clock-skeleton-shimmer 1.3s linear infinite;
         }
 
         /* Dates rise in as they land: the Gregorian date at once, the Hebrew date 45ms behind. */
         .clock-gregorian-date:not(:empty),
-        .clock-hebrew-date[aria-busy="false"] {
+        .clock-hebrew-date:has([aria-busy="false"]) {
             animation: oht-arrive 380ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)) both;
         }
 
-        .clock-hebrew-date[aria-busy="false"] {
+        .clock-hebrew-date:has([aria-busy="false"]) {
             animation-delay: 45ms;
         }
     }
@@ -182,6 +78,7 @@ import Editable from '../content/Editable.astro';
 
 <script>
     import { getUpcomingShabbatDate } from '../../lib/parashah';
+    import { shabbatRefresh } from '../../lib/shabbatRefresh';
 
     const PACIFIC_TIME_ZONE = 'America/Los_Angeles';
 
@@ -218,53 +115,29 @@ import Editable from '../content/Editable.astro';
         return Number.isNaN(parsed.getTime()) ? null : parsed;
     };
 
-    const loadUpcomingShabbatDates = async () => {
-        const hebrewDateElement = document.getElementById('sidebar-hebrew-date');
-        const gregorianDateElement = document.getElementById('sidebar-gregorian-date');
-        if (!hebrewDateElement || !(gregorianDateElement instanceof HTMLTimeElement)) return;
-
-        let shabbatDate: string;
-        try {
-            shabbatDate = getUpcomingShabbatDate(new Date(), PACIFIC_TIME_ZONE, {
+    const hebrewDateElement = document.getElementById('sidebar-hebrew-date');
+    const gregorianDateElement = document.getElementById('sidebar-gregorian-date');
+    const retry = document.getElementById('hebrew-date-retry');
+    if (hebrewDateElement && gregorianDateElement instanceof HTMLTimeElement && retry instanceof HTMLButtonElement) {
+        const refresh = shabbatRefresh(hebrewDateElement, retry, async signal => {
+            const shabbatDate = getUpcomingShabbatDate(new Date(), PACIFIC_TIME_ZONE, {
                 strictlyFollowing: true
             });
-        } catch (error) {
-            console.error('Could not determine the upcoming Shabbat date:', error);
-            hebrewDateElement.textContent = 'Hebrew date unavailable';
-            hebrewDateElement.setAttribute('aria-busy', 'false');
-            gregorianDateElement.textContent = 'Date unavailable';
-            return;
-        }
+            const shabbatCalendarDate = parseCalendarDate(shabbatDate);
+            if (!shabbatCalendarDate) throw new Error('Invalid Shabbat date');
 
-        const shabbatCalendarDate = parseCalendarDate(shabbatDate);
-        if (!shabbatCalendarDate) {
-            hebrewDateElement.textContent = 'Hebrew date unavailable';
-            hebrewDateElement.setAttribute('aria-busy', 'false');
-            gregorianDateElement.textContent = 'Date unavailable';
-            return;
-        }
+            gregorianDateElement.dateTime = shabbatDate;
+            gregorianDateElement.textContent = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'UTC',
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric'
+            }).format(shabbatCalendarDate);
 
-        gregorianDateElement.dateTime = shabbatDate;
-        gregorianDateElement.textContent = new Intl.DateTimeFormat('en-US', {
-            timeZone: 'UTC',
-            weekday: 'long',
-            month: 'long',
-            day: 'numeric',
-            year: 'numeric'
-        }).format(shabbatCalendarDate);
-
-        const [year, month, day] = shabbatDate.split('-');
-        const params = new URLSearchParams({
-            cfg: 'json',
-            gy: year,
-            gm: month,
-            gd: day,
-            g2h: '1',
-            lg: 'en'
-        });
-
-        try {
-            const response = await fetch(`https://www.hebcal.com/converter?${params.toString()}`);
+            const [gy, gm, gd] = shabbatDate.split('-');
+            const params = new URLSearchParams({ cfg: 'json', gy, gm, gd, g2h: '1', lg: 'en' });
+            const response = await fetch(`https://www.hebcal.com/converter?${params.toString()}`, { signal });
             if (!response.ok) {
                 throw new Error(`Hebcal converter returned ${response.status}`);
             }
@@ -275,21 +148,10 @@ import Editable from '../content/Editable.astro';
             }
 
             hebrewDateElement.textContent = hebrewDate;
-            hebrewDateElement.setAttribute(
-                'aria-label',
-                `Hebrew date for the upcoming Shabbat: ${hebrewDate}`
-            );
-        } catch (error) {
-            console.error('Could not load the Hebrew date for the upcoming Shabbat:', error);
-            hebrewDateElement.textContent = 'Hebrew date unavailable';
-            hebrewDateElement.setAttribute(
-                'aria-label',
-                'Hebrew date for the upcoming Shabbat is currently unavailable'
-            );
-        } finally {
-            hebrewDateElement.setAttribute('aria-busy', 'false');
-        }
-    };
-
-    loadUpcomingShabbatDates();
+        }, () => {
+            hebrewDateElement.textContent = 'Unavailable';
+            if (!gregorianDateElement.dateTime) gregorianDateElement.textContent = 'Date unavailable';
+        });
+        void refresh();
+    }
 </script>

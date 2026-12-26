@@ -112,7 +112,7 @@ test('calendar cards omit item counts and keep fluid Gregorian and Hebrew dates 
 test('mobile weekly readings stay open and shared footer controls remain stable', () => {
     assert.match(
         homepage,
-        /<section class="home-reading-card" aria-labelledby="weekly-readings-title">/,
+        /<section class="home-reading-card" id="weekly-torah-readings" aria-labelledby="weekly-readings-title" tabindex="-1">/,
     );
     assert.match(
         homepage,

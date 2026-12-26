@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 207" fill="none" stroke="#e4c47b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0C17-15 40-18 71-6 48-7 29 15 0 0Z" fill="#e4c47b" fill-opacity=".09"/>
+      <path d="M0 0C18-4 36-8 59-7M15-3l10-7M26-5l8-6M36-6l6-4M12-1l12 4M22-3l14 3M36-5l10 1" stroke-width=".85"/>
+    </g>
+    <g id="olive">
+      <path d="M0 0C-12 1-13 20-4 25 6 30 12 16 9 7 8 3 5 1 0 0Z" fill="#e4c47b" fill-opacity=".2"/>
+      <path d="M-5 8Q-8 15-4 20M-2 23Q3 25 6 17M-4 0l4 3 4-2" stroke-width="1.1"/>
+    </g>
+  </defs>
+  <path d="M8 191C72 135 178 174 245 62 177 177 74 139 10 195Z" fill="#e4c47b" stroke-width="1"/>
+  <path d="M49 168C81 147 78 92 119 63M80.6 118.5Q74 97 63 88M95.3 88.7l1.7-15.7M83.2 112.5l21.8-10.5M57.6 160.7l-8.6-8.7M87 157l15 8M124 149Q149 134 167 85M150.4 121.7l22.6-8.7M171.5 132l13.5 4M204 111Q211 122 222 125M224 91Q231 90 234 89M227 87l-2-14"/>
+  <use href="#leaf" transform="translate(49 152) rotate(-123) scale(.83 1)"/>
+  <use href="#leaf" transform="translate(63 88) rotate(-123) scale(.86 -1)"/>
+  <use href="#leaf" transform="translate(97 73) rotate(-95) scale(.85 1)"/>
+  <use href="#leaf" transform="translate(119 63) rotate(-36) scale(.89 -.95)"/>
+  <use href="#leaf" transform="translate(105 102) rotate(-27) scale(.76 .82)"/>
+  <use href="#leaf" transform="translate(102 165) rotate(19) scale(1.04 -1.08)"/>
+  <use href="#leaf" transform="translate(167 85) rotate(-65) scale(.93 1)"/>
+  <use href="#leaf" transform="translate(173 113) rotate(-19) scale(.52 .66)"/>
+  <use href="#leaf" transform="translate(185 136) rotate(24) scale(1.08 1)"/>
+  <use href="#leaf" transform="translate(225 73) rotate(-86) scale(.91 1)"/>
+  <use href="#leaf" transform="translate(245 62) rotate(-36) scale(.99 -1)"/>
+  <use href="#leaf" transform="translate(234 89) rotate(5) scale(.99 1)"/>
+  <path d="M77 127Q75 116 64 116M118 151q22 1 34 9M133.5 141Q128 128 118 126M216 100Q233 101 240 108"/>
+  <use href="#olive" transform="translate(64 116) rotate(18) scale(.92)"/>
+  <use href="#olive" transform="translate(118 126) rotate(48)"/>
+  <use href="#olive" transform="translate(152 160) rotate(-51)"/>
+  <use href="#olive" transform="translate(222 125) rotate(-64) scale(.91)"/>
+  <use href="#olive" transform="translate(240 108) rotate(-67) scale(1.02)"/>
+</svg>

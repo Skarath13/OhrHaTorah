@@ -1,26 +1,30 @@
 ---
+import SiteIcon from '../SiteIcon.astro';
 import { canViewAdminPreview } from '../../lib/adminPreview';
 import Editable from '../content/Editable.astro';
 const canPreview = canViewAdminPreview(Astro.locals.user);
 ---
 <dialog id="underConstructionModal" class="uc-modal" aria-labelledby="uc-title" aria-describedby="uc-description" data-can-preview={String(canPreview)}>
     <div class="uc-modal-content">
-        <h2 id="uc-title"><i class="uc-symbol fas fa-person-digging" aria-hidden="true"></i><Editable field="construction.title" as="span">We’re preparing this page.</Editable></h2>
+        <h2 id="uc-title"><SiteIcon name="quill" class="uc-symbol" /><Editable field="construction.title" as="span">We’re preparing this page.</Editable></h2>
         <Editable field="construction.text" as="p" id="uc-description">This section is under construction. Please check back soon.</Editable>
-        <form method="dialog"><button class="uc-close" autofocus><Editable field="construction.back">Back to browsing</Editable> <i class="fas fa-arrow-right" aria-hidden="true"></i></button></form>
+        <form method="dialog"><button class="uc-close" autofocus><Editable field="construction.back">Back to browsing</Editable> <SiteIcon name="arrow" /></button></form>
         <Editable field="construction.timing" as="p" class="uc-timing">This notice closes automatically. Interact with it to keep it open.</Editable>
     </div>
 </dialog>
 <style>
     .uc-modal { width: min(31rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid #d7c8a5; border-radius: 1rem; margin: auto; background: #fbf8f1; color: #061d35; box-shadow: 0 24px 80px #061d3540; overflow: auto; }
-    .uc-modal::backdrop { background: #061d3580; backdrop-filter: blur(5px); }
+    .uc-modal::backdrop { background: #061d3599; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
     .uc-modal-content { padding: clamp(1.5rem, 5vw, 2.75rem); text-align: left; }
-    .uc-symbol { flex: 0 0 1.8rem; width: 1.8rem; color: #866622; font-size: 1.35rem; text-align: center; }
+    :global(.uc-symbol) { flex: 0 0 1.8rem; width: 1.8rem; color: #866622; font-size: 1.35rem; text-align: center; }
     .uc-modal h2 { display: flex; align-items: baseline; gap: .75rem; margin: 0 0 1rem; color: #061d35; font-size: clamp(1.8rem, 5vw, 2.4rem); line-height: 1.15; font-weight: 500; text-wrap: balance; }
     #uc-description { font-size: 1.25rem; line-height: 1.6; color: #46566a; text-wrap: pretty; }
     .uc-close { display: flex; align-items: center; justify-content: center; gap: 1rem; width: 100%; min-height: 50px; margin-top: 1.5rem; padding: .75rem 1rem; border: 0; border-radius: .4rem; background: #0b2d57; color: white; font: 650 1.125rem var(--font-body); cursor: pointer; }
-    .uc-close:hover { background: #164770; }
-    .uc-timing { color: #59677b; font-size: 1rem; line-height: 1.45; margin: 1rem 0 0; text-wrap: pretty; }
+    @media (hover: hover) and (pointer: fine) {
+        .uc-close:hover { background: #164770; }
+    }
+    .uc-close:active { background: #061d35; }
+    .uc-modal :global(.uc-timing) { color: #46566a; font-size: 1rem; line-height: 1.45; margin: 1rem 0 0; text-wrap: pretty; }
     /* Arrives and leaves like the phone menu: the backdrop fades in 200ms, the card
        rises on the spring, and both leave in 150ms. Browsers without @starting-style
        or the overlay property open and close instantly, as before. */
@@ -43,7 +47,7 @@ const canPreview = canViewAdminPreview(Astro.locals.user);
             transition: background-color 150ms ease, overlay 150ms allow-discrete, display 150ms allow-discrete;
         }
         .uc-modal[open]::backdrop {
-            background-color: #061d3580;
+            background-color: #061d3599;
             transition: background-color 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete;
         }
         @starting-style {
@@ -72,7 +76,8 @@ const canPreview = canViewAdminPreview(Astro.locals.user);
         event.preventDefault();
         stopTimer();
         const menu = document.getElementById('mobile-nav-dialog') as HTMLDialogElement | null;
-        trigger = menu?.contains(link) ? document.getElementById('mobile-menu-btn') : link;
+        const disclosure = link.closest('.dropdown')?.querySelector<HTMLButtonElement>('[data-nav-disclosure]');
+        trigger = menu?.contains(link) ? document.getElementById('mobile-menu-btn') : disclosure ?? link;
         if (menu?.open) menu.close();
         // Let mobile menu cleanup finish before taking the top layer.
         requestAnimationFrame(() => {

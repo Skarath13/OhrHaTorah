@@ -31,7 +31,7 @@ function calendar(fetch: (...args: any[]) => Promise<unknown>, initialGroups: un
     const calendarRoot = control(document);
     const scope = { document, retryButton, statusElement, emptyElement, calendarRoot,
         calendarElement: { querySelector: () => eventButton },
-        URLSearchParams, AbortController, fetch, initialGroups,
+        URLSearchParams, AbortController, fetch, initialGroups, setTimeout, clearTimeout,
         getBusinessDate: () => '2026-10-17', addDateDays: (start: string, days: number) => new Date(Date.parse(`${start}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10),
         maximumRequestDays: 90,
         groupEventsByDate: (events: unknown[]) => events,
@@ -63,6 +63,24 @@ test('calendar failure offers a retry without claiming there are no events', asy
     assert.match(calendarUI.statusElement.textContent, /could not be loaded/);
     assert.equal(calendarUI.calendarRoot.attributes.get('aria-busy'), 'false');
     assert.equal(calendarUI.retryButton.attributes.get('aria-disabled'), 'false');
+});
+
+test('a stalled calendar request stops loading and offers another attempt', async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    let attempts = 0;
+    const calendarUI = calendar((_url, { signal }) => {
+        if (++attempts === 2) return Promise.resolve(response([{ date: '2026-10-24' }]));
+        return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
+    });
+    const stalled = calendarUI.loadEvents();
+    t.mock.timers.tick(12_000);
+    await stalled;
+    assert.equal(calendarUI.retryButton.hidden, false);
+    assert.equal(calendarUI.calendarRoot.attributes.get('aria-busy'), 'false');
+    assert.match(calendarUI.statusElement.textContent, /could not be loaded/);
+    await calendarUI.loadEvents();
+    assert.equal(calendarUI.retryButton.hidden, true);
+    assert.equal(calendarUI.state().dateGroups.length, 1);
 });
 
 test('a failed calendar refresh preserves the loaded dates and expanded list', async () => {
@@ -126,11 +144,11 @@ test('a superseded calendar response cannot overwrite the newer dates', async ()
 
 function keyboardControls(reducedMotion: boolean) {
     const document = { activeElement: null as unknown };
-    const showMoreButton = control(document);
+    const scrolls: unknown[] = [];
+    const showMoreButton = { ...control(document), scrollIntoView: (options: unknown) => scrolls.push(options) };
     const showFewerButton = control(document);
     const detailsElement = control(document);
     const detailsClose = control(document);
-    const scrolls: unknown[] = [];
     const closes: boolean[] = [];
     const start = component.indexOf("showFewerButton.addEventListener('click'");
     const end = component.indexOf('const handleCalendarLayoutChange', start);
@@ -138,7 +156,6 @@ function keyboardControls(reducedMotion: boolean) {
     vm.runInNewContext(stripTypeScriptTypes(component.slice(start, end)), {
         showMoreButton, showFewerButton, detailsElement, detailsClose,
         defaultDateLimit: 3, visibleDateLimit: 6, renderDateGroups() {},
-        calendarElement: { scrollIntoView: (options: unknown) => scrolls.push(options) },
         window: { matchMedia: () => ({ matches: reducedMotion }) },
         closeDetails: (restoreFocus: boolean) => closes.push(restoreFocus),
         // The fold-away animation is browser-only; here the cards leave at once.
@@ -164,6 +181,7 @@ test('collapsing dates respects reduced motion and retains keyboard focus', () =
     for (const reducedMotion of [false, true]) {
         const ui = keyboardControls(reducedMotion);
         ui.showFewerButton.listeners.get('click')!();
+        assert.equal((ui.scrolls[0] as { block: string }).block, 'nearest');
         assert.equal((ui.scrolls[0] as { behavior: string }).behavior, reducedMotion ? 'auto' : 'smooth');
         assert.equal(ui.document.activeElement, ui.showMoreButton);
     }

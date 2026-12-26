@@ -1,0 +1,205 @@
+/* Linked with media="print". Keep the reading order, dates, QR codes and map
+   when backgrounds are disabled. Fixed controls otherwise repeat on every page. */
+@page { margin: 14mm 15mm; }
+:root, body {
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: white;
+    font-size: 12pt;
+}
+
+body :is(.site-skip-link, .site-navigation-shell, .organic-section-divider,
+    .site-breadcrumbs, .page-hero-rule, .page-footer, .back-to-top, dialog,
+    .admin-fab, .admin-logout-fab, .admin-toolbar, .calendar-manager, .admin-toast-stack, .oht-format-bar,
+    .editorial-actions, .icon-swap, .service-contact-strip, .identity-navigation,
+    .holiday-year-ribbon, .holiday-shabbat-link, .access-form, .footer-legal, #newsletter-form, .policy-contents),
+body :is(.page-hero, .home-purpose, .home-hero, .home-hero-copy, .identity-introduction__copy,
+    .home-torah-quote, .giving-banner)::before,
+body :is(.home-hero, .page-hero, .identity-introduction__copy, .kehilat-calendar-event-button)::after { display: none !important; }
+
+body .interior-shell, body .page-hero, body #main-content,
+body .page-hero *, body #main-content :where(*):not(svg, svg *) {
+    background: transparent !important;
+    color: #142639 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+}
+
+body .page-hero, .page-hero .page-hero-inner, body #main-content,
+body #main-content :is(.page-container, .page-body, .home-shell, .giving-wrap) {
+    width: 100% !important;
+    max-width: none;
+    height: auto;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible;
+}
+body .page-hero { border-bottom: 1pt solid #99752d; margin-bottom: 14pt !important; }
+body .page-hero h1, body #main-content h1 {
+    font: 540 25pt/1.1 var(--font-display) !important;
+    margin: 0 0 12pt;
+    max-width: none;
+}
+body #main-content h2 { font-size: 18pt !important; line-height: 1.2; }
+body #main-content :is(h3, h4, .card-header, .widget-header) { font-size: 15pt !important; }
+body #main-content :is(p, address, li, dd, dt):not(.holiday-hebrew) {
+    font-size: 12pt !important;
+    line-height: 1.42 !important;
+    orphans: 3;
+    widows: 3;
+}
+body #main-content :is(h1, h2, h3, h4, header, .home-section-heading, .holiday-season-heading) {
+    position: static;
+    min-height: auto;
+    break-after: avoid;
+}
+body #main-content :is(h2, h3, h4) { margin-bottom: 6pt; }
+body #main-content :is(.timeline-item, .home-visit, .home-timeline-row, .home-shabbat-dashboard,
+    .kehilat-calendar-date-card, .holiday-entry, .holiday-shabbat, .holiday-programme li,
+    .identity-commitment-list li, .identity-value-list li, .identity-vision__statement, .organization-row) {
+    break-inside: avoid;
+}
+
+/* Retain the name and the contact block. Keep personal form entries off paper. */
+body .site-footer {
+    break-inside: avoid;
+    margin: 16pt 0 0 !important;
+    padding: 10pt 0 0 !important;
+    border-block-start: 1pt solid #99752d !important;
+    background: none !important;
+}
+body .site-footer .footer-content { width: 100% !important; max-width: none !important; }
+body .site-footer .footer-content .footer-grid { display: block !important; padding: 0 !important; border: 0 !important; }
+body .site-footer .footer-col + .footer-col:nth-child(n) { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+body .site-footer .footer-grid :is(.footer-col:nth-child(2), .footer-col:nth-child(3),
+    .footer-col:first-child p, .footer-col:last-child h2, .site-icon),
+body .site-footer .footer-col:first-child::after, body .site-footer .footer-bottom { display: none !important; }
+body .site-footer .footer-col h2 { margin: 0 0 6pt !important; font-size: 15pt !important; }
+body .site-footer .footer-grid .footer-col :is(h2, ul, li, a, span, strong) { color: #142639 !important; }
+body .site-footer .footer-grid .footer-contact {
+    display: grid !important;
+    margin: 0 !important;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4pt 18pt !important;
+}
+body .site-footer .footer-grid .footer-contact li:nth-child(n) {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    font: 11pt/1.35 var(--font-body) !important;
+}
+body .site-footer .footer-contact-copy a { min-height: 0; margin: 0; padding: 0; text-decoration: none; }
+body:has(.editorial-lead a[href="#newsletter-form"]) .site-footer .footer-contact { display: none !important; }
+
+/* The home page keeps a usable route diagram and the selected reading cycle. */
+#main-content :is(.home-hero-media, .home-hero-actions, .home-hero-video-toggle, .home-hero-logo,
+    .home-about-visual, .home-about-actions, .home-umjc-links, .home-purpose, .home-visit-image,
+    .home-arrival-panel nav, .home-map-card .home-text-link, .home-schedule-image, .home-reading-image,
+    .home-reading-heading, .home-calendar-image, .home-torah-quote-icon, .kehilat-calendar-actions,
+    .kehilat-calendar-retry, .kehilat-calendar-details-close, .shabbat-retry, .cycle-btn[aria-selected="false"]) {
+    display: none !important;
+}
+#main-content :is(.home-hero, .home-hero-inner, .home-hero-copy, .home-about-grid, .home-about-aside,
+    .home-visit-grid, .home-shabbat-primary, .home-reading-card, .home-torah-quote .home-shell, .home-calendar-layout) {
+    display: block;
+    height: auto;
+    min-height: 0 !important;
+    overflow: visible;
+    padding: 0;
+}
+#main-content :is(.home-section, .home-torah-quote, .home-schedule-card, .home-shabbat-dashboard,
+    .home-arrival-panel, .home-reading-card .card-body, .home-torah-club) { padding: 8pt 0 !important; }
+#main-content :is(.home-section-heading, .home-hero-intro, .home-shabbat-dashboard, .home-dashboard-grid,
+    .home-visit-utility, .home-umjc-story, .home-rabbi-story) { margin: 0 0 8pt; max-width: none; }
+#main-content .home-section-heading { padding: 8pt 0 0; }
+#main-content :is(.home-umjc-story, .home-rabbi-story, .home-about-copy, .home-rabbi-bio) {
+    max-width: none;
+    padding-block: 6pt;
+}
+#main-content .home-about-grid p { margin-bottom: 6pt; }
+#main-content .home-map-card { min-height: 0; margin-bottom: 8pt; }
+#main-content .directions-map { max-width: 127mm; margin-inline: auto; break-inside: avoid; }
+#main-content .home-visit-utility { grid-template-columns: 1.15fr 1fr .85fr; }
+#main-content .home-visit-utility > div { padding: 8pt; display: block; }
+#main-content .home-utility-icon-wrap { display: none; }
+#main-content .home-this-shabbat { break-before: page; }
+#main-content :is(.home-schedule-card, .home-reading-card) { break-inside: avoid; }
+#main-content .home-timeline-row { min-height: 0; padding: 7pt 0; }
+#main-content .home-dashboard-grid { grid-template-columns: 1fr 1fr; gap: 18pt; }
+#main-content .home-shabbat-dashboard :is(.clock-panel, .candle-row) { padding: 6pt 0; min-height: 0; }
+#main-content .home-shabbat-dashboard :is(.home-candle-card, .home-clock-card) { padding: 0; margin: 0; }
+#main-content .home-torah-quote blockquote { padding: 6pt 0; break-inside: avoid; }
+#main-content .home-calendar-frame { padding: 10pt 0; }
+#main-content :is(.kehilat-calendar-shell, .kehilat-calendar-date-card) { container-type: normal; overflow: visible; }
+#main-content .kehilat-calendar { display: block; columns: 2; column-gap: 18pt; }
+#main-content .kehilat-calendar-date-card { margin-bottom: 10pt; }
+#main-content .kehilat-calendar-date-heading { font-size: 14pt; white-space: normal; }
+#main-content :is(.kehilat-calendar-date-header, .kehilat-calendar-event-button) { min-height: 0; padding: 4pt 0; }
+#main-content .kehilat-calendar-attribution summary { display: none; }
+#main-content .kehilat-calendar-attribution::details-content {
+    content-visibility: visible;
+    block-size: auto;
+    transition: none;
+}
+
+/* Allow long documents to flow across sheets, keeping each heading with its text. */
+#main-content :is(.identity-page, .identity-section, .identity-value-group, .identity-value-groups,
+    .identity-commitment-list, .identity-value-list, .identity-vision__statements) {
+    display: block;
+    overflow: visible;
+    break-inside: auto;
+}
+#main-content :is(.identity-section, .identity-value-group, .identity-introduction, .holiday-season,
+    .holiday-guide, .editorial-lead, .editorial-section) { margin-block: 10pt; padding-block: 8pt; }
+#main-content :is(.identity-vision__statement, .identity-introduction__copy, .identity-section-heading,
+    .identity-value-group__heading, .identity-page li, .holiday-shabbat, .holiday-entry) {
+    padding: 10pt 0;
+    margin: 0;
+}
+#main-content .identity-value-group__symbol { display: none; }
+#main-content .identity-value-group__heading { display: block; }
+#main-content .identity-introduction__copy > * { max-width: none; }
+#main-content :is(.holiday-shabbat, .holiday-entry) { grid-template-columns: 12rem 1fr; gap: 16pt; }
+#main-content .holiday-guide :is(.holiday-messiah, .holiday-sources) { margin-top: 6pt; padding-top: 6pt; }
+#main-content .holiday-guide :is(.holiday-entry-copy p, .holiday-guide-intro) { margin-bottom: 6pt; }
+#main-content .holiday-guide + .editorial-note { padding: 6pt 0; break-inside: avoid; }
+#main-content .holiday-guide + .editorial-note .text-link { display: none; }
+#main-content .holiday-guide .holiday-hebrew { font-size: 21pt; }
+#main-content .holiday-entry dl { display: block; }
+#main-content .holiday-entry dt { margin-top: 6pt; }
+#main-content .holiday-entry dd { margin: 0; }
+#main-content .editorial-columns { grid-template-columns: 1fr 1fr; gap: 12pt 18pt; }
+#main-content :is(.editorial-lead, .editorial-split, .organization-row) { display: block; }
+#main-content :is(.editorial-page p, .editorial-page .text-link) { max-width: none; min-height: 0; }
+#main-content :is(.organization-row, .editorial-side) { padding: 8pt 0; }
+#main-content .editorial-side { margin-top: 8pt; }
+#main-content :is(.editorial-side:has(a[href="#newsletter-form"], .editorial-link-list), .text-link[href^="/"]) { display: none; }
+#main-content .editorial-page a.text-link[href^="https://"] { display: block; font-size: 11pt; overflow-wrap: anywhere; }
+#main-content .editorial-page a.text-link[href^="https://"]::after { content: "  " attr(href); font-weight: 400; }
+#main-content .editorial-page a.text-link[href^="https://"] svg { display: none; }
+#main-content :is(.policy-intro, .policy-section, .policy-section-contact) {
+    display: block;
+    padding: 12pt 0;
+    margin: 0;
+    border-inline: 0;
+    border-radius: 0;
+}
+#main-content .policy-section > h2 { margin-bottom: 8pt !important; border: 0; padding: 0; }
+#main-content .policy-copy :is(p, ul) { max-width: none; }
+#main-content :is(.policy-contact-list, .policy-section-contact) { break-inside: avoid; }
+
+#giving :is(.giving-banner img, .giving-methods, .zelle-copy-button, .zelle-copy-status,
+    .provider-primary-action, .giving-record-trigger, details:not([open]), summary > .site-icon) { display: none; }
+#main-content #giving .giving-banner .giving-wrap { padding-bottom: 12pt !important; }
+#giving .giving-banner p { max-width: none; }
+#giving .giving-panel { padding: 14pt 0; grid-template-columns: minmax(0, 1fr) 55mm; break-inside: avoid; }
+#giving .giving-support:not(:has([open])) { display: none; }
+#giving summary { min-height: 0; margin-block: 10pt; }
+#giving dl > div { min-height: 0; }
+#giving :is(.giving-panel, .giving-wrap) { width: 100%; }
+#giving .payment-qr-link { break-inside: avoid; }

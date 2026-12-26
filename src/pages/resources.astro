@@ -1,4 +1,5 @@
 ---
+import SiteIcon from '../components/SiteIcon.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 import Editable from '../components/content/Editable.astro';
 import { canViewAdminPreview } from '../lib/adminPreview';
@@ -95,7 +96,7 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
         </div>
     ) : (
     <section class="resources-pending pending-notice" aria-labelledby="resources-pending-title" data-admin-preview-gate>
-        <h2 id="resources-pending-title" class="icon-heading"><i class="fas fa-book-open editorial-icon" aria-hidden="true"></i><Editable field="resources.pending-heading">This section is under construction.</Editable></h2>
+        <h2 id="resources-pending-title" class="icon-heading"><SiteIcon name="library" class="editorial-icon" /><Editable field="resources.pending-heading">This section is under construction.</Editable></h2>
         <Editable field="resources.pending-text" as="p">We are reviewing this section and will publish an updated collection of organizations, educational resources, and recommended reading after that review is complete.</Editable>
     </section>
     )}

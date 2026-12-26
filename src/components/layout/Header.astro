@@ -10,7 +10,7 @@ interface Props {
 const { showLogo = true, showMobileMark = true } = Astro.props;
 ---
 
-<div class="header">
+<div class="header" role="navigation" aria-label="Mobile navigation">
     <a class="mobile-site-brand" href="/" aria-label="Kehilat Ohr HaTorah home">
         {showMobileMark && (
             <img
@@ -28,9 +28,11 @@ const { showLogo = true, showMobileMark = true } = Astro.props;
         class="mobile-menu-btn"
         id="mobile-menu-btn"
         type="button"
+        commandfor="mobile-nav-dialog"
+        command="show-modal"
         aria-label="Open navigation menu"
+        aria-haspopup="dialog"
         aria-controls="mobile-nav-dialog"
-        aria-expanded="false"
     >
         <span></span>
         <span></span>

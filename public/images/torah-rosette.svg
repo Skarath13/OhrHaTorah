@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-240 -240 480 480" fill="none" stroke="#d8b979" stroke-linejoin="round">
+  <!-- Six radial repeats. The interruptions in the two strands alternate at
+       each intersection like the over-and-under of a woven Magen David. -->
+  <defs>
+    <g id="arch">
+      <path d="M0-115 48-198 0-232-48-198Z"/>
+      <path d="M0-126 40-195 0-224-40-195Z"/>
+      <path d="M0-115C-4-156-45-149-45-184S-6-208 0-232C6-208 45-219 45-184S4-156 0-115Z"/>
+      <path d="M0-140C-5-157-23-161-23-181S-3-201 0-214C3-201 23-201 23-181S5-157 0-140Z"/>
+      <path d="M0-159 9-182 0-201-9-182Z" fill="#d8b979" fill-opacity=".18"/>
+      <circle cy="-181" r="3"/>
+      <path d="M-44-107 0-122 44-107M-39-109 0-138 39-109"/>
+    </g>
+    <g id="petal">
+      <path d="M0-90C-17-76-26-63 0-47 26-63 17-76 0-90Z"/>
+      <path d="M0-84C-11-74-17-63 0-52 17-63 11-74 0-84Z" opacity=".55"/>
+      <path d="M0-79V-51M0-70Q7-76 7-65M0-70Q-7-76-7-65"/>
+      <circle cy="-65" r="2.7" fill="#d8b979"/>
+      <path d="M0-103 4-98 0-93-4-98Z" fill="#d8b979" fill-opacity=".4"/>
+      <path d="M0-110v-7M-8-107v-3m16 3v-3"/>
+    </g>
+    <g id="strand">
+      <path d="M-18-50 0-81 38-15M-15-45 0-71 35-10" stroke-width="1.3"/>
+      <path d="M-16-48 0-76 36-13" stroke-width="4" opacity=".13"/>
+      <path d="M-19-11 0-22 19-11M0-30 4-34 0-38-4-34Z"/>
+      <path d="M0-19Q-12-6 0 0 12-6 0-19Z" fill="#d8b979" fill-opacity=".09"/>
+      <circle cy="-97" r="2.4" fill="#d8b979"/>
+      <path d="M0-85v-8M-11-96l7 6M11-96l-7 6"/>
+    </g>
+    <g id="sector">
+      <use href="#strand"/>
+      <use href="#petal" transform="rotate(30)" opacity=".72"/>
+    </g>
+    <g id="pair">
+      <use href="#arch"/>
+      <use href="#arch" transform="rotate(30)"/>
+    </g>
+  </defs>
+  <g opacity=".28" stroke-width=".85">
+    <use href="#pair"/>
+    <use href="#pair" transform="rotate(60)"/>
+    <use href="#pair" transform="rotate(120)"/>
+    <use href="#pair" transform="rotate(180)"/>
+    <use href="#pair" transform="rotate(240)"/>
+    <use href="#pair" transform="rotate(300)"/>
+    <circle r="114"/>
+    <circle r="190"/>
+    <circle r="236"/>
+  </g>
+  <g stroke-width=".85">
+    <circle r="97" opacity=".55"/>
+    <circle r="103" opacity=".62"/>
+    <circle r="105" opacity=".45"/>
+    <circle r="108" stroke-dasharray="1 3.7124" stroke-width="2" opacity=".7"/>
+    <circle r="89" opacity=".32"/>
+    <use href="#sector"/>
+    <use href="#sector" transform="rotate(60)"/>
+    <use href="#sector" transform="rotate(120)"/>
+    <use href="#sector" transform="rotate(180)"/>
+    <use href="#sector" transform="rotate(240)"/>
+    <use href="#sector" transform="rotate(300)"/>
+  </g>
+</svg>

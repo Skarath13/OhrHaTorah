@@ -1,4 +1,5 @@
 ---
+import SiteIcon from '../SiteIcon.astro';
 // Footer component
 import {
     congregationName,
@@ -15,27 +16,28 @@ const updateRequestId = crypto.randomUUID();
     <div class="footer-content">
         <div class="footer-grid">
             <div class="footer-col">
-                <h2><i class="fas fa-star-of-david" aria-hidden="true"></i><Editable field="footer.identity-title" as="strong">{congregationName}</Editable></h2>
+                <h2><SiteIcon name="david" /><Editable field="footer.identity-title" as="strong">{congregationName}</Editable></h2>
                 <Editable field="footer.identity-text" as="p"><strong>{congregationName}</strong>{officialIdentityStatementRemainder}</Editable>
             </div>
 
             <div class="footer-col">
-                <h2><i class="fas fa-link" aria-hidden="true"></i> <Editable field="footer.links-title" as="span">Quick links</Editable></h2>
+                <h2><SiteIcon name="union" /> <Editable field="footer.links-title" as="span">Quick links</Editable></h2>
                 <ul class="footer-links">
-                    <li><a href="/about"><i class="fas fa-chevron-right" aria-hidden="true"></i> <Editable field="footer.link-about" as="span">About us</Editable></a></li>
-                    <li><a href="/services"><i class="fas fa-chevron-right" aria-hidden="true"></i> <Editable field="footer.link-services" as="span">Shabbat services</Editable></a></li>
-                    <li><a href="/#congregation-calendar"><i class="fas fa-chevron-right" aria-hidden="true"></i> <Editable field="footer.link-calendar" as="span">Congregational Calendar</Editable></a></li>
-                    <li><a href="/resources"><i class="fas fa-chevron-right" aria-hidden="true"></i> <Editable field="footer.link-resources" as="span">Resources</Editable></a></li>
-                    <li><a href="/donate"><i class="fas fa-chevron-right" aria-hidden="true"></i> <Editable field="footer.link-donate" as="span">Give</Editable></a></li>
-                    <li><a href="/contact"><i class="fas fa-chevron-right" aria-hidden="true"></i> <Editable field="footer.link-contact" as="span">Contact</Editable></a></li>
-                    <li><a href="#" id="adminLoginLink"><i class="fas fa-chevron-right" aria-hidden="true"></i> Admin</a></li>
+                    <li><a href="/about"><SiteIcon name="next" /> <Editable field="footer.link-about" as="span">About us</Editable></a></li>
+                    <li><a href="/services"><SiteIcon name="next" /> <Editable field="footer.link-services" as="span">Shabbat services</Editable></a></li>
+                    <li><a href="/#congregation-calendar"><SiteIcon name="next" /> <Editable field="footer.link-calendar" as="span">Congregational Calendar</Editable></a></li>
+                    <li><a href="/resources"><SiteIcon name="next" /> <Editable field="footer.link-resources" as="span">Resources</Editable></a></li>
+                    <li><a href="/donate"><SiteIcon name="next" /> <Editable field="footer.link-donate" as="span">Give</Editable></a></li>
+                    <li><a href="/contact"><SiteIcon name="next" /> <Editable field="footer.link-contact" as="span">Contact</Editable></a></li>
+                    <li><a href="#" id="adminLoginLink"><SiteIcon name="next" /> Admin</a></li>
                 </ul>
             </div>
 
             <div class="footer-col">
-                <h2><i class="fas fa-envelope" aria-hidden="true"></i> <Editable field="footer.connect-title" as="span">Stay connected</Editable></h2>
+                <h2><SiteIcon name="mail" /> <Editable field="footer.connect-title" as="span">Stay connected</Editable></h2>
                 <Editable field="footer.connect-text" as="p">Stay in the loop with a friendly weekly email about gatherings and community news, plus occasional important updates.</Editable>
                 <form id="newsletter-form" class="newsletter-form-expanded" method="post" action="/api/update-requests">
+                    <noscript><a href="/contact">Contact us about weekly emails</a></noscript>
                     <input type="hidden" name="submissionId" value={updateRequestId}>
                     <input type="text" name="website" class="newsletter-botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
 
@@ -78,31 +80,31 @@ const updateRequestId = crypto.randomUUID();
                     )}
                     <p id="newsletter-privacy" class="newsletter-privacy">Cloudflare-protected. The optional phone field does not authorize texts or automated calls.</p>
                     <button type="submit" class="newsletter-btn-full" disabled={!turnstileSiteKey}>
-                        <span class="newsletter-btn-face">Request weekly emails <span class="icon-swap" aria-hidden="true"><i class="fas fa-arrow-right"></i><i class="fas fa-arrow-right"></i></span></span>
+                        <span class="newsletter-btn-face">Request weekly emails <span class="icon-swap" aria-hidden="true"><SiteIcon name="arrow" /><SiteIcon name="arrow" /></span></span>
                         <span class="newsletter-btn-face" aria-hidden="true"><span class="newsletter-btn-spinner"></span> Sending</span>
                         <span class="newsletter-btn-face" aria-hidden="true"><svg class="newsletter-btn-check" viewBox="0 0 24 24" focusable="false"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Request received</span>
                     </button>
-                    <p id="newsletter-status" class="form-status" role="status" aria-live="polite"></p>
+                    <p id="newsletter-status" class="form-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
                 </form>
             </div>
 
             <div class="footer-col">
-                <h2><i class="fas fa-map-marker-alt" aria-hidden="true"></i> <Editable field="footer.contact-title" as="span">Contact</Editable></h2>
+                <h2><SiteIcon name="pin" /> <Editable field="footer.contact-title" as="span">Contact</Editable></h2>
                 <ul class="footer-contact">
                     <li>
-                        <i class="fas fa-envelope" aria-hidden="true"></i>
-                        <Editable field="footer.contact-email" as="span" class="footer-contact-copy">OhrHaTorahOC@gmail.com</Editable>
+                        <SiteIcon name="mail" />
+                        <Editable field="footer.contact-email" as="span" class="footer-contact-copy"><a href="mailto:OhrHaTorahOC@gmail.com">OhrHaTorahOC@gmail.com</a></Editable>
                     </li>
                     <li>
-                        <i class="fas fa-phone" aria-hidden="true"></i>
-                        <Editable field="footer.contact-phone" as="span" class="footer-contact-copy">(714) 406-1513</Editable>
+                        <SiteIcon name="phone" />
+                        <Editable field="footer.contact-phone" as="span" class="footer-contact-copy"><a href="tel:+17144061513">(714) 406-1513</a></Editable>
                     </li>
                     <li>
-                        <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-                        <Editable field="footer.contact-services" as="span" class="footer-contact-copy"><strong>Services:</strong> 10460 Slater Ave<br>Fountain Valley, CA 92708</Editable>
+                        <SiteIcon name="pin" />
+                        <Editable field="footer.contact-services" as="span" class="footer-contact-copy"><a href="/#map"><strong>Services:</strong> 10460 Slater Ave<br>Fountain Valley, CA 92708</a></Editable>
                     </li>
                     <li>
-                        <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                        <SiteIcon name="mailbox" />
                         <Editable field="footer.contact-mailing" as="span" class="footer-contact-copy"><strong>Mailing:</strong> 360 E. 1st Street, #856<br>Tustin, CA 92780</Editable>
                     </li>
                 </ul>
@@ -119,12 +121,10 @@ const updateRequestId = crypto.randomUUID();
             </nav>
         </div>
     </div>
+    <a href="#top" class="back-to-top" id="backToTop" aria-label="Back to top">
+        <SiteIcon name="up" />
+    </a>
 </footer>
-
-<!-- Back to Top Button -->
-<a href="#top" class="back-to-top" id="backToTop" aria-label="Back to top">
-    <i class="fas fa-chevron-up" aria-hidden="true"></i>
-</a>
 
 {turnstileSiteKey && (
     <>
@@ -138,12 +138,15 @@ const updateRequestId = crypto.randomUUID();
 )}
 
 <script>
+    import { focusWithLabel, formFeedback, guideSecurityCheck, securityCheckOptions } from '../../lib/formFeedback';
+
     type TurnstileApi = {
         render(container: HTMLElement, options: Record<string, unknown>): string;
         reset(widgetId: string): void;
     };
 
     const newsletterTurnstileContainer = document.getElementById('newsletter-turnstile-widget');
+    const statusEl = document.getElementById('newsletter-status');
     let newsletterTurnstileWidgetId: string | null = null;
 
     function getTurnstile(): TurnstileApi | undefined {
@@ -161,9 +164,7 @@ const updateRequestId = crypto.randomUUID();
             sitekey,
             action: 'updates_request',
             theme: 'dark',
-            size: 'flexible',
-            appearance: 'interaction-only',
-            'response-field-name': 'turnstileToken',
+            ...securityCheckOptions(newsletterTurnstileContainer, statusEl),
         });
     }
 
@@ -188,55 +189,60 @@ const updateRequestId = crypto.randomUUID();
         };
 
         window.addEventListener('scroll', syncBackToTopVisibility, { passive: true });
+        window.addEventListener('resize', syncBackToTopVisibility);
         syncBackToTopVisibility();
+
+        // Dock at the end of the footer so a floating control never covers
+        // a signup field, a contact link or the legal navigation on phones.
+        const footer = backToTopButton.closest('footer');
+        if (footer && 'IntersectionObserver' in window) {
+            new IntersectionObserver(([entry]) => {
+                backToTopButton.classList.toggle('docked', entry.isIntersecting);
+            }).observe(footer);
+        }
 
         backToTopButton.addEventListener('click', function(e) {
             e.preventDefault();
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
+            document.getElementById('main-content')?.focus({ preventScroll: true });
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
         });
     }
 
     // Email-updates request submission
     const newsletterForm = document.getElementById('newsletter-form');
-    const statusEl = document.getElementById('newsletter-status');
-    // The submit button shows progress itself ("sending", then "sent"); the status line stays the spoken record.
-    const NEWSLETTER_SENT_MS = 4000;
-    let newsletterSentTimer = 0;
-
-    function setNewsletterButtonState(button: Element | null, state: 'sending' | 'sent' | null) {
-        if (!(button instanceof HTMLButtonElement)) return;
-        window.clearTimeout(newsletterSentTimer);
-        if (state) button.dataset.state = state;
-        else delete button.dataset.state;
-        if (state === 'sent') {
-            newsletterSentTimer = window.setTimeout(() => { delete button.dataset.state; }, NEWSLETTER_SENT_MS);
-        }
-    }
 
     if (newsletterForm instanceof HTMLFormElement && statusEl) {
+        const feedback = formFeedback(newsletterForm, statusEl);
+        const showError = (message: string, fields?: string[]) => {
+            statusEl.textContent = message;
+            statusEl.className = 'form-status error';
+            const field = feedback.show(fields);
+            if (!newsletterForm.contains(document.activeElement) && document.activeElement !== document.body) return;
+            if (field) focusWithLabel(field);
+            else statusEl.scrollIntoView({ block: 'nearest' });
+        };
         newsletterForm.addEventListener('submit', async function(e) {
             e.preventDefault();
+            if (this.querySelector('[type="submit"]:disabled')) return;
+            feedback.clear();
             const formData = new FormData(this);
-            const submitBtn = this.querySelector('button[type="submit"]');
             const turnstileToken = String(formData.get('turnstileToken') || '');
 
             if (!turnstileToken) {
-                statusEl.textContent = 'Please complete the security check and try again.';
                 statusEl.className = 'form-status error';
+                guideSecurityCheck(newsletterTurnstileContainer, statusEl);
                 return;
             }
 
             statusEl.textContent = 'Sending your request…';
             statusEl.className = 'form-status loading';
-            if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = true;
-            setNewsletterButtonState(submitBtn, 'sending');
+            feedback.setState('sending');
 
             try {
                 const response = await fetch(this.action, {
                     method: 'POST',
+                    signal: AbortSignal.timeout?.(30_000),
                     headers: {
                         'Accept': 'application/json',
                         'Content-Type': 'application/json',
@@ -257,23 +263,20 @@ const updateRequestId = crypto.randomUUID();
                 if (response.ok && data?.success) {
                     statusEl.textContent = 'Your update request was received.';
                     statusEl.className = 'form-status success';
-                    setNewsletterButtonState(submitBtn, 'sent');
+                    feedback.setState('sent');
                     newsletterForm.reset();
                     const requestIdInput = newsletterForm.elements.namedItem('submissionId');
                     if (requestIdInput instanceof HTMLInputElement) requestIdInput.value = crypto.randomUUID();
                 } else {
-                    statusEl.textContent = data?.message || (response.status === 429
+                    feedback.setState();
+                    showError(data?.error || data?.message || (response.status === 429
                         ? 'Please wait a little while before trying again.'
-                        : 'We could not receive your request. Please try again.');
-                    statusEl.className = 'form-status error';
-                    setNewsletterButtonState(submitBtn, null);
+                        : 'We could not confirm receipt. Please try again with the same details.'), data?.fields);
                 }
-            } catch (error) {
-                statusEl.textContent = 'We could not receive your request. Please try again.';
-                statusEl.className = 'form-status error';
-                setNewsletterButtonState(submitBtn, null);
+            } catch {
+                feedback.setState();
+                showError('We could not confirm receipt. Please try again with the same details.');
             } finally {
-                if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = false;
                 if (newsletterTurnstileWidgetId !== null) {
                     getTurnstile()?.reset(newsletterTurnstileWidgetId);
                 }

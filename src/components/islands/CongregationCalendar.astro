@@ -1,4 +1,7 @@
-<div class="kehilat-calendar-shell" aria-busy="true">
+---
+import SiteIcon from '../SiteIcon.astro';
+---
+<div class="kehilat-calendar-shell">
     <p class="kehilat-calendar-status" id="kehilat-calendar-status" role="status" aria-live="polite" aria-atomic="true">Loading upcoming dates…</p>
     <button class="kehilat-calendar-retry" type="button" aria-describedby="kehilat-calendar-status" hidden>Retry loading dates</button>
     <div
@@ -14,24 +17,24 @@
     <div class="kehilat-calendar-actions" hidden>
         <button class="kehilat-calendar-show-more" type="button">
             <span class="kehilat-calendar-show-more-label">Show more dates</span>
-            <span class="icon-swap" data-dir="down" aria-hidden="true"><i class="fas fa-chevron-down"></i><i class="fas fa-chevron-down"></i></span>
+            <span class="icon-swap" data-dir="down" aria-hidden="true"><SiteIcon name="expand" /><SiteIcon name="expand" /></span>
         </button>
         <button class="kehilat-calendar-show-fewer" type="button" hidden>
             <span>Show fewer dates</span>
-            <span class="icon-swap" data-dir="up" aria-hidden="true"><i class="fas fa-chevron-up"></i><i class="fas fa-chevron-up"></i></span>
+            <span class="icon-swap" data-dir="up" aria-hidden="true"><SiteIcon name="collapse" /><SiteIcon name="collapse" /></span>
         </button>
     </div>
 
     <article class="kehilat-calendar-details" id="kehilat-calendar-event-details" aria-live="polite" hidden>
         <div>
-            <h4 class="kehilat-calendar-details-title"></h4>
+            <h4 class="kehilat-calendar-details-title" id="calendar-detail-heading"></h4>
             <p class="kehilat-calendar-details-time"></p>
             <p class="kehilat-calendar-details-hebrew" hidden></p>
             <p class="kehilat-calendar-details-description" hidden></p>
             <p class="kehilat-calendar-details-location" hidden></p>
         </div>
-        <button class="kehilat-calendar-details-close" type="button" aria-label="Close event details">
-            <span aria-hidden="true">×</span>
+        <button class="kehilat-calendar-details-close" type="button" aria-label="Close event details" aria-describedby="calendar-detail-heading">
+            <SiteIcon name="close" />
         </button>
     </article>
 
@@ -41,14 +44,14 @@
 
     <details class="kehilat-calendar-attribution">
         <summary>
-            <span class="kehilat-calendar-attribution-icon" aria-hidden="true">i</span>
+            <SiteIcon name="info" class="kehilat-calendar-attribution-icon" />
             <span>Calendar sources &amp; license</span>
         </summary>
         <p>
             Jewish holiday and candle-lighting data provided by
-            <a href="https://www.hebcal.com/" target="_blank" rel="noopener noreferrer">Hebcal.com</a>,
+            <a href="https://www.hebcal.com/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-description">Hebcal.com</a>,
             licensed under
-            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>;
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-description">CC BY 4.0</a>;
             reformatted for this list.
         </p>
     </details>
@@ -243,11 +246,18 @@
         const closeDetails = (restoreFocus: boolean) => {
             detailsElement.hidden = true;
             lastEventTrigger?.setAttribute('aria-expanded', 'false');
-            if (restoreFocus) lastEventTrigger?.focus();
+            if (restoreFocus && lastEventTrigger) {
+                lastEventTrigger.focus({ preventScroll: true });
+                lastEventTrigger.scrollIntoView({ block: 'nearest' });
+            }
             lastEventTrigger = null;
         };
 
         const showEventDetails = (event: CalendarEvent, trigger: HTMLButtonElement) => {
+            if (lastEventTrigger === trigger) {
+                closeDetails(true);
+                return;
+            }
             lastEventTrigger?.setAttribute('aria-expanded', 'false');
             lastEventTrigger = trigger;
             trigger.setAttribute('aria-expanded', 'true');
@@ -269,7 +279,7 @@
             detailsClose.focus({ preventScroll: true });
         };
 
-        const createEventItem = (event: CalendarEvent): HTMLLIElement => {
+        const createEventItem = (event: CalendarEvent, headingId: string): HTMLLIElement => {
             const item = document.createElement('li');
             item.className = 'kehilat-calendar-event-item';
 
@@ -279,6 +289,7 @@
             if (event.extendedProps.source === 'congregation' && event.id === 'holiday-2026-kol-nidre') {
                 button.classList.add('kehilat-calendar-event-button--featured');
             }
+            button.setAttribute('aria-describedby', headingId);
             button.setAttribute('aria-controls', 'kehilat-calendar-event-details');
             button.setAttribute('aria-expanded', 'false');
 
@@ -314,10 +325,6 @@
                 hebrew.className = 'kehilat-calendar-event-hebrew';
                 if (appendHebrewMetadata(hebrew, event)) button.append(hebrew);
             }
-            const chevron = document.createElement('i');
-            chevron.className = 'fas fa-chevron-right kehilat-calendar-event-chevron';
-            chevron.setAttribute('aria-hidden', 'true');
-            button.append(chevron);
             button.addEventListener('click', () => showEventDetails(event, button));
             item.append(button);
             return item;
@@ -350,16 +357,25 @@
 
             const eventList = document.createElement('ul');
             eventList.className = 'kehilat-calendar-event-list';
-            group.events.forEach((event) => eventList.append(createEventItem(event)));
+            group.events.forEach((event) => eventList.append(createEventItem(event, headingId)));
             card.append(header, eventList);
             return card;
         };
 
-        const renderDateGroups = () => {
-            closeDetails(false);
-            calendarElement.replaceChildren();
+        // Keep the existing buttons when expanding or reflowing the same dates.
+        // Replacing them loses keyboard focus and the return target for details.
+        const renderDateGroups = (reuseDates = false) => {
+            if (!reuseDates) {
+                closeDetails(false);
+                calendarElement.replaceChildren();
+            }
             const visibleGroups = dateGroups.slice(0, visibleDateLimit);
-            visibleGroups.forEach((group, index) => calendarElement.append(createDateCard(group, index)));
+            while (calendarElement.children.length > visibleGroups.length) {
+                calendarElement.lastElementChild?.remove();
+            }
+            for (let index = calendarElement.children.length; index < visibleGroups.length; index++) {
+                calendarElement.append(createDateCard(visibleGroups[index], index));
+            }
 
             emptyElement.hidden = dateGroups.length > 0 || !hasCompleteResponse;
             const remainingCount = Math.max(0, dateGroups.length - visibleGroups.length);
@@ -432,6 +448,7 @@
             retryButton.textContent = 'Loading dates…';
             emptyElement.hidden = true;
             statusElement.textContent = 'Loading upcoming dates…';
+            const timeout = setTimeout(() => requestController.abort(), 12_000);
             try {
                 const response = await fetch(`/api/calendar/events?${query.toString()}`, {
                     cache: 'no-store',
@@ -439,7 +456,8 @@
                     signal: requestController.signal,
                 });
                 const payload = await response.json() as CalendarPayload;
-                if (activeRequest !== requestController || requestController.signal.aborted) return;
+                if (activeRequest !== requestController) return;
+                if (requestController.signal.aborted) throw new Error('Calendar request timed out');
                 if (!response.ok || !payload.success || !Array.isArray(payload.events)) {
                     throw new Error(payload.error || 'Upcoming dates could not be loaded');
                 }
@@ -456,12 +474,14 @@
                         .focus({ preventScroll: true });
                 }
             } catch {
-                if (activeRequest !== requestController || requestController.signal.aborted) return;
+                // A newer request owns the UI. A timeout on this request still needs a retry.
+                if (activeRequest !== requestController) return;
                 retryButton.hidden = false;
                 statusElement.textContent = dateGroups.length > 0
                     ? 'Upcoming dates could not be refreshed. Previously loaded dates are still shown.'
                     : 'Upcoming dates could not be loaded. Please try again.';
             } finally {
+                clearTimeout(timeout);
                 if (activeRequest === requestController) {
                     activeRequest = null;
                     calendarRoot.classList.remove('is-loading');
@@ -478,9 +498,10 @@
 
         showMoreButton.addEventListener('click', () => {
             if (datesLeaving) return;
+            closeDetails(false);
             const previouslyVisible = visibleDateLimit;
             visibleDateLimit = Math.min(dateGroups.length, visibleDateLimit + defaultDateLimit);
-            renderDateGroups();
+            renderDateGroups(true);
             // The new dates rise in reading order: 200ms each, 30ms apart, at most six staggered.
             if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 Array.from(calendarElement.children).slice(previouslyVisible).forEach((card, index) => {
@@ -496,10 +517,11 @@
         });
         showFewerButton.addEventListener('click', () => {
             const collapseDates = () => {
+                closeDetails(false);
                 visibleDateLimit = defaultDateLimit;
-                renderDateGroups();
-                calendarElement.scrollIntoView({
-                    block: 'start',
+                renderDateGroups(true);
+                showMoreButton.scrollIntoView({
+                    block: 'nearest',
                     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
                 });
                 showMoreButton.focus({ preventScroll: true });
@@ -516,10 +538,17 @@
         const handleCalendarLayoutChange = () => {
             const previousDefault = defaultDateLimit;
             defaultDateLimit = getDefaultDateLimit();
-            visibleDateLimit = visibleDateLimit <= previousDefault
-                ? defaultDateLimit
-                : Math.max(defaultDateLimit, visibleDateLimit);
-            renderDateGroups();
+            if (!dateGroups.length) {
+                visibleDateLimit = defaultDateLimit;
+                return;
+            }
+            const selected = lastEventTrigger ?? document.activeElement;
+            const activeCard = selected?.closest('.kehilat-calendar-date-card');
+            const activeIndex = Number(activeCard?.getAttribute('aria-posinset') ?? 0);
+            const minimum = visibleDateLimit <= previousDefault ? defaultDateLimit : visibleDateLimit;
+            const pages = Math.ceil(Math.max(minimum, activeIndex) / defaultDateLimit);
+            visibleDateLimit = pages * defaultDateLimit;
+            renderDateGroups(true);
         };
         mobileLayoutQuery.addEventListener('change', handleCalendarLayoutChange);
         desktopLayoutQuery.addEventListener('change', handleCalendarLayoutChange);

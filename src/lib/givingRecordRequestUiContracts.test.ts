@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import test from 'node:test';
+import vm from 'node:vm';
+import { guideSecurityCheck, securityCheckOptions } from './formFeedback.ts';
 
 const readProjectFile = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const donateSource = readProjectFile('../pages/donate.astro');
@@ -57,6 +60,77 @@ test('multiple Turnstile widgets use explicit rendering and widget-scoped resets
   assert.match(dialogSource, /turnstileWidgetId = turnstile\.render/);
   assert.match(dialogSource, /action: 'giving_record_request'/);
   assert.match(dialogSource, /reset\(turnstileWidgetId\)/);
+  assert.match(footerSource, /securityCheckOptions\(newsletterTurnstileContainer, statusEl\)/);
+  assert.match(dialogSource, /securityCheckOptions\(turnstileContainer, status\)/);
+});
+
+test('a narrow or invisible security check stays usable and cannot clear another result', () => {
+  let focused = '';
+  const host = {
+    clientWidth: 288, offsetHeight: 0, toggleAttribute() {}, scrollIntoView() {},
+    focus() { focused = 'widget'; },
+  };
+  const message = { textContent: '', scrollIntoView() {}, focus() { focused = 'status'; } };
+  const container = host as unknown as HTMLElement;
+  const status = message as unknown as HTMLElement;
+  const compact = securityCheckOptions(container, status);
+  assert.equal(compact.size, 'compact');
+  assert.equal(compact['response-field-name'], 'turnstileToken');
+  guideSecurityCheck(container, status);
+  assert.equal(focused, 'status');
+  assert.match(message.textContent, /isn’t ready/);
+  host.offsetHeight = 140;
+  guideSecurityCheck(container, status);
+  assert.equal(focused, 'widget');
+  assert.match(message.textContent, /complete the security check/);
+  compact.callback();
+  assert.equal(message.textContent, '');
+  host.clientWidth = 300;
+  assert.equal(securityCheckOptions(container, status).size, 'flexible');
+  message.textContent = 'Request received';
+  compact.callback();
+  assert.equal(message.textContent, 'Request received');
+});
+
+test('a hidden review draft stays editable later and is excluded from the submitted form', () => {
+  const update = dialogSource.slice(dialogSource.indexOf('function updateReviewField()'), dialogSource.indexOf('function shakeField'));
+  class Select { value = 'no'; }
+  class Textarea { value = 'Draft'; required = false; disabled = true; }
+  const requestType = new Select();
+  const goodsServices = new Select();
+  const reviewInput = new Textarea();
+  const reviewField = { hidden: true };
+  const updateReviewField = vm.runInNewContext(stripTypeScriptTypes(update + '\nupdateReviewField'), {
+    HTMLSelectElement: Select, HTMLTextAreaElement: Textarea, requestType, goodsServices, reviewInput, reviewField,
+    feedback: null,
+  });
+  for (const [request, goods, required] of [
+    ['correction', 'no', true],
+    ['acknowledgment', 'no', false],
+    ['acknowledgment', 'yes_or_unsure', true],
+    ['acknowledgment', 'no', false],
+  ] as const) {
+    requestType.value = request;
+    goodsServices.value = goods;
+    updateReviewField();
+    assert.equal(reviewInput.required, required);
+    assert.equal(reviewField.hidden, !required);
+    assert.equal(reviewInput.disabled, !required);
+    assert.equal(reviewInput.value, 'Draft');
+  }
+  assert.match(dialogSource, /reviewDetails: formData\.get\('reviewDetails'\)/);
+});
+
+test('both public forms reserve the receipt and reset for an acknowledged success', () => {
+  for (const component of [dialogSource, footerSource]) {
+    const success = component.match(/if \(response\.ok && data\?\.success\) \{([\s\S]*?)\} else \{/);
+    assert.ok(success);
+    assert.match(success[1], /\.setState\('sent'\)/);
+    assert.match(success[1], /\.reset\(\)/);
+    assert.match(success[1], /crypto\.randomUUID\(\)/);
+    assert.match(component, /\.setState\('sending'\)/);
+    assert.match(component, /\.show\((?:data\?\.fields|fields)\)/);
+  }
 });
 
 test('the dialog is viewport-safe and keeps minimum touch targets', () => {

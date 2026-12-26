@@ -58,7 +58,6 @@
             <div class="calendar-manager-form-heading">
                 <div>
                     <h4 data-calendar-form-title>Add a congregation event</h4>
-                    <p class="calendar-manager-mode" data-calendar-form-kicker>New event</p>
                 </div>
                 <button class="calendar-manager-form-close" type="button" data-calendar-cancel aria-label="Close event form">
                     <span aria-hidden="true">×</span>
@@ -88,7 +87,7 @@
                     maxlength="2000"
                     data-field-path="description"
                 ></textarea>
-                <p class="calendar-manager-field-hint">Optional; up to 2,000 characters.</p>
+                <p class="calendar-manager-field-hint">Optional, up to 2,000 characters.</p>
                 <p class="calendar-manager-field-error" data-error-for="description"></p>
             </div>
 
@@ -173,7 +172,7 @@
                             type="date"
                             data-field-path="schedule.endsOn"
                         />
-                        <p class="calendar-manager-field-hint">Optional; leave blank for no end date.</p>
+                        <p class="calendar-manager-field-hint">Leave blank for no end date.</p>
                         <p class="calendar-manager-field-error" data-error-for="schedule.endsOn"></p>
                     </div>
                 </div>
@@ -204,13 +203,13 @@
                         type="time"
                         data-field-path="schedule.endTime"
                     />
-                    <p class="calendar-manager-field-hint">Optional for a single date; required for a weekly series. Must be later on the same day.</p>
+                    <p class="calendar-manager-field-hint">Optional for a single date. Choose a later time on the same day.</p>
                     <p class="calendar-manager-field-error" data-error-for="schedule.endTime"></p>
                 </div>
             </div>
 
             <p class="calendar-manager-timezone calendar-manager-field--wide">
-                Times use the congregation’s America/Los_Angeles timezone. Weekly events must have a start and end time.
+                All times are Pacific. Weekly events need a start and end time.
             </p>
 
             <div class="calendar-manager-form-actions calendar-manager-field--wide">
@@ -230,11 +229,11 @@
         display: none;
         margin: 1.15rem 0 0;
         padding: clamp(1rem, 2.5vw, 1.5rem);
-        border: 2px solid #d0a33d;
-        border-radius: 0.8rem;
-        background: #fff;
-        color: #061a32;
-        box-shadow: 0 14px 34px rgba(6, 26, 50, 0.16);
+        min-width: 0;
+        container: event-manager / inline-size;
+        border-top: 1px solid #b48a36;
+        background: var(--site-chrome-paper);
+        color: var(--site-chrome-navy);
         font-family: var(--font-body, system-ui, sans-serif);
     }
 
@@ -257,16 +256,17 @@
     }
 
     .calendar-manager-header {
-        padding-bottom: 1rem;
-        border-bottom: 1px solid #d8dee5;
+        min-height: 0;
+        padding: 0;
+        box-shadow: none;
+        background: transparent;
+        overflow: visible;
     }
 
-    .calendar-manager-mode {
-        margin: .35rem 0 0;
-        color: #536476;
-        font-size: 1rem;
-        font-weight: 500;
-        line-height: 1.3;
+    .calendar-manager-header > div,
+    .calendar-manager-panel-heading > div,
+    .calendar-manager-form-heading > div {
+        min-width: 0;
     }
 
     .calendar-manager h3,
@@ -278,23 +278,25 @@
     .calendar-manager h3,
     .calendar-manager h4 {
         margin: 0;
-        color: #061a32;
+        color: var(--site-chrome-navy);
         font-family: var(--font-display, Georgia, serif);
         line-height: 1.2;
     }
 
     .calendar-manager h3 {
-        font-size: clamp(1.25rem, 2.3vw, 1.65rem);
+        font-size: clamp(1.55rem, 2.3vw, 2rem);
+        font-weight: 520;
     }
 
     .calendar-manager h4 {
-        font-size: 1.05rem;
+        font-size: 1.3rem;
+        font-weight: 550;
     }
 
     .calendar-manager-intro {
         max-width: 55rem;
         margin: 0.45rem 0 0;
-        color: #536476;
+        color: #405268;
         font-size: 1rem;
         line-height: 1.55;
     }
@@ -302,17 +304,20 @@
     .calendar-manager button,
     .calendar-manager input,
     .calendar-manager textarea {
-        font: inherit;
+        font-family: inherit;
     }
 
     .calendar-manager-add,
     .calendar-manager-refresh,
     .calendar-manager-button,
     .calendar-manager-form-close {
-        min-height: 44px;
-        border: 1px solid #173f67;
+        width: auto;
+        min-height: 46px;
+        font-size: 1.05rem;
+        line-height: 1.25;
+        border: 1px solid var(--site-chrome-ink);
         border-radius: 0.4rem;
-        font-weight: 800;
+        font-weight: 650;
         cursor: pointer;
         touch-action: manipulation;
     }
@@ -323,7 +328,7 @@
         align-items: center;
         gap: 0.4rem;
         padding: 0.65rem 0.9rem;
-        background: #173f67;
+        background: var(--site-chrome-ink);
         color: #fff;
         white-space: nowrap;
     }
@@ -336,7 +341,7 @@
     .calendar-manager-status {
         min-height: 1.35rem;
         margin: 0.75rem 0 0;
-        color: #536476;
+        color: #405268;
         font-size: 1rem;
         line-height: 1.45;
     }
@@ -349,10 +354,10 @@
     .calendar-manager-error {
         margin-top: 0.8rem;
         padding: 0.8rem 0.9rem;
-        border: 1px solid #b42318;
-        border-left-width: 4px;
-        background: #fff1f0;
-        color: #7a271a;
+        border-radius: .4rem;
+        background: #fbeee9;
+        scroll-margin-block: calc(var(--site-nav-height) + 1rem) 7rem;
+        color: #7a2b19;
         font-size: 1rem;
         line-height: 1.45;
     }
@@ -373,10 +378,12 @@
 
     .calendar-manager-layout {
         display: grid;
-        grid-template-columns: minmax(15rem, 0.78fr) minmax(20rem, 1.22fr);
+        grid-template-columns: minmax(14rem, .8fr) minmax(20rem, 1.2fr);
         align-items: start;
-        gap: 1rem;
-        margin-top: 1rem;
+        gap: clamp(1rem, 3vw, 2rem);
+        margin-top: 1.5rem;
+        padding-top: 1.3rem;
+        border-top: 1px solid var(--site-chrome-line);
     }
 
     .calendar-manager-layout:has(.calendar-manager-form[hidden]) .calendar-manager-list-panel {
@@ -386,10 +393,7 @@
     .calendar-manager-list-panel,
     .calendar-manager-form {
         min-width: 0;
-        padding: 1rem;
-        border: 1px solid #cbd4de;
-        border-radius: 0.65rem;
-        background: #f7f9fb;
+        scroll-margin-block: calc(var(--site-nav-height) + 1.5rem) 7rem;
     }
 
     .calendar-manager-form[hidden] {
@@ -402,23 +406,25 @@
 
     .calendar-manager-panel-heading p {
         margin: 0.25rem 0 0;
-        color: #536476;
+        color: #405268;
         font-size: 1rem;
     }
 
     .calendar-manager-refresh {
         flex: 0 0 auto;
-        min-height: 38px;
+        min-height: 44px;
         padding: 0.45rem 0.7rem;
         background: #fff;
-        color: #173f67;
+        color: var(--site-chrome-ink);
         font-size: 1rem;
     }
 
     .calendar-manager-list {
         display: grid;
-        gap: 0.65rem;
-        margin-top: 0.85rem;
+        gap: 0;
+        min-width: 0;
+        margin-top: .6rem;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .calendar-manager-list[aria-busy='true'] {
@@ -426,58 +432,61 @@
         pointer-events: none;
     }
 
-    .calendar-manager-event {
-        padding: 0.8rem;
-        border: 1px solid #d5dce3;
-        border-left: 4px solid #173f67;
-        border-radius: 0.45rem;
-        background: #fff;
+    /* These articles are created in the browser and have no Astro scope id. */
+    .calendar-manager-list :global(.calendar-manager-event) {
+        padding: 1rem .15rem;
+        border-top: 1px solid var(--site-chrome-line);
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 
-    .calendar-manager-event-title {
+    .calendar-manager-list :global(.calendar-manager-event-title) {
         margin: 0;
-        color: #061a32;
-        font-size: 1rem;
-        font-weight: 850;
-        line-height: 1.35;
+        color: var(--site-chrome-navy);
+        font: 670 1.125rem/1.35 var(--font-body);
     }
 
-    .calendar-manager-event-schedule,
-    .calendar-manager-event-details {
-        margin: 0.28rem 0 0;
-        color: #536476;
-        font-size: 1rem;
-        line-height: 1.45;
+    .calendar-manager-list :global(.calendar-manager-event-schedule),
+    .calendar-manager-list :global(.calendar-manager-event-details) {
+        margin: .35rem 0 0;
+        color: #405268;
+        font: 440 1rem/1.45 var(--font-body);
+        font-variant-numeric: tabular-nums;
     }
 
-    .calendar-manager-event-actions {
+    .calendar-manager-list :global(.calendar-manager-event-actions) {
         display: flex;
-        gap: 0.5rem;
-        margin-top: 0.65rem;
+        gap: .45rem;
+        margin-top: .5rem;
     }
 
-    .calendar-manager-event-actions button {
-        min-height: 38px;
-        padding: 0.42rem 0.7rem;
-        border: 1px solid #173f67;
-        border-radius: 0.35rem;
-        background: #fff;
-        color: #173f67;
-        font-size: 1rem;
-        font-weight: 800;
-        cursor: pointer;
+    .calendar-manager-list :global(.calendar-manager-event-actions button) {
+        width: auto;
+        min-width: 4.5rem;
+        min-height: 44px;
+        padding: .45rem .8rem;
+        border: 0;
+        border-radius: .4rem;
+        background: #e6edf3;
+        color: var(--site-chrome-ink);
+        font: 620 1rem/1.3 var(--font-body);
     }
 
-    .calendar-manager-event-actions button[data-action='delete'] {
-        border-color: #b42318;
-        color: #9a2016;
+    .calendar-manager-list :global(.calendar-manager-event-actions button[data-action="delete"]) {
+        color: #7a2b19;
+        background: transparent;
+    }
+
+    .calendar-manager-layout:has(.calendar-manager-form:not([hidden])) .calendar-manager-list {
+        max-height: min(68dvh, 44rem);
+        overflow-y: auto;
+        padding-inline: .4rem;
     }
 
     .calendar-manager-empty {
         margin: 0.85rem 0 0;
-        padding: 0.9rem;
-        border: 1px dashed #aeb9c4;
-        color: #536476;
+        padding-block: .9rem;
+        color: #405268;
         font-size: 1rem;
         text-align: center;
     }
@@ -489,14 +498,13 @@
     .calendar-manager-form {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.9rem;
-        background: #fff;
+        gap: 1rem;
     }
 
     .calendar-manager-form-heading {
         grid-column: 1 / -1;
         padding-bottom: 0.75rem;
-        border-bottom: 1px solid #e0e5ea;
+        border-bottom: 1px solid var(--site-chrome-line);
     }
 
     .calendar-manager-form-close {
@@ -507,7 +515,7 @@
         border-color: #c1cad3;
         place-items: center;
         background: #fff;
-        color: #173f67;
+        color: var(--site-chrome-ink);
         font-size: 1.4rem;
         line-height: 1;
     }
@@ -523,22 +531,24 @@
 
     .calendar-manager-field label,
     .calendar-manager-fieldset legend {
-        color: #203d5c;
+        color: var(--site-chrome-ink);
         font-size: 1rem;
-        font-weight: 800;
+        font-weight: 650;
         line-height: 1.35;
     }
 
     .calendar-manager-field > input,
     .calendar-manager-field > textarea {
         display: block;
+        min-height: 48px;
         width: 100%;
-        margin-top: 0.32rem;
+        min-width: 0;
+        margin-top: 0.4rem;
         padding: 0.62rem 0.7rem;
-        border: 1px solid #aeb9c4;
+        border: 1px solid #7b8897;
         border-radius: 0.35rem;
         background: #fff;
-        color: #061a32;
+        color: var(--site-chrome-navy);
         font-size: 1rem;
         line-height: 1.4;
         box-sizing: border-box;
@@ -563,13 +573,13 @@
     }
 
     .calendar-manager-field-hint {
-        color: #687887;
+        color: #46566a;
     }
 
     .calendar-manager-field-error {
         min-height: 0;
-        color: #9a2016;
-        font-weight: 750;
+        color: #7a2b19;
+        font-weight: 620;
     }
 
     .calendar-manager-field-error:empty {
@@ -596,21 +606,21 @@
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
-        min-height: 40px;
+        min-height: 46px;
         padding: 0.35rem 0.58rem;
         border: 1px solid #cbd4de;
         border-radius: 0.35rem;
         background: #f7f9fb;
-        color: #203d5c;
+        color: var(--site-chrome-ink);
         font-size: 1rem;
-        font-weight: 750;
+        font-weight: 620;
         cursor: pointer;
     }
 
     .calendar-manager-choice:has(input:checked),
     .calendar-manager-weekday-grid label:has(input:checked),
     .calendar-manager-checkbox:has(input:checked) {
-        border-color: #173f67;
+        border-color: var(--site-chrome-ink);
         background: #eaf1f7;
     }
 
@@ -620,7 +630,7 @@
         width: 1rem;
         height: 1rem;
         margin: 0;
-        accent-color: #173f67;
+        accent-color: var(--site-chrome-ink);
     }
 
     .calendar-manager-schedule,
@@ -628,7 +638,7 @@
     .calendar-manager-time-row {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: end;
+        align-items: start;
         gap: 0.9rem;
     }
 
@@ -637,7 +647,8 @@
         display: none;
     }
 
-    .calendar-manager-weekdays {
+    .calendar-manager-weekdays,
+    .calendar-manager-date-row {
         grid-column: 1 / -1;
     }
 
@@ -650,9 +661,9 @@
     .calendar-manager-timezone {
         margin: 0;
         padding: 0.65rem 0.75rem;
-        border-left: 3px solid #d0a33d;
-        background: #fff8e6;
-        color: #624a15;
+        border-radius: .4rem;
+        background: #f1eada;
+        color: #574527;
         font-size: 1rem;
         line-height: 1.45;
     }
@@ -669,11 +680,11 @@
 
     .calendar-manager-button--secondary {
         background: #fff;
-        color: #173f67;
+        color: var(--site-chrome-ink);
     }
 
     .calendar-manager-button--primary {
-        background: #173f67;
+        background: var(--site-chrome-ink);
         color: #fff;
     }
 
@@ -682,21 +693,34 @@
         opacity: 0.55;
     }
 
-    .calendar-manager button:hover:not(:disabled),
-    .calendar-manager button:focus-visible,
-    .calendar-manager input:focus-visible,
-    .calendar-manager textarea:focus-visible {
-        outline: 3px solid rgba(208, 163, 61, 0.42);
-        outline-offset: 2px;
-    }
-
-    @media (max-width: 860px) {
-        .calendar-manager-layout {
-            grid-template-columns: 1fr;
+    @media (hover: hover) and (pointer: fine) {
+        .calendar-manager button:hover:not(:disabled),
+        .calendar-manager-list :global(button[data-action="edit"]:hover:not(:disabled)) {
+            color: #fff;
+            background: #164770;
+        }
+        .calendar-manager-list :global(button[data-action="delete"]:hover:not(:disabled)) {
+            background: #fbeee9;
         }
     }
 
-    @media (max-width: 599px) {
+    .calendar-manager-list :global(button:focus-visible),
+    .calendar-manager button:focus-visible,
+    .calendar-manager input:focus-visible,
+    .calendar-manager textarea:focus-visible {
+        outline: 3px solid #397ca6;
+        outline-offset: 2px;
+    }
+
+    /* The calendar shares space with the photo on wide screens. Size the
+       form against its actual column, including at the tablet breakpoint. */
+    @container event-manager (max-width: 43rem) {
+        .calendar-manager-layout { grid-template-columns: minmax(0, 1fr); }
+        .calendar-manager-form { border-top: 1px solid var(--site-chrome-line); padding-top: 1rem; }
+        .calendar-manager-layout:has(.calendar-manager-form:not([hidden])) .calendar-manager-list { max-height: 14rem; }
+    }
+
+    @container event-manager (max-width: 33rem) {
         .calendar-manager-header {
             align-items: stretch;
             flex-direction: column;
@@ -710,7 +734,7 @@
         .calendar-manager-schedule,
         .calendar-manager-date-row,
         .calendar-manager-time-row {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
 
         .calendar-manager-date-row,
@@ -727,6 +751,15 @@
         .calendar-manager-button {
             width: 100%;
         }
+    }
+    @container event-manager (max-width: 22rem) {
+        .calendar-manager-panel-heading { flex-wrap: wrap; gap: .6rem; }
+        .calendar-manager-refresh { width: 100%; }
+        .calendar-manager-form-heading { gap: .6rem; }
+    }
+
+    @media (max-width: 599px) {
+        .calendar-manager { padding: 1.25rem 0 0; }
     }
 </style>
 
@@ -785,7 +818,6 @@
         const errorMessage = manager.querySelector<HTMLElement>('[data-calendar-error-message]');
         const errorList = manager.querySelector<HTMLUListElement>('[data-calendar-error-list]');
         const form = manager.querySelector<HTMLFormElement>('[data-calendar-form]');
-        const formKicker = manager.querySelector<HTMLElement>('[data-calendar-form-kicker]');
         const formTitle = manager.querySelector<HTMLElement>('[data-calendar-form-title]');
         const submitButton = manager.querySelector<HTMLButtonElement>('[data-calendar-submit]');
         const cancelButtons = manager.querySelectorAll<HTMLButtonElement>('[data-calendar-cancel]');
@@ -804,7 +836,6 @@
             && errorMessage
             && errorList
             && form
-            && formKicker
             && formTitle
             && submitButton
             && singleFields
@@ -823,6 +854,7 @@
             const endTimeInput = form.elements.namedItem('endTime') as HTMLInputElement;
             let events: ManagedEvent[] = [];
             let editingId: string | null = null;
+            let formTrigger: HTMLButtonElement = addButton;
             let hasLoaded = false;
             let loadController: AbortController | null = null;
 
@@ -875,7 +907,13 @@
                     fieldError.textContent = issue.message;
                 });
                 errorElement.hidden = false;
-                errorElement.focus({ preventScroll: true });
+                // Background refreshes must not move someone editing another part
+                // of the page. During a submission go directly to the first error.
+                if (form.hidden && !manager.contains(document.activeElement)) return;
+                const invalid = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+                const target = invalid?.querySelector<HTMLElement>('input') ?? invalid ?? errorElement;
+                target.focus({ preventScroll: true });
+                target.scrollIntoView({ block: 'center', behavior: 'instant' });
             };
 
             const isRealDate = (value: string): boolean => {
@@ -1044,6 +1082,7 @@
                         signal: controller.signal,
                     });
                     if (!response.ok || !payload.success || !Array.isArray(payload.data)) {
+                        setStatus('');
                         showErrors(apiErrorMessage(response, payload));
                         return;
                     }
@@ -1055,6 +1094,7 @@
                     if (announce) setStatus('Congregation events are up to date.');
                 } catch (error) {
                     if (error instanceof DOMException && error.name === 'AbortError') return;
+                    setStatus('');
                     showErrors(error instanceof Error ? error.message : 'Unable to load congregation events.');
                 } finally {
                     if (loadController === controller) {
@@ -1071,6 +1111,10 @@
                 singleFields.hidden = isWeekly;
                 weeklyFields.hidden = !isWeekly;
                 timeFields.hidden = !isWeekly && allDayInput.checked;
+                dateInput.required = !isWeekly;
+                startsOnInput.required = isWeekly;
+                startTimeInput.required = !timeFields.hidden;
+                endTimeInput.required = isWeekly;
             };
 
             const setScheduleKind = (kind: 'single' | 'weekly') => {
@@ -1087,25 +1131,28 @@
                 form.hidden = true;
             };
 
+            const showForm = () => {
+                form.hidden = false;
+                titleInput.focus({ preventScroll: true });
+                form.scrollIntoView({ block: 'start', behavior: 'instant' });
+            };
+
             const openNewForm = () => {
+                formTrigger = addButton;
                 form.reset();
                 clearErrors();
                 editingId = null;
-                formKicker.textContent = 'New event';
                 formTitle.textContent = 'Add a congregation event';
                 submitButton.textContent = 'Add event';
                 setScheduleKind('single');
-                form.hidden = false;
-                titleInput.focus({ preventScroll: true });
-                form.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                showForm();
             };
 
             const openEditForm = (event: ManagedEvent) => {
                 form.reset();
                 clearErrors();
                 editingId = event.id;
-                formKicker.textContent = 'Editing event';
-                formTitle.textContent = event.title;
+                formTitle.textContent = 'Edit ' + event.title;
                 submitButton.textContent = 'Save changes';
                 titleInput.value = event.title;
                 descriptionInput.value = event.description || '';
@@ -1132,13 +1179,13 @@
                 }
 
                 updateScheduleVisibility();
-                form.hidden = false;
-                titleInput.focus({ preventScroll: true });
-                form.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                showForm();
             };
 
             const setMutating = (mutating: boolean) => {
                 submitButton.disabled = mutating;
+                form.setAttribute('aria-busy', String(mutating));
+                cancelButtons.forEach((button) => { button.disabled = mutating; });
                 addButton.disabled = mutating;
                 refreshButton.disabled = mutating;
                 listElement.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
@@ -1202,6 +1249,7 @@
                 if (!managedEvent) return;
 
                 if (button.dataset.action === 'edit') {
+                    formTrigger = button;
                     openEditForm(managedEvent);
                     return;
                 }
@@ -1239,7 +1287,12 @@
 
             addButton.addEventListener('click', openNewForm);
             refreshButton.addEventListener('click', () => loadEvents());
-            cancelButtons.forEach((button) => button.addEventListener('click', closeForm));
+            cancelButtons.forEach((button) => button.addEventListener('click', () => {
+                closeForm();
+                const target = formTrigger.isConnected ? formTrigger : addButton;
+                target.focus({ preventScroll: true });
+                target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+            }));
             form.querySelectorAll<HTMLInputElement>('input[name="scheduleKind"]')
                 .forEach((input) => input.addEventListener('change', updateScheduleVisibility));
             allDayInput.addEventListener('change', updateScheduleVisibility);

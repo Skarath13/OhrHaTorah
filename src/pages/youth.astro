@@ -1,4 +1,5 @@
 ---
+import SiteIcon from '../components/SiteIcon.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 import Editable from '../components/content/Editable.astro';
 import { canViewAdminPreview } from '../lib/adminPreview';
@@ -63,7 +64,7 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
         </div>
     ) : (
         <section class="youth-pending pending-notice" aria-labelledby="youth-pending-title" data-admin-preview-gate>
-            <h2 id="youth-pending-title" class="icon-heading"><i class="fas fa-child editorial-icon" aria-hidden="true"></i><span>This section is under construction.</span></h2>
+            <h2 id="youth-pending-title" class="icon-heading"><SiteIcon name="sprout" class="editorial-icon" /><span>This section is under construction.</span></h2>
             <p>We are reviewing plans for youth learning and will publish program details after that review is complete.</p>
         </section>
     )}

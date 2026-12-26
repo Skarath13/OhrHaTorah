@@ -1,4 +1,4 @@
-/* Two coordinated Adobe text families. Font Awesome is an icon font only. */
+/* Self-hosted reading and display families. */
 @font-face {
     font-family: 'Source Sans 3';
     src: url('/fonts/source-sans-3-latin.woff2') format('woff2');
@@ -37,9 +37,20 @@
 }
 html { font-size: 100%; }
 body { font-size: var(--text-body); font-optical-sizing: auto; }
+.site-icon { display: inline-block; flex-shrink: 0; vertical-align: -.15em; pointer-events: none; }
+body :where(button, summary, select, input[type="checkbox"]):not(:disabled) { cursor: pointer; }
+body :where(button, input, select, textarea):disabled { cursor: not-allowed; }
+body :where(p, li, figcaption, address) { text-wrap: pretty; }
+:where(input, textarea, time, [datetime]) { font-variant-numeric: lining-nums tabular-nums; }
+:where(a) { text-underline-offset: .19em; text-decoration-thickness: .065em; }
+:where(a, button, summary, label) { -webkit-tap-highlight-color: rgb(197 161 88 / .18); }
 button, input, select, textarea { font-family: var(--font-body); }
 h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); font-optical-sizing: auto; hyphens: none; }
 :where([id]) { scroll-margin-top: calc(var(--site-nav-height, 4rem) + 1.5rem); }
+/* Keep keyboard focus clear of the fixed bar, including after a list collapses. */
+:where(main, .site-footer) :where(a, button, input, select, textarea, summary):not(:where(dialog *)) {
+    scroll-margin-top: calc(var(--site-nav-height, 4rem) + 1rem);
+}
 /* Keyboard focus ring grows out from the control. The resting state sets no outline style, so nothing shows until focus. */
 :where(a, button, input, select, textarea, summary) { outline-color: transparent; outline-offset: 0; }
 :where(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #397ca6; outline-offset: 4px; }
@@ -53,5 +64,5 @@ html { scrollbar-color: rgba(11, 45, 87, 0.5) #f4efe3; }
 .site-footer :where(input, textarea) { caret-color: #ead39a; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .site-skip-link { position: fixed; z-index: 11000; left: 1rem; top: -6rem; padding: .75rem 1rem; background: #fbf8f1; color: #061d35; border: 2px solid currentColor; }
-.site-skip-link:focus { top: 1rem; }
+.site-skip-link:focus { top: max(1rem, env(safe-area-inset-top)); left: max(1rem, env(safe-area-inset-left)); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

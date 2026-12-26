@@ -17,7 +17,7 @@ test('shared footer renders the full congregation name with semantic emphasis', 
     assert.equal(congregationName, 'Kehilat Ohr HaTorah');
     assert.match(
         footerSource,
-        /<h2><i[^>]*aria-hidden="true"[^>]*><\/i><Editable field="footer\.identity-title" as="strong">\{congregationName\}<\/Editable><\/h2>/
+        /<h2><SiteIcon name="david" \/><Editable field="footer\.identity-title" as="strong">\{congregationName\}<\/Editable><\/h2>/
     );
     assert.doesNotMatch(footerSource, /<h[2-6]><i[^>]*><\/i>\s*Ohr HaTorah<\/h[2-6]>/);
 });

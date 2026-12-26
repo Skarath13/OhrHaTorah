@@ -156,6 +156,11 @@ export async function mountHeroScroll(host: HTMLElement) {
     const art = host.querySelector('img');
     if (!art) throw new Error('hero logo image missing');
     await imageReady(art);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (host.dataset.heroScroll !== 'pending' || reduceMotion.matches) {
+        delete host.dataset.heroScroll;
+        return;
+    }
 
     const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -189,7 +194,7 @@ export async function mountHeroScroll(host: HTMLElement) {
             const t = MathUtils.clamp((now - start) / UNFURL_MS, 0, 1);
             pose(ease(t));
             draw();
-            if (t < 1) return;
+            if (t < 1 && !reduceMotion.matches) return;
             renderer.setAnimationLoop(null);
             resolve();
         });

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import vm from 'node:vm';
 
 const navigationSource = readFileSync(
     new URL('../components/layout/Navigation.astro', import.meta.url),
@@ -71,6 +72,8 @@ test('mobile section covers only disclose and retain the same destinations as de
 
 test('mobile navigation is an isolated native dialog with native disclosure groups', () => {
     assert.match(headerSource, /aria-controls="mobile-nav-dialog"/);
+    assert.match(headerSource, /commandfor="mobile-nav-dialog"\s+command="show-modal"/);
+    assert.match(mobileNavigationSource, /commandfor="mobile-nav-dialog"\s+command="close"/);
     assert.match(mobileNavigationSource, /<dialog class="mobile-nav-dialog" id="mobile-nav-dialog"/);
     assert.equal((mobileNavigationSource.match(/<details class="mobile-nav-group">/g) ?? []).length, 5);
     assert.match(mobileNavigationSource, /mobileNavDialog\.showModal\(\)/);
@@ -92,6 +95,44 @@ test('mobile navigation is an isolated native dialog with native disclosure grou
     assert.match(chromeStyles, /\.mobile-nav-dialog\[open\] \{\s*display: grid !important;/);
     assert.match(chromeStyles, /\.mobile-nav-dialog \{[\s\S]*?height: 100dvh !important;[\s\S]*?grid-template-rows: auto minmax\(0, 1fr\);/);
     assert.match(chromeStyles, /\.mobile-nav-scroll \{[\s\S]*?overflow-y: auto;/);
+});
+
+test('both menus lead directly to the weekly readings, and previous Shabbat bookmarks still resolve', () => {
+    for (const menu of [navigationSource, mobileNavigationSource]) {
+        assert.match(menu, /href="\/#weekly-torah-readings"[^\n]+field="nav\.torah-readings"/);
+    }
+    assert.match(homeSource, /id="weekly-torah-readings"[^>]*tabindex="-1"/);
+    assert.match(homeSource, /id="shabbat-activities-section"/);
+});
+
+test('the logo recovers if the animation does not arrive and never interrupts an active unfurl', () => {
+    const script = homeSource.match(/data-hero-scroll-host>[\s\S]*?<script is:inline>([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(script);
+    function setup(seen = false, reduce = false) {
+        const host = { dataset: {} as { heroScroll?: string } };
+        let timeout: (() => void) | undefined;
+        vm.runInNewContext(script!, {
+            document: { currentScript: { parentElement: host } },
+            window: {
+                sessionStorage: { getItem: () => seen ? '1' : null },
+                matchMedia: () => ({ matches: reduce }),
+                WebGL2RenderingContext: {},
+                setTimeout: (fn: () => void) => { timeout = fn; },
+            },
+        });
+        return { host, timeout };
+    }
+    const { host, timeout } = setup();
+    assert.equal(host.dataset.heroScroll, 'pending');
+    assert.ok(timeout);
+    timeout();
+    assert.equal(host.dataset.heroScroll, undefined);
+    const playing = setup();
+    playing.host.dataset.heroScroll = 'playing';
+    playing.timeout!();
+    assert.equal(playing.host.dataset.heroScroll, 'playing');
+    assert.equal(setup(true).host.dataset.heroScroll, undefined);
+    assert.equal(setup(false, true).host.dataset.heroScroll, undefined);
 });
 
 test('navigation typography scales with its available menu-card width', () => {
@@ -136,6 +177,11 @@ test('homepage and byte-range route use the versioned eased forward-reverse hero
     }
 
     assert.match(homeSource, /<video[\s\S]*?\sloop\s/);
+    const video = homeSource.match(/<video\b[^>]*>/)?.[0] ?? '';
+    assert.match(video, /preload="none"/);
+    assert.doesNotMatch(video, /\bautoplay\b/);
+    assert.match(homeSource, /let heroIsVisible = false/);
+    assert.match(homeSource, /source:last-of-type[\s\S]*?addEventListener\('error', showStillImage\)/);
     assert.match(homeSource, /\/api\/hero-video\/mobile-v3/);
     assert.match(homeSource, /\/api\/hero-video\/desktop-v3/);
     assert.doesNotMatch(homeSource, /hero-(?:video\/)?(?:mobile|desktop)(?:-loop)?-v2/);
@@ -163,7 +209,7 @@ test('responsive brand fills the fixed header and hero separates brand from copy
 
 test('the centered Give navigation keeps the established donation URL', () => {
     for (const source of [navigationSource, mobileNavigationSource]) {
-        assert.match(source, /<a [^>]*href="\/donate"[^>]*>\s*<i[^>]*><\/i>\s*<Editable field="nav\.donate" as="span">Give<\/Editable>/);
+        assert.match(source, /<a [^>]*href="\/donate"[^>]*>\s*<SiteIcon name="heart"(?: class="mobile-nav-icon")? \/>\s*<Editable field="nav\.donate" as="span">Give<\/Editable>/);
     }
     assert.match(chromeStyles, /grid-auto-columns: max-content;\s*justify-content: center !important;/);
     assert.match(chromeStyles, /\.mobile-nav-summary,\s*\.mobile-nav-direct-link \{[^}]*justify-content: center;/);

@@ -1,11 +1,14 @@
 ---
 // Weekly Parashah Card - fetches Torah readings from Hebcal API
+import SiteIcon from '../SiteIcon.astro';
 import Editable from '../content/Editable.astro';
 ---
 <div class="feature-card">
     <div class="card-header" role="heading" aria-level="3">
+        <SiteIcon name="torah" />
         <Editable field="parashah-card-title" id="parashah-header">Weekly Parashah</Editable>
     </div>
+    <noscript><p>Please see the weekly bulletin for this week’s readings.</p></noscript>
     <div class="card-body" aria-busy="true">
         <div class="parashah-info">
             <Editable field="parashah-label-text" class="parashah-label">Parashah:</Editable>
@@ -28,7 +31,7 @@ import Editable from '../content/Editable.astro';
         </div>
 
         <!-- Annual Readings -->
-        <div id="annual-readings" class="reading-section" role="tabpanel" aria-labelledby="annual-cycle-tab">
+        <div id="annual-readings" class="reading-section" role="tabpanel" tabindex="0" aria-labelledby="annual-cycle-tab">
             <div class="parashah-info">
                 <div class="reading-row">
                     <Editable field="torah-label-text" class="reading-label">Torah:</Editable>
@@ -44,7 +47,7 @@ import Editable from '../content/Editable.astro';
         </div>
 
         <!-- Triennial Readings -->
-        <div id="triennial-readings" class="reading-section" role="tabpanel" aria-labelledby="triennial-cycle-tab" hidden>
+        <div id="triennial-readings" class="reading-section" role="tabpanel" tabindex="0" aria-labelledby="triennial-cycle-tab" hidden>
             <div class="parashah-info">
                 <div class="reading-row">
                     <Editable field="torah-label-text" class="reading-label">Torah:</Editable>
@@ -79,20 +82,25 @@ import Editable from '../content/Editable.astro';
         color: var(--home-ink, #172236);
     }
 
-    .parashah-info {
-        border-bottom-color: var(--home-line, rgba(13, 51, 91, 0.16));
+    .card-body > .parashah-info:first-child {
+        flex-wrap: wrap;
+        gap: .25rem .55rem;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font-size: 1.125rem;
     }
 
-    .parashah-label,
-    .reading-label,
-    #parashah-name {
-        color: var(--home-blue-900, #0b2f5b);
+    .card-body :global(.parashah-label),
+    .reading-row :global(.reading-label) {
+        color: var(--home-muted);
+        font-size: 1.0625rem;
+        font-weight: 550;
+        white-space: normal;
     }
 
-    #parashah-name,
-    .reading-label {
-        font-weight: 700;
-    }
+    #parashah-name { color: var(--home-blue-900); font-weight: 650; }
+    .reading-section:focus-visible { outline: 3px solid #276387; outline-offset: 2px; }
 
     .reading-cycle-toggle {
         position: relative;
@@ -128,13 +136,14 @@ import Editable from '../content/Editable.astro';
     }
 
     .cycle-btn {
+        min-width: 0;
         border: 0;
         border-bottom: 2px solid transparent;
         border-radius: 0;
         background: transparent;
         box-shadow: none;
         color: var(--home-muted, #596476);
-        font-weight: 700;
+        font-weight: 600;
         transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
     }
 
@@ -148,7 +157,8 @@ import Editable from '../content/Editable.astro';
     .cycle-btn.active,
     .cycle-btn.active:hover {
         border-bottom-color: var(--home-gold-500, #d0a33d);
-        background: transparent;
+        background: rgb(193 150 64 / .085);
+        font-weight: 675;
         box-shadow: none;
         color: var(--home-blue-900, #0b2f5b);
     }
@@ -170,37 +180,47 @@ import Editable from '../content/Editable.astro';
     }
 
     .triennial-note {
-        border: 1px solid var(--home-line, rgba(13, 51, 91, 0.16));
-        border-left: 3px solid var(--home-gold-500, #d0a33d);
-        border-radius: 2px;
-        background: var(--home-cream-100, #f8f3e8);
-        color: var(--home-ink, #172236);
+        margin: .85rem 0 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
     }
 
-    .triennial-movement {
-        color: var(--home-blue-800, #123f72);
+    .triennial-movement { color: #76591d; font-size: 1rem; }
+
+    /* References read as short lines of scripture, with a shared label column. */
+    .card-body .parashah-info:has(.reading-text) {
+        display: grid;
+        grid-template-columns: 8rem minmax(0, 1fr);
+        align-items: baseline;
+        column-gap: .75rem;
+        row-gap: .25rem;
+        margin: 0;
+        padding: .9rem 0;
+        border-bottom: 1px solid var(--home-line);
     }
 
-    .reading-section .reading-text,
-    .parashah-info:has(.reading-text) .reading-text {
-        width: calc(100% - 16px);
-        margin-left: 16px;
-        border: 1px solid rgba(200, 154, 52, 0.34);
-        border-radius: 0.4rem;
-        background: var(--home-cream-100, #f8f3e8);
-        box-shadow: none;
-        color: var(--home-ink, #172236);
+    .reading-row { margin: 0; }
+    .card-body .parashah-info .reading-text {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--home-blue-900);
+        font: 525 1.2rem/1.45 var(--font-display);
+        overflow-wrap: anywhere;
     }
 
-    .reading-section .parashah-info:last-child {
-        border-bottom-color: var(--home-line, rgba(13, 51, 91, 0.16));
-    }
+    .brit-reading-source { grid-column: 1 / -1; }
+    .brit-reading-source:empty { display: none; }
 
     /* While the readings load, each value is a quiet bar the size of a reference. The
        "Loading..." text stays in the DOM for screen readers; the script replaces it. */
     .parashah-skeleton {
         display: inline-block;
-        min-width: 11em;
+        min-width: min(11em, 100%);
         border-radius: 5px;
         background: linear-gradient(100deg, var(--skeleton-base, #ece6d8) 40%, var(--skeleton-shine, #f7f3ea) 50%, var(--skeleton-base, #ece6d8) 60%) 0 0 / 300% 100%;
         color: transparent;
@@ -263,7 +283,7 @@ import Editable from '../content/Editable.astro';
     }
 
     .brit-reading-source {
-        margin: 0.45rem 0 0 1rem;
+        margin: .3rem 0 0;
         color: var(--home-muted, #596476);
         font-size: 1rem;
         line-height: 1.45;
@@ -287,11 +307,11 @@ import Editable from '../content/Editable.astro';
         background-color: var(--home-cream-100, #f8f3e8) !important;
     }
 
-    @media (max-width: 420px) {
-        .reading-section .reading-text,
-        .parashah-info:has(.reading-text) .reading-text {
-            width: calc(100% - 8px);
-            margin-left: 8px;
+    @media (max-width: 480px) {
+        .card-body .parashah-info:has(.reading-text) {
+            grid-template-columns: minmax(0, 1fr);
+            gap: .08rem;
+            padding: .8rem 0;
         }
     }
 </style>
@@ -376,20 +396,15 @@ import Editable from '../content/Editable.astro';
         return result.data as ParashahBundle;
     };
 
-    // Auto-fit text to prevent overflow
-    const autoFitText = (element: HTMLElement, minFontSize = 12) => {
-        const parent = element.parentElement;
-        if (!parent) return;
-
-        let fontSize = parseFloat(getComputedStyle(element).fontSize);
-        element.style.fontSize = '';
-
-        // Check if text overflows
-        while (element.scrollWidth > parent.clientWidth && fontSize > minFontSize) {
-            fontSize -= 0.5;
-            element.style.fontSize = `${fontSize}px`;
-        }
-    };
+    function readingSource(url: string, name: string) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.setAttribute('aria-describedby', 'new-tab-description');
+        link.textContent = name;
+        return link;
+    }
 
     const updateParashahUI = async (annualData: ParashahData, triennialData: ParashahData | null) => {
         document.getElementById('parashah-name')!.textContent = annualData.name;
@@ -399,8 +414,6 @@ import Editable from '../content/Editable.astro';
         const headerEl = document.getElementById('parashah-header');
         if (headerEl && annualData.date) {
             headerEl.textContent = `Weekly Parashah – ${formatParashahDate(annualData.date)}`;
-            // Auto-fit header text after render
-            requestAnimationFrame(() => autoFitText(headerEl, 13));
         }
 
         // Use the congregation's explicit source policy: FFOZ first, MJRC second,
@@ -432,7 +445,10 @@ import Editable from '../content/Editable.astro';
             // Continue with the schedule-backed default.
         }
         try {
-            const overrideResult = await fetchJson(`/api/content/${encodeURIComponent(britKey)}?optional=true`, 3000) as any;
+            const overrideResult = await fetchJson(`/api/content/${encodeURIComponent(britKey)}?optional=true`, 3000) as {
+                success?: boolean;
+                data?: { value?: string } | null;
+            };
             if (overrideResult.success && overrideResult.data === null) {
                 // A confirmed deletion is authoritative over a returning visitor's cache.
                 britOverride = null;
@@ -464,18 +480,10 @@ import Editable from '../content/Editable.astro';
             if (britOverride) {
                 britSource.textContent = 'Rabbi-approved reading for this Shabbat.';
             } else if (scheduledBritReading?.source === 'ffoz') {
-                const sourceLink = document.createElement('a');
-                sourceLink.href = scheduledBritReading.sourceUrl;
-                sourceLink.target = '_blank';
-                sourceLink.rel = 'noopener noreferrer';
-                sourceLink.textContent = 'First Fruits of Zion';
+                const sourceLink = readingSource(scheduledBritReading.sourceUrl, 'First Fruits of Zion');
                 britSource.replaceChildren('Suggested Gospel · ', sourceLink, ' · UMJC-endorsed calendar.');
             } else if (scheduledBritReading?.source === 'mjrc') {
-                const sourceLink = document.createElement('a');
-                sourceLink.href = scheduledBritReading.sourceUrl;
-                sourceLink.target = '_blank';
-                sourceLink.rel = 'noopener noreferrer';
-                sourceLink.textContent = 'Chayyei Yeshua';
+                const sourceLink = readingSource(scheduledBritReading.sourceUrl, 'Chayyei Yeshua');
                 britSource.replaceChildren(`MJRC fallback · Year ${scheduledBritReading.cycleYear} · `, sourceLink, '.');
             } else {
                 britSource.textContent = 'No FFOZ or MJRC reading is scheduled; see the weekly bulletin.';
@@ -530,11 +538,7 @@ import Editable from '../content/Editable.astro';
         }
 
         const prefix = mode === 'cached' ? 'Saved exact-date reading' : 'Exact-date readings';
-        const sourceLink = document.createElement('a');
-        sourceLink.href = 'https://www.hebcal.com/home/4277/leyning-torah-reading-api';
-        sourceLink.target = '_blank';
-        sourceLink.rel = 'noopener noreferrer';
-        sourceLink.textContent = 'Hebcal';
+        const sourceLink = readingSource('https://www.hebcal.com/home/4277/leyning-torah-reading-api', 'Hebcal');
         status.replaceChildren(`${prefix} via `, sourceLink, '.');
     };
 
@@ -597,6 +601,7 @@ import Editable from '../content/Editable.astro';
             const selected = button.dataset.cycle === cycle;
             button.classList.toggle('active', selected);
             button.setAttribute('aria-selected', String(selected));
+            button.tabIndex = selected ? 0 : -1;
         });
 
         const shown = cycle === 'annual' ? annualSection : triennialSection;
@@ -621,6 +626,17 @@ import Editable from '../content/Editable.astro';
     };
 
     toggleButtons.forEach(button => {
+        button.addEventListener('keydown', (event) => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            const available = [...toggleButtons].filter(tab => !tab.disabled && !tab.hidden);
+            if (available.length < 2) return;
+            event.preventDefault();
+            const offset = event.key === 'ArrowRight' ? 1 : -1;
+            const next = event.key === 'Home' ? available[0] : event.key === 'End' ? available.at(-1)
+                : available[(available.indexOf(button) + offset + available.length) % available.length];
+            next?.focus({ preventScroll: true });
+            next?.click();
+        });
         button.addEventListener('click', () => {
             const cycle = button.dataset.cycle;
             if (cycle === 'annual' || cycle === 'triennial') selectCycle(cycle);

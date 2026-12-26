@@ -1,13 +1,15 @@
 ---
 // Candle Lighting Times Card - Using Hebcal API
+import SiteIcon from '../SiteIcon.astro';
 import Editable from '../content/Editable.astro';
 ---
 <div class="feature-card">
-    <div class="card-header" role="heading" aria-level="3">
+    <div class="card-header" role="heading" aria-level="4">
+        <SiteIcon name="candles" />
         <Editable field="candle-card-title">Shabbat Candle Lighting</Editable>
     </div>
     <div class="card-body">
-        <div class="candle-times" id="candle-times" aria-live="polite" aria-busy="true">
+        <div class="candle-times" id="candle-times" aria-live="polite" aria-busy="true" tabindex="-1">
             <div class="candle-row">
                 <div>
                     <Editable field="candle.this-friday" as="div" class="candle-day">This Friday</Editable>
@@ -35,84 +37,15 @@ import Editable from '../content/Editable.astro';
                 <span class="live-dot"></span>
                 <span class="live-text">LIVE</span>
             </span>
-            <span class="updated-time" id="candle-updated-time"></span>
+            <span class="updated-time" id="candle-updated-time" role="status"></span>
+            <button type="button" class="shabbat-retry" id="candle-retry" aria-label="Retry loading candle lighting times" hidden>Retry</button>
         </div>
-        <div class="loader" id="candle-times-loader" style="display: none;"></div>
     </div>
 </div>
 
 <style>
-    .feature-card {
-        color: var(--home-ink, #172236);
-    }
-
-    .candle-times {
-        gap: 0;
-    }
-
-    .candle-row {
-        align-items: center;
-        gap: 1rem;
-        padding: 0.75rem 0;
-        border-bottom: 1px solid var(--home-line, rgba(13, 51, 91, 0.16));
-    }
-
-    .candle-row:first-child {
-        padding-top: 0;
-    }
-
-    .candle-row:last-child {
-        padding-bottom: 0;
-        border-bottom: 0;
-    }
-
-    .candle-day {
-        color: var(--home-blue-900, #0b2f5b);
-        font-weight: 700;
-    }
-
-    .candle-date {
-        color: var(--home-muted, #596476);
-    }
-
-    .candle-time {
-        color: var(--home-blue-900, #0b2f5b);
-        font-variant-numeric: tabular-nums;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .last-updated {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        font-size: 1rem;
-        color: var(--home-muted, #596476);
-        margin-top: 8px;
-        padding-top: 8px;
-        border-top: 1px solid var(--home-line, rgba(13, 51, 91, 0.16));
-    }
-
-    .live-indicator {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 2px 8px;
-        border: 1px solid rgba(208, 163, 61, 0.42);
-        border-radius: 999px;
-        background: var(--home-cream-100, #f8f3e8);
-        font-size: 1rem;
-        font-weight: 800;
-        color: var(--home-blue-800, #123f72);
-        opacity: 0;
-        transition: opacity 0.3s ease;
-    }
-
-    .live-indicator.active {
-        opacity: 1;
-    }
-
+    .candle-time { white-space: nowrap; }
+    .live-indicator { display: inline-flex; }
     .live-dot {
         position: relative;
         width: 6px;
@@ -148,7 +81,7 @@ import Editable from '../content/Editable.astro';
     }
 
     .candle-date .candle-skeleton {
-        min-width: 8.5em;
+        min-width: min(8.5em, 100%);
     }
 
     .candle-time > span {
@@ -187,14 +120,10 @@ import Editable from '../content/Editable.astro';
         color: var(--home-muted, #596476);
     }
 
-    .loader {
-        border-color: rgba(13, 51, 91, 0.16);
-        border-top-color: var(--home-gold-500, #d0a33d);
-    }
-
 </style>
 
 <script>
+    import { shabbatRefresh } from '../../lib/shabbatRefresh';
     import {
         addCalendarDays,
         formatCongregationDate,
@@ -225,24 +154,20 @@ import Editable from '../content/Editable.astro';
         };
     }
 
-    const fetchShabbatTimes = async (targetDate: string): Promise<HebcalResponse | null> => {
+    const fetchShabbatTimes = async (targetDate: string, signal: AbortSignal): Promise<HebcalResponse> => {
         const { year, month, day } = getCalendarDateParts(targetDate);
 
         const url = `https://www.hebcal.com/shabbat?cfg=json&zip=${HEBCAL_ZIP}&M=on&gy=${year}&gm=${month}&gd=${day}`;
 
-        try {
-            const response = await fetch(url);
-            if (!response.ok) throw new Error('API request failed');
-            return await response.json();
-        } catch (error) {
-            console.error('Hebcal API error:', error);
-            return null;
-        }
+        const response = await fetch(url, { signal });
+        if (!response.ok) throw new Error('Shabbat times unavailable');
+        return response.json();
     };
 
-    const loadCandleLighting = async () => {
+    const candleTimes = document.getElementById('candle-times');
+    const retry = document.getElementById('candle-retry');
+    if (candleTimes && retry instanceof HTMLButtonElement) {
         const liveIndicator = document.getElementById('candle-live-indicator');
-        const candleTimes = document.getElementById('candle-times');
         const updatedTimeEl = document.getElementById('candle-updated-time');
 
         const setText = (id: string, value: string) => {
@@ -252,23 +177,23 @@ import Editable from '../content/Editable.astro';
 
         const showUnavailableState = () => {
             ['next-friday-date', 'havdalah-date', 'following-friday-date'].forEach((id) => {
-                setText(id, 'Date unavailable');
+                setText(id, '');
             });
             ['candle-time-1', 'havdalah-time', 'candle-time-2'].forEach((id) => {
-                setText(id, 'Unavailable');
+                setText(id, '—');
             });
             liveIndicator?.classList.remove('active');
-            if (updatedTimeEl) updatedTimeEl.textContent = 'Times are temporarily unavailable';
+            if (updatedTimeEl) updatedTimeEl.textContent = 'Times are temporarily unavailable.';
         };
 
-        try {
+        const refresh = shabbatRefresh(candleTimes, retry, async signal => {
             const thisFriday = getNextFridayDate();
             const nextFriday = addCalendarDays(thisFriday, 7);
 
             // Fetch both weeks in parallel
             const [thisWeekData, nextWeekData] = await Promise.all([
-                fetchShabbatTimes(thisFriday),
-                fetchShabbatTimes(nextFriday)
+                fetchShabbatTimes(thisFriday, signal),
+                fetchShabbatTimes(nextFriday, signal)
             ]);
 
             const candleLighting = thisWeekData?.items?.find(item => item.category === 'candles');
@@ -300,17 +225,9 @@ import Editable from '../content/Editable.astro';
                 lastUpdated.classList.add('is-fresh');
             }
 
-        } catch (error) {
-            console.error('Error loading candle lighting times:', error);
-            showUnavailableState();
-        } finally {
-            candleTimes?.setAttribute('aria-busy', 'false');
-        }
-    };
+        }, showUnavailableState);
 
-    // Load on page load
-    loadCandleLighting();
-
-    // Refresh every 30 minutes
-    window.setInterval(loadCandleLighting, 30 * 60 * 1000);
+        void refresh();
+        window.setInterval(refresh, 30 * 60 * 1000);
+    }
 </script>

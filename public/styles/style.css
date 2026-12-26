@@ -314,13 +314,9 @@ ul.service-times-list li strong {
     color: #1e7e34;
 }
 
-/* Prevent email and phone wrapping */
-#contact-us-section a[href^="mailto:"],
-#contact-us-section a[href^="tel:"],
-a[href^="mailto:OhrHaTorahOC@gmail.com"],
-a[href^="tel:+17144061513"] {
-    white-space: nowrap !important;
-    display: inline-block !important;
+/* Keep long addresses readable at larger text sizes. */
+a[href^="mailto:"], a[href^="tel:"] {
+    overflow-wrap: anywhere;
 }
 
 /* Dropdown header links - all clickable by default */
@@ -364,6 +360,9 @@ button {
     border: 1px solid var(--gray-300);
     width: 100%;
 }
+
+/* The global flex declaration must not reveal controls awaiting data. */
+button[hidden] { display: none !important; }
 
 button i {
     margin-right: var(--space-sm);

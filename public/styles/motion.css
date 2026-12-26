@@ -321,3 +321,12 @@
         scroll-behavior: auto !important;
     }
 }
+
+@media (prefers-reduced-motion: no-preference) and (hover:hover) and (pointer:fine) {
+    :is(.text-link, .editorial-link-list a, .action-link, .home-arrival-steps a, .home-identity-links a) > .site-icon {
+        transition: translate 220ms var(--motion-ease-lux);
+    }
+    :is(.text-link, .editorial-link-list a, .action-link, .home-arrival-steps a, .home-identity-links a):hover > .site-icon { translate: 3px 0; }
+    .text-link[target="_blank"]:hover > .site-icon { translate: 2px -2px; }
+    .text-link[href^="#"]:hover > .site-icon { translate: 0 2px; }
+}

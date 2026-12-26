@@ -1,4 +1,5 @@
 ---
+import SiteIcon from '../components/SiteIcon.astro';
 // Page Layout - Used for interior pages (FAQ, About, Contact, etc.)
 import BaseLayout from './BaseLayout.astro';
 import Header from '../components/layout/Header.astro';
@@ -145,7 +146,7 @@ const showSectionCrumb = pageSection.sectionHref !== currentPath;
                 <slot />
             </div>
             <div class="page-footer">
-                    <a href="/" class="page-home-link"><Editable field="page.return-home">Return home</Editable> <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    <a href="/" class="page-home-link"><Editable field="page.return-home">Return home</Editable> <SiteIcon name="arrow" /></a>
             </div>
             </article>
             <SectionDivider from="var(--interior-cream)" to="var(--site-chrome-navy)" shape="rise" />

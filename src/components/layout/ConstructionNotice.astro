@@ -1,13 +1,15 @@
 ---
+import type { ComponentProps } from 'astro/types';
+import SiteIcon from '../SiteIcon.astro';
 import Editable from '../content/Editable.astro';
 // Safe direct-URL and no-JavaScript fallback. Draft content is never a client-side overlay.
 interface Props {
-    icon?: string;
+    icon?: ComponentProps<typeof SiteIcon>['name'];
 }
 
-const { icon = 'fas fa-person-digging' } = Astro.props;
+const { icon = 'quill' } = Astro.props;
 ---
 <section class="construction-notice pending-notice" data-admin-preview-gate aria-labelledby="construction-title">
-    <h2 id="construction-title" class="icon-heading"><i class={`${icon} editorial-icon`} aria-hidden="true"></i><Editable field="construction.title" as="span">We’re preparing this page.</Editable></h2>
+    <h2 id="construction-title" class="icon-heading"><SiteIcon name={icon} class="editorial-icon" /><Editable field="construction.title" as="span">We’re preparing this page.</Editable></h2>
     <Editable field="construction.text" as="p">This section is under construction. Please check back soon.</Editable>
 </section>

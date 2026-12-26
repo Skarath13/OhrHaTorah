@@ -1,4 +1,5 @@
 ---
+import SiteIcon from '../SiteIcon.astro';
 // Navigation component with dropdown menus
 import Editable from '../content/Editable.astro';
 ---
@@ -17,19 +18,19 @@ import Editable from '../content/Editable.astro';
                     aria-controls="nav-welcome-submenu"
                     data-nav-disclosure
                 >
-                    <i class="fas fa-home" aria-hidden="true"></i>
+                    <SiteIcon name="welcome" />
                     <Editable field="nav.welcome" as="span">Welcome</Editable>
-                    <i class="fas fa-chevron-down nav-chevron" aria-hidden="true"></i>
+                    <SiteIcon name="expand" class="nav-chevron" />
                 </button>
             </div>
             <div class="dropdown-content" id="nav-welcome-submenu">
-                <a href="/" aria-label="Home"><i class="fas fa-home"></i> <Editable field="nav.home" as="span">Home</Editable></a>
-                <a href="/about" aria-label="About Kehilat Ohr HaTorah"><i class="fas fa-info-circle"></i> <Editable field="nav.about" as="span">About Kehilat Ohr HaTorah</Editable></a>
-                <a href="/expect" aria-label="What to expect"><i class="fas fa-door-open"></i> <Editable field="nav.expect" as="span">What to expect</Editable></a>
-                <a href="/mission" aria-label="Our identity, vision, commitments, and values"><i class="fas fa-bullseye"></i> <Editable field="nav.identity" as="span">Our identity</Editable></a>
-                <a href="/#map" aria-label="Our location"><i class="fas fa-map-marker-alt"></i> <Editable field="nav.location" as="span">Our location</Editable></a>
-                <a href="/faq" aria-label="FAQs"><i class="fas fa-question-circle"></i> <Editable field="nav.faq" as="span">FAQs</Editable></a>
-                <a href="/umjc" aria-label="UMJC membership"><i class="fas fa-handshake"></i> <Editable field="nav.umjc" as="span">UMJC membership</Editable></a>
+                <a href="/" aria-label="Home"><SiteIcon name="home" /> <Editable field="nav.home" as="span">Home</Editable></a>
+                <a href="/about" aria-label="About Kehilat Ohr HaTorah"><SiteIcon name="info" /> <Editable field="nav.about" as="span">About Kehilat Ohr HaTorah</Editable></a>
+                <a href="/expect" aria-label="What to expect"><SiteIcon name="door" /> <Editable field="nav.expect" as="span">What to expect</Editable></a>
+                <a href="/mission" aria-label="Our identity, vision, commitments, and values"><SiteIcon name="david" /> <Editable field="nav.identity" as="span">Our identity</Editable></a>
+                <a href="/#map" aria-label="Our location"><SiteIcon name="pin" /> <Editable field="nav.location" as="span">Our location</Editable></a>
+                <a href="/faq" aria-label="FAQs"><SiteIcon name="questions" /> <Editable field="nav.faq" as="span">FAQs</Editable></a>
+                <a href="/umjc" aria-label="UMJC membership"><SiteIcon name="union" /> <Editable field="nav.umjc" as="span">UMJC membership</Editable></a>
             </div>
         </li>
         <li class="dropdown">
@@ -43,17 +44,17 @@ import Editable from '../content/Editable.astro';
                     aria-controls="nav-events-submenu"
                     data-nav-disclosure
                 >
-                    <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                    <SiteIcon name="candles" />
                     <Editable field="nav.events" as="span" class="nav-label-default">Events &amp; Services</Editable>
                     <Editable field="nav.events-compact" as="span" class="nav-label-compact" aria-hidden="true">Services</Editable>
-                    <i class="fas fa-chevron-down nav-chevron" aria-hidden="true"></i>
+                    <SiteIcon name="expand" class="nav-chevron" />
                 </button>
             </div>
             <div class="dropdown-content" id="nav-events-submenu">
-                <a href="/services" aria-label="Shabbat services"><i class="fas fa-star-of-david"></i> <Editable field="nav.services" as="span">Shabbat services</Editable></a>
-                <a href="/holidays" aria-label="Holidays"><i class="fas fa-calendar-day"></i> <Editable field="nav.holidays" as="span">Holidays</Editable></a>
-                <a href="/events" aria-label="Special events"><i class="fas fa-star"></i> <Editable field="nav.special-events" as="span">Special events</Editable></a>
-                <a href="/youth" aria-label="Shabbat School for youth"><i class="fas fa-child"></i> <Editable field="nav.youth" as="span">Shabbat School for youth</Editable></a>
+                <a href="/services" aria-label="Shabbat services"><SiteIcon name="david" /> <Editable field="nav.services" as="span">Shabbat services</Editable></a>
+                <a href="/holidays" aria-label="Holidays"><SiteIcon name="calendar" /> <Editable field="nav.holidays" as="span">Holidays</Editable></a>
+                <a href="/events" aria-label="Special events"><SiteIcon name="sun" /> <Editable field="nav.special-events" as="span">Special events</Editable></a>
+                <a href="/youth" aria-label="Shabbat School for youth"><SiteIcon name="sprout" /> <Editable field="nav.youth" as="span">Shabbat School for youth</Editable></a>
             </div>
         </li>
         <li class="dropdown">
@@ -67,14 +68,14 @@ import Editable from '../content/Editable.astro';
                     aria-controls="nav-community-submenu"
                     data-nav-disclosure
                 >
-                    <i class="fas fa-users" aria-hidden="true"></i>
+                    <SiteIcon name="people" />
                     <Editable field="nav.community" as="span">Community</Editable>
-                    <i class="fas fa-chevron-down nav-chevron" aria-hidden="true"></i>
+                    <SiteIcon name="expand" class="nav-chevron" />
                 </button>
             </div>
             <div class="dropdown-content" id="nav-community-submenu">
-                <a href="/#congregation-calendar" aria-label="Congregational Calendar"><i class="fas fa-calendar-alt"></i> <Editable field="nav.calendar" as="span">Congregational Calendar</Editable></a>
-                <a href="/israel" aria-label="Stand with Israel"><i class="fas fa-flag"></i> <Editable field="nav.israel" as="span">Stand with Israel</Editable></a>
+                <a href="/#congregation-calendar" aria-label="Congregational Calendar"><SiteIcon name="calendar" /> <Editable field="nav.calendar" as="span">Congregational Calendar</Editable></a>
+                <a href="/israel" aria-label="Stand with Israel"><SiteIcon name="flag" /> <Editable field="nav.israel" as="span">Stand with Israel</Editable></a>
             </div>
         </li>
         <li class="dropdown">
@@ -88,14 +89,14 @@ import Editable from '../content/Editable.astro';
                     aria-controls="nav-learn-submenu"
                     data-nav-disclosure
                 >
-                    <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                    <SiteIcon name="book" />
                     <Editable field="nav.learn" as="span">Learn</Editable>
-                    <i class="fas fa-chevron-down nav-chevron" aria-hidden="true"></i>
+                    <SiteIcon name="expand" class="nav-chevron" />
                 </button>
             </div>
             <div class="dropdown-content" id="nav-learn-submenu">
-                <a href="/#shabbat-activities-section" aria-label="Weekly Torah readings"><i class="fas fa-scroll"></i> <Editable field="nav.torah-readings" as="span">Weekly Torah readings</Editable></a>
-                <a href="/faq" aria-label="FAQs"><i class="fas fa-question-circle"></i> <Editable field="nav.faq" as="span">FAQs</Editable></a>
+                <a href="/#weekly-torah-readings" aria-label="Weekly Torah readings"><SiteIcon name="torah" /> <Editable field="nav.torah-readings" as="span">Weekly Torah readings</Editable></a>
+                <a href="/faq" aria-label="FAQs"><SiteIcon name="questions" /> <Editable field="nav.faq" as="span">FAQs</Editable></a>
             </div>
         </li>
         <li class="dropdown">
@@ -109,19 +110,19 @@ import Editable from '../content/Editable.astro';
                     aria-controls="nav-resources-submenu"
                     data-nav-disclosure
                 >
-                    <i class="fas fa-archive" aria-hidden="true"></i>
+                    <SiteIcon name="library" />
                     <Editable field="nav.resources" as="span">Resources</Editable>
-                    <i class="fas fa-chevron-down nav-chevron" aria-hidden="true"></i>
+                    <SiteIcon name="expand" class="nav-chevron" />
                 </button>
             </div>
             <div class="dropdown-content" id="nav-resources-submenu">
-                <a href="/resources" aria-label="Messianic Jewish resources"><i class="fas fa-book-open"></i> <Editable field="nav.resources-list" as="span">Messianic Jewish resources</Editable></a>
-                <a href="/umjc" aria-label="UMJC membership"><i class="fas fa-handshake"></i> <Editable field="nav.umjc" as="span">UMJC membership</Editable></a>
-                <a href="/#congregation-calendar" aria-label="Congregational Calendar"><i class="fas fa-calendar-alt"></i> <Editable field="nav.calendar" as="span">Congregational Calendar</Editable></a>
+                <a href="/resources" aria-label="Messianic Jewish resources"><SiteIcon name="book" /> <Editable field="nav.resources-list" as="span">Messianic Jewish resources</Editable></a>
+                <a href="/umjc" aria-label="UMJC membership"><SiteIcon name="union" /> <Editable field="nav.umjc" as="span">UMJC membership</Editable></a>
+                <a href="/#congregation-calendar" aria-label="Congregational Calendar"><SiteIcon name="calendar" /> <Editable field="nav.calendar" as="span">Congregational Calendar</Editable></a>
             </div>
         </li>
-        <li><a href="/contact" aria-label="Contact us"><i class="fas fa-envelope"></i><Editable field="nav.contact-us" as="span" class="nav-label-default">Contact Us</Editable><Editable field="nav.contact" as="span" class="nav-label-compact" aria-hidden="true">Contact</Editable></a></li>
-        <li><a href="/donate" class="donate-btn"><i class="fas fa-heart" aria-hidden="true"></i><Editable field="nav.donate" as="span">Give</Editable></a></li>
+        <li><a href="/contact" aria-label="Contact us"><SiteIcon name="mail" /><Editable field="nav.contact-us" as="span" class="nav-label-default">Contact Us</Editable><Editable field="nav.contact" as="span" class="nav-label-compact" aria-hidden="true">Contact</Editable></a></li>
+        <li><a href="/donate" class="donate-btn"><SiteIcon name="heart" /><Editable field="nav.donate" as="span">Give</Editable></a></li>
     </ul>
 </nav>
 
@@ -139,11 +140,25 @@ import Editable from '../content/Editable.astro';
     const navLinks = navigation?.querySelector<HTMLElement>('.nav-links') ?? null;
     const navTabs = Array.from(navLinks?.children ?? []) as HTMLElement[];
     let hoveredTab: HTMLElement | null = null;
-    // The tab bar rests under the section of the page being read, if it is in the menu.
-    const currentTab = navTabs.find(tab => Array.from(tab.querySelectorAll<HTMLAnchorElement>('a[href]')).some(link => {
-        const url = new URL(link.href, location.href);
-        return !url.hash && url.origin === location.origin && url.pathname === location.pathname;
-    })) ?? null;
+    let currentTab: HTMLElement | null = null;
+    // Named destinations on the homepage are separate menu items. Other
+    // fragments (e.g. a heading on the identity page) keep their parent page.
+    function syncDestination() {
+        const links = document.querySelectorAll<HTMLAnchorElement>(
+            '#nav-container a[href], #mobile-nav-dialog a[href]'
+        );
+        const path = location.pathname.replace(/\/+$/, '') || '/';
+        const anchor = [...links].find(link => link.hash && link.pathname === path && link.hash === location.hash);
+        links.forEach(link => {
+            if (link.pathname === path && link.hash === (anchor?.hash ?? '')) {
+                link.setAttribute('aria-current', anchor ? 'location' : 'page');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+        currentTab = navLinks?.querySelector<HTMLElement>('[aria-current]')?.closest('li') ?? null;
+        syncTabBar();
+    }
 
     // A hidden highlight appears in place ("snap"); once shown, later moves glide ("on").
     function showHighlight(host: HTMLElement, attribute: string, place: () => void) {
@@ -170,8 +185,9 @@ import Editable from '../content/Editable.astro';
             return;
         }
         showHighlight(navLinks, 'data-nav-bar', () => {
-            navLinks.style.setProperty('--nav-bar-x', `${tab.offsetLeft}px`);
-            navLinks.style.setProperty('--nav-bar-w', `${tab.offsetWidth}px`);
+            const width = Math.round(tab.offsetWidth * .66);
+            navLinks.style.setProperty('--nav-bar-x', `${tab.offsetLeft + (tab.offsetWidth - width) / 2}px`);
+            navLinks.style.setProperty('--nav-bar-w', `${width}px`);
             navLinks.style.setProperty('--nav-bar-color', getComputedStyle(tab).getPropertyValue('--nav-accent').trim());
         });
     }
@@ -235,6 +251,7 @@ import Editable from '../content/Editable.astro';
 
         const trigger = dropdown.querySelector<HTMLButtonElement>('[data-nav-disclosure]');
         trigger?.setAttribute('aria-expanded', String(expanded));
+        dropdown.querySelector('.dropdown-content')?.toggleAttribute('inert', !expanded);
         if (!expanded) {
             hoverOpenedDropdowns.delete(dropdown);
             dropdown.querySelector('.dropdown-content')?.removeAttribute('data-nav-row');
@@ -243,10 +260,33 @@ import Editable from '../content/Editable.astro';
     }
 
     function closeAllDropdowns(except: HTMLElement | null = null) {
+        cancelHoverIntent();
         dropdownItems.forEach(dropdown => {
             if (dropdown !== except) setDropdownState(dropdown, false);
         });
     }
+
+    // Preserve the normal Tab order. The arrow keys are an optional shortcut.
+    navigation?.addEventListener('keydown', event => {
+        if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        if (!desktopNavQuery.matches || !(event.target instanceof HTMLElement)) return;
+        const dropdown = event.target.closest<HTMLElement>('.dropdown');
+        if (!dropdown || event.target.isContentEditable) return;
+        const rows = Array.from(dropdown.querySelectorAll<HTMLElement>('.dropdown-content a'));
+        const index = rows.indexOf(event.target);
+        let target: HTMLElement | undefined;
+        if (event.key === 'ArrowDown') target = rows[(index + 1) % rows.length];
+        if (event.key === 'ArrowUp') target = index <= 0 ? rows.at(-1) : rows[index - 1];
+        if (index !== -1 && event.key === 'Home') target = rows[0];
+        if (index !== -1 && event.key === 'End') target = rows.at(-1);
+        if (!target) return;
+        event.preventDefault();
+        closeAllDropdowns(dropdown);
+        hoverOpenedDropdowns.delete(dropdown);
+        setDropdownState(dropdown, true);
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
 
     dropdownItems.forEach(dropdown => {
         const trigger = dropdown.querySelector<HTMLButtonElement>('[data-nav-disclosure]');
@@ -282,7 +322,10 @@ import Editable from '../content/Editable.astro';
             else hoverIntentTimer = window.setTimeout(open, HOVER_INTENT_MS);
         });
 
-        dropdown.addEventListener('focusout', () => {
+        dropdown.addEventListener('focusout', event => {
+            // Safari blurs a keyboard-focused trigger on mouse down without
+            // focusing the link. Let the click land before closing the panel.
+            if (!event.relatedTarget && dropdown.matches(':hover')) return;
             window.setTimeout(() => {
                 if (!dropdown.contains(document.activeElement)) {
                     setDropdownState(dropdown, false);
@@ -336,7 +379,10 @@ import Editable from '../content/Editable.astro';
     navigation?.addEventListener('focusout', () => window.setTimeout(syncTabBar, 0));
     navigation?.querySelectorAll<HTMLElement>('.dropdown-content').forEach(wireRowHighlight);
 
-    desktopNavQuery.addEventListener('change', () => closeAllDropdowns());
+    desktopNavQuery.addEventListener('change', () => {
+        hoveredTab = null;
+        closeAllDropdowns();
+    });
     window.addEventListener('resize', () => {
         dropdownItems.forEach(measureScroll);
         syncTabBar();
@@ -344,5 +390,7 @@ import Editable from '../content/Editable.astro';
     dropdownItems.forEach(measureScroll);
     // CSS hover/focus is a fallback only; enhanced menus share one visible/ARIA state.
     navigation?.setAttribute('data-nav-enhanced', '');
-    syncTabBar();
+    closeAllDropdowns();
+    window.addEventListener('hashchange', syncDestination);
+    syncDestination();
 </script>

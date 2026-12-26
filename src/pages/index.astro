@@ -1,4 +1,5 @@
 ---
+import SiteIcon from '../components/SiteIcon.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/layout/Header.astro';
 import Navigation from '../components/layout/Navigation.astro';
@@ -17,7 +18,7 @@ import Editable from '../components/content/Editable.astro';
 import EditableImage from '../components/content/EditableImage.astro';
 ---
 
-<BaseLayout stylesheets={["/styles/home.css?rev=20261218-home-1"]}>
+<BaseLayout stylesheets={["/styles/home.css?rev=20261226-home-1"]}>
     <div class="home-site-chrome site-navigation-shell">
         <Header showLogo={false} showMobileMark={false} />
         <Navigation />
@@ -30,11 +31,10 @@ import EditableImage from '../components/content/EditableImage.astro';
             <div class="home-hero-media" aria-hidden="true">
                 <video
                     id="home-hero-video"
-                    autoplay
                     loop
                     muted
                     playsinline
-                    preload="auto"
+                    preload="none"
                     disablepictureinpicture
                 >
                     <source
@@ -50,7 +50,7 @@ import EditableImage from '../components/content/EditableImage.astro';
 
             <div class="home-shell home-hero-inner">
                 <div class="home-hero-logo" data-hero-scroll-host>
-                    <img src="/images/logo.png" alt="Kehilat Ohr HaTorah" width="612" height="408">
+                    <img src="/images/logo.png" alt="Kehilat Ohr HaTorah" width="612" height="408" fetchpriority="high">
                     <script is:inline>
                         // Hide the flat logo before first paint only when the 3D unfurl can run,
                         // and only on the first home visit of a browser session.
@@ -59,6 +59,10 @@ import EditableImage from '../components/content/EditableImage.astro';
                             try { seen = window.sessionStorage.getItem('oht-hero-scroll-seen') === '1'; } catch (error) { seen = false; }
                             if (!seen && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'WebGL2RenderingContext' in window) {
                                 host.dataset.heroScroll = 'pending';
+                                // Keep the logo visible even if the page module never arrives.
+                                window.setTimeout(function () {
+                                    if (host.dataset.heroScroll === 'pending') delete host.dataset.heroScroll;
+                                }, 3000);
                             }
                         })(document.currentScript.parentElement);
                     </script>
@@ -68,25 +72,26 @@ import EditableImage from '../components/content/EditableImage.astro';
                         <Editable field="main-title-text">Shalom, and welcome to Kehilat Ohr HaTorah</Editable>
                     </h1>
                     <Editable field="intro-text-1" as="p" class="home-hero-intro"><strong>Kehilat Ohr HaTorah</strong> is a Messianic Jewish synagogue in Orange County, California. We warmly welcome both Jewish and non-Jewish individuals, interfaith couples, and families.</Editable>
-                    <div class="home-hero-actions" aria-label="Plan a visit">
+                    <div class="home-hero-actions" role="group" aria-label="Plan a visit">
                         <a class="home-button home-button-primary" href="#location">
                             <Editable field="home.hero-cta-visit" as="span">Plan Your Visit</Editable>
-                            <span class="icon-swap" aria-hidden="true"><i class="fas fa-arrow-right"></i><i class="fas fa-arrow-right"></i></span>
+                            <span class="icon-swap" aria-hidden="true"><SiteIcon name="arrow" /><SiteIcon name="arrow" /></span>
                         </a>
                         <a
                             class="home-button home-button-secondary"
                             href="https://www.google.com/maps/dir/?api=1&destination=Kehilat+OhrHaTorah+Messianic+Jewish+Synagogue,+10460+Slater+Ave,+Fountain+Valley,+CA+92708"
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel="noopener noreferrer" aria-describedby="new-tab-description"
                         >
                             <Editable field="home.hero-cta-directions" as="span">Get Directions</Editable>
-                            <span class="icon-swap" data-dir="up-right" aria-hidden="true"><i class="fas fa-up-right-from-square"></i><i class="fas fa-up-right-from-square"></i></span>
+                            <span class="icon-swap" data-dir="up-right" aria-hidden="true"><SiteIcon name="external" /><SiteIcon name="external" /></span>
                         </a>
                     </div>
                 </div>
             </div>
             <button class="home-hero-video-toggle" id="home-hero-video-toggle" type="button" aria-controls="home-hero-video" aria-label="Pause background video" hidden>
-                <i class="fas fa-pause" aria-hidden="true"></i>
+                <SiteIcon name="pause" class="hero-pause" />
+                <SiteIcon name="play" class="hero-play" />
             </button>
         </section>
 
@@ -110,7 +115,7 @@ import EditableImage from '../components/content/EditableImage.astro';
 
                     <div class="home-about-aside">
                         <div class="home-about-visual">
-                            <EditableImage field="home.image-olive-branches" class="home-about-atmosphere" src="/images/generated/olive-branches.webp" srcset="/images/generated/olive-branches-480.webp 480w, /images/generated/olive-branches-960.webp 960w, /images/generated/olive-branches.webp 1536w" sizes="(max-width: 760px) 100vw, 45vw" alt="Illustration of olive branches in warm sunlight" width="1536" height="1024" loading="lazy" decoding="async" />
+                            <EditableImage field="home.image-olive-branches" class="home-about-atmosphere" src="/images/generated/olive-branches.webp" srcset="/images/generated/olive-branches-480.webp 480w, /images/generated/olive-branches-960.webp 960w, /images/generated/olive-branches.webp 1536w" sizes="(max-width: 767px) 115vw, (max-width: 980px) 82vw, min(55vw, 640px)" alt="Illustration of olive branches in warm sunlight" width="1536" height="1024" loading="lazy" decoding="async" />
                             <figure class="home-rabbi-portrait">
                                 <div class="home-rabbi-image-frame">
                                     <EditableImage
@@ -144,12 +149,12 @@ import EditableImage from '../components/content/EditableImage.astro';
                         <div class="home-umjc-links">
                             <a class="home-text-link" href="https://www.umjc.org/" target="_blank" rel="noopener noreferrer">
                                 <Editable field="home.umjc-link-visit" as="span">Visit the UMJC</Editable>
-                                <span class="icon-swap" data-dir="up-right" aria-hidden="true"><i class="fas fa-up-right-from-square"></i><i class="fas fa-up-right-from-square"></i></span>
+                                <span class="icon-swap" data-dir="up-right" aria-hidden="true"><SiteIcon name="external" /><SiteIcon name="external" /></span>
                                 <span class="visually-hidden"> (opens in a new tab)</span>
                             </a>
                             <a class="home-text-link" href="https://www.umjc.org/statement-of-faith" target="_blank" rel="noopener noreferrer">
                                 <Editable field="home.umjc-link-faith" as="span">UMJC Statement of Faith</Editable>
-                                <span class="icon-swap" data-dir="up-right" aria-hidden="true"><i class="fas fa-up-right-from-square"></i><i class="fas fa-up-right-from-square"></i></span>
+                                <span class="icon-swap" data-dir="up-right" aria-hidden="true"><SiteIcon name="external" /><SiteIcon name="external" /></span>
                                 <span class="visually-hidden"> (opens in a new tab)</span>
                             </a>
                         </div>
@@ -158,11 +163,11 @@ import EditableImage from '../components/content/EditableImage.astro';
                     <div class="home-about-actions">
                         <a class="home-text-link" href="/about">
                             <Editable field="home.about-link-learn" as="span">Learn more about us</Editable>
-                            <span class="icon-swap" aria-hidden="true"><i class="fas fa-arrow-right"></i><i class="fas fa-arrow-right"></i></span>
+                            <span class="icon-swap" aria-hidden="true"><SiteIcon name="arrow" /><SiteIcon name="arrow" /></span>
                         </a>
                         <a class="home-text-link" href="/umjc">
                             <Editable field="home.about-link-umjc" as="span">Our UMJC membership</Editable>
-                            <span class="icon-swap" aria-hidden="true"><i class="fas fa-arrow-right"></i><i class="fas fa-arrow-right"></i></span>
+                            <span class="icon-swap" aria-hidden="true"><SiteIcon name="arrow" /><SiteIcon name="arrow" /></span>
                         </a>
                     </div>
                 </div>
@@ -181,9 +186,9 @@ import EditableImage from '../components/content/EditableImage.astro';
                 </div>
 
                 <nav class="home-identity-links" aria-label="Read our identity">
-                    <a href="/mission#vision-and-purpose"><Editable field="home.identity-link-vision" as="span">Vision and Purpose</Editable><span aria-hidden="true">→</span></a>
-                    <a href="/mission#core-commitments"><Editable field="home.identity-link-commitments" as="span">Core Commitments and Affirmations</Editable><span aria-hidden="true">→</span></a>
-                    <a href="/mission#core-values"><Editable field="home.identity-link-values" as="span">Core Values</Editable><span aria-hidden="true">→</span></a>
+                    <a href="/mission#vision-and-purpose"><Editable field="home.identity-link-vision" as="span">Vision and Purpose</Editable><SiteIcon name="arrow" /></a>
+                    <a href="/mission#core-commitments"><Editable field="home.identity-link-commitments" as="span">Core Commitments and Affirmations</Editable><SiteIcon name="arrow" /></a>
+                    <a href="/mission#core-values"><Editable field="home.identity-link-values" as="span">Core Values</Editable><SiteIcon name="arrow" /></a>
                 </nav>
             </div>
         </section>
@@ -200,7 +205,7 @@ import EditableImage from '../components/content/EditableImage.astro';
 
                 <div class="home-visit-grid">
                     <figure class="home-visit-image">
-                        <EditableImage field="home.image-mezuzah" src="/images/generated/mezuzah-light.webp" srcset="/images/generated/mezuzah-light-480.webp 480w, /images/generated/mezuzah-light-960.webp 960w, /images/generated/mezuzah-light.webp 1024w" sizes="(max-width: 760px) 100vw, 45vw" alt="Illustration of a mezuzah on a warmly lit doorway" width="1024" height="1536" loading="lazy" decoding="async" />
+                        <EditableImage field="home.image-mezuzah" src="/images/generated/mezuzah-light.webp" srcset="/images/generated/mezuzah-light-480.webp 480w, /images/generated/mezuzah-light-960.webp 960w, /images/generated/mezuzah-light.webp 1024w" sizes="(max-width: 767px) calc(100vw - 36px), min(36vw, 410px)" alt="Illustration of a mezuzah on a warmly lit doorway" width="1024" height="1536" loading="lazy" decoding="async" />
                     </figure>
                     <div class="home-arrival-panel">
                         <h3><Editable field="sidebar-welcome-title">Shalom, visitor</Editable></h3>
@@ -218,17 +223,17 @@ import EditableImage from '../components/content/EditableImage.astro';
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4"></path><path d="M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path><path d="M15 3v4"></path><path d="M7 3v4"></path><path d="M3 11h16"></path><path d="M18 16.496v1.504l1 1"></path></svg>
                                         </span>
                                         <Editable field="home.visit-step-times" as="strong">Service times</Editable>
-                                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                                        <SiteIcon name="arrow" />
                                     </a>
                                 </li>
                                 <li>
-                                    <a href="https://www.google.com/maps/dir/?api=1&destination=Kehilat+OhrHaTorah+Messianic+Jewish+Synagogue,+10460+Slater+Ave,+Fountain+Valley,+CA+92708" target="_blank" rel="noopener noreferrer">
+                                    <a href="https://www.google.com/maps/dir/?api=1&destination=Kehilat+OhrHaTorah+Messianic+Jewish+Synagogue,+10460+Slater+Ave,+Fountain+Valley,+CA+92708" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-description">
                                         <span class="home-arrival-icon" aria-hidden="true">
                                             <!-- Tabler Icons: map-pin, MIT License -->
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"></path><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"></path></svg>
                                         </span>
                                         <Editable field="home.visit-step-directions" as="strong">Directions</Editable>
-                                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                                        <SiteIcon name="external" />
                                     </a>
                                 </li>
                                 <li>
@@ -238,7 +243,7 @@ import EditableImage from '../components/content/EditableImage.astro';
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h8"></path><path d="M8 13h6"></path><path d="M14 18h-1l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v4.5"></path><path d="M19 22v.01"></path><path d="M19 19a2.003 2.003 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"></path></svg>
                                         </span>
                                         <Editable field="home.visit-step-faq" as="strong">FAQs</Editable>
-                                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                                        <SiteIcon name="arrow" />
                                     </a>
                                 </li>
                             </ol>
@@ -254,25 +259,25 @@ import EditableImage from '../components/content/EditableImage.astro';
                         <a
                             href="https://www.google.com/maps/dir/?api=1&destination=Kehilat+OhrHaTorah+Messianic+Jewish+Synagogue,+10460+Slater+Ave,+Fountain+Valley,+CA+92708"
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel="noopener noreferrer" aria-describedby="new-tab-description"
                             class="home-text-link"
                         >
                             <Editable field="home.map-link" as="span">Open directions</Editable>
-                            <span class="icon-swap" data-dir="up-right" aria-hidden="true"><i class="fas fa-up-right-from-square"></i><i class="fas fa-up-right-from-square"></i></span>
+                            <span class="icon-swap" data-dir="up-right" aria-hidden="true"><SiteIcon name="external" /><SiteIcon name="external" /></span>
                         </a>
                     </article>
 
                     <div class="home-visit-utility" id="contact-us-section">
                         <div>
-                            <span class="home-utility-icon-wrap"><svg class="home-utility-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 21v-6.5a3.5 3.5 0 0 0 -7 0v6.5h18v-6a4 4 0 0 0 -4 -4h-10.5"></path><path d="M12 11v-8h4l2 2l-2 2h-4"></path><path d="M6 15h1"></path></svg></span>
+                            <span class="home-utility-icon-wrap"><SiteIcon name="mailbox" class="home-utility-icon" /></span>
                             <div class="home-utility-copy"><Editable field="home.contact-mailbox-label" as="strong">Mailbox</Editable><Editable field="home.contact-mailbox-address" as="p">360 E. 1st Street, #856<br>Tustin, CA 92780</Editable></div>
                         </div>
                         <div>
-                            <span class="home-utility-icon-wrap"><svg class="home-utility-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10"></path><path d="M3 7l9 6l9 -6"></path></svg></span>
+                            <span class="home-utility-icon-wrap"><SiteIcon name="mail" class="home-utility-icon" /></span>
                             <div class="home-utility-copy"><Editable field="home.contact-email-label" as="strong">Email</Editable><p><a href="mailto:OhrHaTorahOC@gmail.com">OhrHaTorahOC@gmail.com</a></p></div>
                         </div>
                         <div>
-                            <span class="home-utility-icon-wrap"><svg class="home-utility-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"></path></svg></span>
+                            <span class="home-utility-icon-wrap"><SiteIcon name="phone" class="home-utility-icon" /></span>
                             <div class="home-utility-copy"><Editable field="home.contact-call-label" as="strong">Call</Editable><p><a href="tel:+17144061513">(714) 406-1513</a></p></div>
                         </div>
                     </div>
@@ -282,7 +287,7 @@ import EditableImage from '../components/content/EditableImage.astro';
 
         <SectionDivider from="var(--home-cream-50)" to="var(--home-cream-100)" shape="crest" compact />
 
-        <section class="home-section home-this-shabbat" aria-labelledby="this-shabbat-title">
+        <section id="shabbat-activities-section" class="home-section home-this-shabbat" aria-labelledby="this-shabbat-title">
             <div class="home-shell">
                 <div class="home-section-heading" data-home-motion-heading>
                     <div>
@@ -291,7 +296,7 @@ import EditableImage from '../components/content/EditableImage.astro';
                 </div>
 
                 <div class="home-shabbat-primary">
-                    <article class="home-schedule-card" id="shabbat-activities-section">
+                    <article class="home-schedule-card">
 
                         <Editable field="home.shabbat-service-title" as="h3">Afternoon Shabbat Service</Editable>
                         <div class="home-shabbat-timeline">
@@ -310,14 +315,14 @@ import EditableImage from '../components/content/EditableImage.astro';
                             <Editable field="home.shabbat-note" as="p" class="home-timeline-note">We plan to transition to morning services (<em>Shacharit</em>).</Editable>
                         </div>
                         <figure class="home-schedule-image">
-                            <EditableImage field="home.image-shabbat-guitar" src="/images/generated/shabbat-guitar.webp" srcset="/images/generated/shabbat-guitar-480.webp 480w, /images/generated/shabbat-guitar-960.webp 960w, /images/generated/shabbat-guitar.webp 1024w" sizes="(max-width: 767px) calc(100vw - 72px), (max-width: 900px) 80vw, 40vw" alt="Illustration of an acoustic guitar beside a wooden bench with navy linen in warm afternoon light" width="1024" height="1024" loading="lazy" decoding="async" />
+                            <EditableImage field="home.image-shabbat-guitar" src="/images/generated/shabbat-guitar.webp" srcset="/images/generated/shabbat-guitar-480.webp 480w, /images/generated/shabbat-guitar-960.webp 960w, /images/generated/shabbat-guitar.webp 1024w" sizes="(max-width: 900px) min(calc(100vw - 72px), 448px), 460px" alt="Illustration of an acoustic guitar beside a wooden bench with navy linen in warm afternoon light" width="1024" height="1024" loading="lazy" decoding="async" />
                         </figure>
                     </article>
 
-                    <section class="home-reading-card" aria-labelledby="weekly-readings-title">
+                    <section class="home-reading-card" id="weekly-torah-readings" aria-labelledby="weekly-readings-title" tabindex="-1">
                         <Editable field="home.readings-title" as="h3" class="home-reading-heading" id="weekly-readings-title">Explore this week's Torah readings</Editable>
                         <figure class="home-reading-image">
-                            <EditableImage field="home.image-torah-study" src="/images/generated/torah-study.webp" srcset="/images/generated/torah-study-480.webp 480w, /images/generated/torah-study-960.webp 960w, /images/generated/torah-study.webp 1536w" sizes="(max-width: 760px) 100vw, 45vw" alt="Illustration of study books, a tallit, and a Torah reading pointer" width="1536" height="1024" loading="lazy" decoding="async" />
+                            <EditableImage field="home.image-torah-study" src="/images/generated/torah-study.webp" srcset="/images/generated/torah-study-480.webp 480w, /images/generated/torah-study-960.webp 960w, /images/generated/torah-study.webp 1536w" sizes="(max-width: 900px) calc(100vw - 36px), min(56vw, 661px)" alt="Illustration of study books, a tallit, and a Torah reading pointer" width="1536" height="1024" loading="lazy" decoding="async" />
                             <figcaption><Editable field="home.readings-caption">Torah for this week</Editable></figcaption>
                         </figure>
                         <ParashahCard />
@@ -326,7 +331,7 @@ import EditableImage from '../components/content/EditableImage.astro';
                             <Editable field="home.torah-club-text" as="p">Torah Club, from First Fruits of Zion, is a weekly small-group Bible study. Use their club finder to locate a club near you.</Editable>
                             <a class="home-text-link" href="https://ffoz.org/torahclub/clubfinder" target="_blank" rel="noopener noreferrer">
                                 <Editable field="home.torah-club-link" as="span">Find a Torah Club</Editable>
-                                <span class="icon-swap" data-dir="up-right" aria-hidden="true"><i class="fas fa-up-right-from-square"></i><i class="fas fa-up-right-from-square"></i></span>
+                                <span class="icon-swap" data-dir="up-right" aria-hidden="true"><SiteIcon name="external" /><SiteIcon name="external" /></span>
                                 <span class="visually-hidden"> (opens in a new tab)</span>
                             </a>
                         </aside>
@@ -353,14 +358,7 @@ import EditableImage from '../components/content/EditableImage.astro';
 
         <aside class="home-torah-quote" aria-label="A reflection from Scripture">
             <div class="home-shell">
-                <div class="home-torah-quote-icon" aria-hidden="true">
-                    <!-- Tabler Icons: book-2, MIT License -->
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 4v16h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12"></path>
-                        <path d="M19 16h-12a2 2 0 0 0 -2 2"></path>
-                        <path d="M9 8h6"></path>
-                    </svg>
-                </div>
+                <div class="home-torah-quote-icon" aria-hidden="true"></div>
                 <blockquote class="home-torah-quote-primary">
                     <Editable field="home.quote-primary" as="p">“God’s Torah <span class="home-verse-keep">is a Tree of Life</span> <span class="home-verse-keep" lang="he-Latn">[etz chaim]</span> <span class="home-verse-keep">for those who take hold of it</span>, <span class="home-verse-keep">and happy</span> <span class="home-verse-keep">are those who uphold it</span>. <span class="home-verse-keep">Its ways</span> <span class="home-verse-keep">are ways of pleasantness</span>, <span class="home-verse-keep">and all its paths are peace.</span>”</Editable>
                     <Editable field="home.quote-primary-cite" as="cite">Proverbs 3:17–18</Editable>
@@ -381,7 +379,7 @@ import EditableImage from '../components/content/EditableImage.astro';
                 </div>
                 <div class="home-calendar-layout">
                     <figure class="home-calendar-image">
-                        <EditableImage field="home.image-holiday-table" src="/images/generated/holiday-table.webp" srcset="/images/generated/holiday-table-480.webp 480w, /images/generated/holiday-table-960.webp 960w, /images/generated/holiday-table.webp 1024w" sizes="(max-width: 760px) 100vw, 45vw" alt="Illustration of a Shabbat table with two candles, challah, and a kiddush cup" width="1024" height="1536" loading="lazy" decoding="async" />
+                        <EditableImage field="home.image-holiday-table" src="/images/generated/holiday-table.webp" srcset="/images/generated/holiday-table-480.webp 480w, /images/generated/holiday-table-960.webp 960w, /images/generated/holiday-table.webp 1024w" sizes="(max-width: 980px) max(150px, 32vw), min(23vw, 272px)" alt="Illustration of a Shabbat table with two candles, challah, and a kiddush cup" width="1024" height="1536" loading="lazy" decoding="async" />
                         <figcaption>
                             <Editable field="home.calendar-caption-title" as="strong">Gather through the Jewish year.</Editable>
                             <Editable field="home.calendar-caption-text" as="span">Shabbat, holidays, learning, and community.</Editable>
@@ -404,7 +402,9 @@ import EditableImage from '../components/content/EditableImage.astro';
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
         if (heroVideo) {
-            let heroIsVisible = true;
+            // The still image is already in the CSS. Start the download only
+            // when the hero is in view and the visitor wants motion.
+            let heroIsVisible = false;
             // A visitor who pauses the hero keeps it paused for the rest of the visit (WCAG 2.2.2).
             const PAUSE_KEY = 'oht-hero-video-paused';
             const heroToggle = document.getElementById('home-hero-video-toggle') as HTMLButtonElement | null;
@@ -414,6 +414,7 @@ import EditableImage from '../components/content/EditableImage.astro';
             try { userPaused = window.sessionStorage.getItem(PAUSE_KEY) === '1'; } catch { userPaused = false; }
             let autoplayRetryTimer = 0;
             let autoplayRetryCount = 0;
+            let needsGesture = false;
 
             heroVideo.muted = true;
             heroVideo.defaultMuted = true;
@@ -425,10 +426,25 @@ import EditableImage from '../components/content/EditableImage.astro';
                 autoplayRetryTimer = 0;
             };
 
+            const syncHeroToggle = () => {
+                if (!heroToggle) return;
+                const paused = userPaused || needsGesture;
+                heroToggle.hidden = heroVideo.hidden || reducedMotion.matches || phoneHero.matches;
+                heroToggle.setAttribute('aria-label', paused ? 'Play background video' : 'Pause background video');
+                heroToggle.toggleAttribute('data-paused', paused);
+            };
+
+            const showStillImage = () => {
+                clearAutoplayRetry();
+                heroVideo.hidden = true;
+                heroVideo.pause();
+                syncHeroToggle();
+            };
+
             const requestHeroPlayback = () => {
                 clearAutoplayRetry();
-
-                if (heroToggle) heroToggle.hidden = reducedMotion.matches || phoneHero.matches;
+                syncHeroToggle();
+                if (heroVideo.hidden) return;
                 const pausedByVisitor = userPaused && !phoneHero.matches;
                 if (pausedByVisitor || reducedMotion.matches || document.hidden || !heroIsVisible) {
                     heroVideo.pause();
@@ -438,8 +454,16 @@ import EditableImage from '../components/content/EditableImage.astro';
                 heroVideo.muted = true;
                 void heroVideo.play().then(() => {
                     autoplayRetryCount = 0;
-                }).catch(() => {
-                    if (autoplayRetryCount >= 3) return;
+                    needsGesture = false;
+                    syncHeroToggle();
+                }).catch((error) => {
+                    if (error.name === 'AbortError' || heroVideo.hidden) return;
+                    if (error.name === 'NotSupportedError') return showStillImage();
+                    if (error.name === 'NotAllowedError' || autoplayRetryCount >= 3) {
+                        needsGesture = true;
+                        syncHeroToggle();
+                        return;
+                    }
                     autoplayRetryCount += 1;
                     autoplayRetryTimer = window.setTimeout(requestHeroPlayback, 250 * autoplayRetryCount);
                 });
@@ -450,24 +474,20 @@ import EditableImage from '../components/content/EditableImage.astro';
                 requestHeroPlayback();
             }, { threshold: 0.08 });
 
-            const syncHeroToggle = () => {
-                if (!heroToggle) return;
-                heroToggle.setAttribute('aria-label', userPaused ? 'Play background video' : 'Pause background video');
-                heroToggle.querySelector('i')?.setAttribute('class', userPaused ? 'fas fa-play' : 'fas fa-pause');
-            };
-
             heroToggle?.addEventListener('click', () => {
-                userPaused = !userPaused;
+                userPaused = !(userPaused || needsGesture);
+                needsGesture = false;
                 try {
                     if (userPaused) window.sessionStorage.setItem(PAUSE_KEY, '1');
                     else window.sessionStorage.removeItem(PAUSE_KEY);
                 } catch { /* storage unavailable: the choice lasts for this page only */ }
-                syncHeroToggle();
                 requestHeroPlayback();
             });
-            syncHeroToggle();
 
             heroObserver.observe(heroVideo);
+            heroVideo.addEventListener('error', showStillImage);
+            // The browser tries each source in order. Keep the WebM fallback.
+            heroVideo.querySelector('source:last-of-type')?.addEventListener('error', showStillImage);
             reducedMotion.addEventListener('change', requestHeroPlayback);
             phoneHero.addEventListener('change', requestHeroPlayback);
             heroVideo.addEventListener('loadeddata', requestHeroPlayback);
@@ -475,7 +495,8 @@ import EditableImage from '../components/content/EditableImage.astro';
             document.addEventListener('visibilitychange', requestHeroPlayback);
             window.addEventListener('pageshow', requestHeroPlayback);
 
-            const retryAfterInteraction = () => {
+            const retryAfterInteraction = (event: Event) => {
+                if (event.target instanceof Node && heroToggle?.contains(event.target)) return;
                 autoplayRetryCount = 0;
                 requestHeroPlayback();
             };
@@ -488,15 +509,9 @@ import EditableImage from '../components/content/EditableImage.astro';
 
         const heroScrollHost = document.querySelector<HTMLElement>('[data-hero-scroll-host][data-hero-scroll="pending"]');
         if (heroScrollHost) {
-            // Show the flat logo if three.js or WebGL fails or is too slow to start.
-            const showFlatLogo = () => {
-                if (heroScrollHost.dataset.heroScroll === 'pending') delete heroScrollHost.dataset.heroScroll;
-            };
-            const slowStart = window.setTimeout(showFlatLogo, 3000);
             void import('../lib/heroScroll.ts')
                 .then(({ mountHeroScroll }) => {
                     if (heroScrollHost.dataset.heroScroll !== 'pending') return;
-                    window.clearTimeout(slowStart);
                     return mountHeroScroll(heroScrollHost);
                 })
                 .catch(() => {

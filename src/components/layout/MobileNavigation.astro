@@ -1,4 +1,5 @@
 ---
+import SiteIcon from '../SiteIcon.astro';
 // Mobile-only navigation. It intentionally uses unique class names and a
 // top-layer dialog so legacy desktop navigation CSS cannot change its geometry.
 import Editable from '../content/Editable.astro';
@@ -7,8 +8,8 @@ import Editable from '../content/Editable.astro';
 <dialog class="mobile-nav-dialog" id="mobile-nav-dialog" aria-label="Primary navigation">
     <header class="mobile-nav-header">
         <span class="mobile-nav-title"><Editable field="nav.menu">Menu</Editable></span>
-        <button class="mobile-nav-close" id="mobile-nav-close" type="button" aria-label="Close navigation menu">
-            <i class="fas fa-times" aria-hidden="true"></i>
+        <button class="mobile-nav-close" id="mobile-nav-close" type="button" commandfor="mobile-nav-dialog" command="close" aria-label="Close navigation menu">
+            <SiteIcon name="close" />
             <Editable field="nav.close" as="span">Close</Editable>
         </button>
     </header>
@@ -17,79 +18,79 @@ import Editable from '../content/Editable.astro';
         <div class="mobile-nav-list">
             <details class="mobile-nav-group">
                 <summary class="mobile-nav-summary">
-                    <i class="fas fa-home mobile-nav-icon" aria-hidden="true"></i>
+                    <SiteIcon name="welcome" class="mobile-nav-icon" />
                     <Editable field="nav.welcome" as="span">Welcome</Editable>
-                    <i class="fas fa-chevron-down mobile-nav-chevron" aria-hidden="true"></i>
+                    <SiteIcon name="expand" class="mobile-nav-chevron" />
                 </summary>
                 <div class="mobile-nav-submenu">
-                    <a class="mobile-nav-submenu-link mobile-nav-landing-link" href="/"><i class="fas fa-home" aria-hidden="true"></i><Editable field="nav.home" as="span">Home</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/about"><i class="fas fa-info-circle" aria-hidden="true"></i><Editable field="nav.about" as="span">About Kehilat Ohr HaTorah</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/expect"><i class="fas fa-door-open" aria-hidden="true"></i><Editable field="nav.expect" as="span">What to expect</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/mission"><i class="fas fa-bullseye" aria-hidden="true"></i><Editable field="nav.identity" as="span">Our identity</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/#map"><i class="fas fa-map-marker-alt" aria-hidden="true"></i><Editable field="nav.location" as="span">Our location</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/faq"><i class="fas fa-question-circle" aria-hidden="true"></i><Editable field="nav.faq" as="span">FAQs</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/umjc"><i class="fas fa-handshake" aria-hidden="true"></i><Editable field="nav.umjc" as="span">UMJC membership</Editable></a>
+                    <a class="mobile-nav-submenu-link mobile-nav-landing-link" href="/"><SiteIcon name="home" /><Editable field="nav.home" as="span">Home</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/about"><SiteIcon name="info" /><Editable field="nav.about" as="span">About Kehilat Ohr HaTorah</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/expect"><SiteIcon name="door" /><Editable field="nav.expect" as="span">What to expect</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/mission"><SiteIcon name="david" /><Editable field="nav.identity" as="span">Our identity</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/#map"><SiteIcon name="pin" /><Editable field="nav.location" as="span">Our location</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/faq"><SiteIcon name="questions" /><Editable field="nav.faq" as="span">FAQs</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/umjc"><SiteIcon name="union" /><Editable field="nav.umjc" as="span">UMJC membership</Editable></a>
                 </div>
             </details>
 
             <details class="mobile-nav-group">
                 <summary class="mobile-nav-summary">
-                    <i class="fas fa-calendar-check mobile-nav-icon" aria-hidden="true"></i>
+                    <SiteIcon name="candles" class="mobile-nav-icon" />
                     <Editable field="nav.events" as="span">Events &amp; Services</Editable>
-                    <i class="fas fa-chevron-down mobile-nav-chevron" aria-hidden="true"></i>
+                    <SiteIcon name="expand" class="mobile-nav-chevron" />
                 </summary>
                 <div class="mobile-nav-submenu">
-                    <a class="mobile-nav-submenu-link" href="/services"><i class="fas fa-star-of-david" aria-hidden="true"></i><Editable field="nav.services" as="span">Shabbat services</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/holidays"><i class="fas fa-calendar-day" aria-hidden="true"></i><Editable field="nav.holidays" as="span">Holidays</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/events"><i class="fas fa-star" aria-hidden="true"></i><Editable field="nav.special-events" as="span">Special events</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/youth"><i class="fas fa-child" aria-hidden="true"></i><Editable field="nav.youth" as="span">Shabbat School for youth</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/services"><SiteIcon name="david" /><Editable field="nav.services" as="span">Shabbat services</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/holidays"><SiteIcon name="calendar" /><Editable field="nav.holidays" as="span">Holidays</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/events"><SiteIcon name="sun" /><Editable field="nav.special-events" as="span">Special events</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/youth"><SiteIcon name="sprout" /><Editable field="nav.youth" as="span">Shabbat School for youth</Editable></a>
                 </div>
             </details>
 
             <details class="mobile-nav-group">
                 <summary class="mobile-nav-summary">
-                    <i class="fas fa-users mobile-nav-icon" aria-hidden="true"></i>
+                    <SiteIcon name="people" class="mobile-nav-icon" />
                     <Editable field="nav.community" as="span">Community</Editable>
-                    <i class="fas fa-chevron-down mobile-nav-chevron" aria-hidden="true"></i>
+                    <SiteIcon name="expand" class="mobile-nav-chevron" />
                 </summary>
                 <div class="mobile-nav-submenu">
-                    <a class="mobile-nav-submenu-link" href="/#congregation-calendar"><i class="fas fa-calendar-alt" aria-hidden="true"></i><Editable field="nav.calendar" as="span">Congregational Calendar</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/israel"><i class="fas fa-flag" aria-hidden="true"></i><Editable field="nav.israel" as="span">Stand with Israel</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/#congregation-calendar"><SiteIcon name="calendar" /><Editable field="nav.calendar" as="span">Congregational Calendar</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/israel"><SiteIcon name="flag" /><Editable field="nav.israel" as="span">Stand with Israel</Editable></a>
                 </div>
             </details>
 
             <details class="mobile-nav-group">
                 <summary class="mobile-nav-summary">
-                    <i class="fas fa-graduation-cap mobile-nav-icon" aria-hidden="true"></i>
+                    <SiteIcon name="book" class="mobile-nav-icon" />
                     <Editable field="nav.learn" as="span">Learn</Editable>
-                    <i class="fas fa-chevron-down mobile-nav-chevron" aria-hidden="true"></i>
+                    <SiteIcon name="expand" class="mobile-nav-chevron" />
                 </summary>
                 <div class="mobile-nav-submenu">
-                    <a class="mobile-nav-submenu-link" href="/#shabbat-activities-section"><i class="fas fa-scroll" aria-hidden="true"></i><Editable field="nav.torah-readings" as="span">Weekly Torah readings</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/faq"><i class="fas fa-question-circle" aria-hidden="true"></i><Editable field="nav.faq" as="span">FAQs</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/#weekly-torah-readings"><SiteIcon name="torah" /><Editable field="nav.torah-readings" as="span">Weekly Torah readings</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/faq"><SiteIcon name="questions" /><Editable field="nav.faq" as="span">FAQs</Editable></a>
                 </div>
             </details>
 
             <details class="mobile-nav-group">
                 <summary class="mobile-nav-summary">
-                    <i class="fas fa-archive mobile-nav-icon" aria-hidden="true"></i>
+                    <SiteIcon name="library" class="mobile-nav-icon" />
                     <Editable field="nav.resources" as="span">Resources</Editable>
-                    <i class="fas fa-chevron-down mobile-nav-chevron" aria-hidden="true"></i>
+                    <SiteIcon name="expand" class="mobile-nav-chevron" />
                 </summary>
                 <div class="mobile-nav-submenu">
-                    <a class="mobile-nav-submenu-link" href="/resources"><i class="fas fa-book-open" aria-hidden="true"></i><Editable field="nav.resources-list" as="span">Messianic Jewish resources</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/umjc"><i class="fas fa-handshake" aria-hidden="true"></i><Editable field="nav.umjc" as="span">UMJC membership</Editable></a>
-                    <a class="mobile-nav-submenu-link" href="/#congregation-calendar"><i class="fas fa-calendar-alt" aria-hidden="true"></i><Editable field="nav.calendar" as="span">Congregational Calendar</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/resources"><SiteIcon name="book" /><Editable field="nav.resources-list" as="span">Messianic Jewish resources</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/umjc"><SiteIcon name="union" /><Editable field="nav.umjc" as="span">UMJC membership</Editable></a>
+                    <a class="mobile-nav-submenu-link" href="/#congregation-calendar"><SiteIcon name="calendar" /><Editable field="nav.calendar" as="span">Congregational Calendar</Editable></a>
                 </div>
             </details>
 
             <a class="mobile-nav-direct-link" href="/contact">
-                <i class="fas fa-envelope mobile-nav-icon" aria-hidden="true"></i>
+                <SiteIcon name="mail" class="mobile-nav-icon" />
                 <Editable field="nav.contact" as="span">Contact</Editable>
             </a>
 
             <a class="mobile-nav-direct-link" href="/donate">
-                <i class="fas fa-heart mobile-nav-icon" aria-hidden="true"></i>
+                <SiteIcon name="heart" class="mobile-nav-icon" />
                 <Editable field="nav.donate" as="span">Give</Editable>
             </a>
         </div>
@@ -149,9 +150,7 @@ import Editable from '../content/Editable.astro';
     function openMobileNav() {
         if (!mobileNavDialog || !mobileNavQuery.matches || mobileNavDialog.open) return;
 
-        mobileNavPreviousFocus = document.activeElement instanceof HTMLElement
-            ? document.activeElement
-            : mobileNavButton;
+        mobileNavPreviousFocus = mobileNavButton;
         mobileNavGroups.forEach(group => { group.open = false; });
         if (mobileNavScroll) mobileNavScroll.scrollTop = 0;
         document.documentElement.classList.add('mobile-nav-open');
@@ -171,8 +170,16 @@ import Editable from '../content/Editable.astro';
         });
     }
 
-    mobileNavButton?.addEventListener('click', openMobileNav);
-    mobileNavClose?.addEventListener('click', () => closeMobileNav());
+    // Native button commands also work while the enhancement script is loading.
+    mobileNavButton?.setAttribute('aria-expanded', String(Boolean(mobileNavDialog?.open)));
+    mobileNavButton?.addEventListener('click', event => {
+        event.preventDefault();
+        openMobileNav();
+    });
+    mobileNavClose?.addEventListener('click', event => {
+        event.preventDefault();
+        closeMobileNav();
+    });
     mobileNavDialog?.addEventListener('close', resetMobileNavState);
 
     mobileNavDialog?.addEventListener('click', event => {
@@ -188,6 +195,16 @@ import Editable from '../content/Editable.astro';
             if (!group.open) return;
             mobileNavGroups.forEach(otherGroup => {
                 if (otherGroup !== group) otherGroup.open = false;
+            });
+            // When a section opens at the bottom of a short screen, keep the
+            // disclosure and at least the start of its choices together.
+            requestAnimationFrame(() => {
+                if (!mobileNavScroll || !group.open || !mobileNavDialog?.open) return;
+                const bounds = mobileNavScroll.getBoundingClientRect();
+                const top = group.getBoundingClientRect().top;
+                if (top + 160 > bounds.bottom || top < bounds.top) {
+                    group.scrollIntoView({ block: 'start', behavior: 'instant' });
+                }
             });
         });
     });

@@ -1,4 +1,5 @@
 ---
+import SiteIcon from '../components/SiteIcon.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 import Editable from '../components/content/Editable.astro';
 ---
@@ -7,10 +8,10 @@ import Editable from '../components/content/Editable.astro';
     <Editable field="services.intro" as="p" class="intro-text"><strong>Join us each Saturday for Shabbat prayer, Torah, music, and fellowship.</strong></Editable>
 
     <div class="service-schedule">
-        <h2><i class="fas fa-moon" aria-hidden="true"></i> <Editable field="services.friday-heading">Friday Evening</Editable></h2>
+        <h2><SiteIcon name="moon" /> <Editable field="services.friday-heading">Friday Evening</Editable></h2>
         <Editable field="services.friday-note" as="p" class="schedule-note">Festive Shabbat meals in the home</Editable>
 
-        <h2><i class="fas fa-sun" aria-hidden="true"></i> <Editable field="services.saturday-heading">Saturday Service Schedule</Editable></h2>
+        <h2><SiteIcon name="sun" /> <Editable field="services.saturday-heading">Saturday Service Schedule</Editable></h2>
 
         <div class="timeline">
             <div class="timeline-item">
@@ -37,7 +38,7 @@ import Editable from '../components/content/Editable.astro';
             </div>
         </div>
 
-        <p class="future-note"><i class="fas fa-clock" aria-hidden="true"></i> <Editable field="services.shacharit-note">We plan to transition to morning services (<em>Shacharit</em>).</Editable></p>
+        <p class="future-note"><SiteIcon name="clock" /> <Editable field="services.shacharit-note">We plan to transition to morning services (<em>Shacharit</em>).</Editable></p>
     </div>
 
     <aside class="service-contact-strip" aria-labelledby="service-contact-title">
@@ -82,7 +83,7 @@ import Editable from '../components/content/Editable.astro';
         letter-spacing: -0.025em;
     }
 
-    .service-schedule h2 > i {
+    .service-schedule h2 > :global(.site-icon) {
         width: 1.15em;
         flex: 0 0 1.15em;
         color: var(--interior-gold-deep);
@@ -180,6 +181,7 @@ import Editable from '../components/content/Editable.astro';
     }
 
     .service-contact-strip {
+        container-type: inline-size;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         gap: clamp(1.25rem, 4vw, 3rem);
@@ -198,6 +200,7 @@ import Editable from '../components/content/Editable.astro';
     }
 
     .service-contact-heading h2 {
+        min-width: 0;
         margin: 0;
         color: var(--interior-ink);
         font-family: var(--font-display);
@@ -260,6 +263,11 @@ import Editable from '../components/content/Editable.astro';
         border-color: var(--interior-gold);
         background: var(--interior-gold);
         color: var(--interior-navy);
+    }
+
+    @container (max-width: 39rem) {
+        .service-contact-heading, .service-contact-actions { grid-column: 1 / -1; }
+        .service-contact-actions { justify-content: flex-start; }
     }
 
     @media (max-width: 767px) {

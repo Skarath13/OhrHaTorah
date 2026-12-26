@@ -1,4 +1,6 @@
 ---
+import { canViewAdminPreview } from '../lib/adminPreview';
+import { isPendingPage } from '../data/pendingPages';
 import InlineEditor from '../components/admin/InlineEditor.astro';
 import LoginModal from '../components/admin/LoginModal.astro';
 import UnderConstructionModal from '../components/layout/UnderConstructionModal.astro';
@@ -15,7 +17,7 @@ const {
   stylesheets = [],
 } = Astro.props;
 const socialImage = new URL('/images/ohr-hatorah-social.png', Astro.url);
-const stylesheetVersion = '20261218-give-1';
+const stylesheetVersion = '20261226-siddur-1';
 // Public CSS does not participate in Astro HMR. Refresh it during local reviews.
 const activeStylesheetVersion = import.meta.env.DEV ? Date.now().toString() : stylesheetVersion;
 const versionStylesheet = (href: string) => {
@@ -61,8 +63,10 @@ const versionStylesheet = (href: string) => {
     <meta name="description" content={description}>
     <meta name="keywords" content="Messianic Judaism, Jewish congregation, Yeshua, Jesus, Fountain Valley California, Orange County synagogue, Torah, Hebrew calendar, Jewish holidays">
 
-    <!-- Font Awesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Only the private draft content still uses the legacy icon font. -->
+    {canViewAdminPreview(Astro.locals.user) && isPendingPage(Astro.url.pathname) && (
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    )}
 
     <!-- Stylesheets -->
     <link rel="preload" href="/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -72,9 +76,11 @@ const versionStylesheet = (href: string) => {
     <link rel="stylesheet" href={versionStylesheet('/styles/chrome.css')}>
     <link rel="stylesheet" href={versionStylesheet('/styles/motion.css')}>
     <link rel="stylesheet" href={versionStylesheet('/styles/typography.css')}>
+    <link rel="stylesheet" href={versionStylesheet('/styles/print.css')} media="print">
 </head>
 <body>
     <a class="site-skip-link" href="#main-content">Skip to content</a>
+    <span hidden id="new-tab-description">Opens in a new tab</span>
     <div id="top" aria-hidden="true"></div>
     <slot />
     <InlineEditor />

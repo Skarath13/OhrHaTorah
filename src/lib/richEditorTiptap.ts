@@ -10,6 +10,7 @@ export type RichMode = 'inline' | 'block';
 
 export type RichSession = {
   readonly baseline: string;
+  onChange(callback: (value: string) => void): void;
   finish(): string;
   cancel(): void;
 };
@@ -105,6 +106,27 @@ const showFormatBar = (editor: Editor, mode: RichMode): (() => void) => {
       return { button, spec };
     });
 
+  // Tab enters the toolbar once. Arrow keys move through the commands, even
+  // when a narrow viewport makes the bar horizontally scrollable.
+  const selectTool = (index: number) => {
+    rendered.forEach(({ button }, i) => { button.tabIndex = i === index ? 0 : -1; });
+  };
+  selectTool(0);
+  rendered.forEach(({ button }, i) => button.addEventListener('focus', () => selectTool(i)));
+  bar.addEventListener('keydown', (event) => {
+    const index = rendered.findIndex(({ button }) => button === event.target);
+    if (index < 0 || event.ctrlKey || event.metaKey || event.altKey) return;
+    const count = rendered.length;
+    let next: number;
+    if (event.key === 'ArrowRight') next = (index + 1) % count;
+    else if (event.key === 'ArrowLeft') next = (index + count - 1) % count;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = count - 1;
+    else return;
+    event.preventDefault();
+    rendered[next].button.focus();
+  });
+
   const done = document.createElement('span');
   done.className = 'oht-format-hint';
   done.textContent = 'Click outside the text when finished';
@@ -140,6 +162,7 @@ export const mountRichEditor = (element: HTMLElement, mode: RichMode, point: Cli
     editorProps: {
       attributes: {
         class: `oht-rich-editor oht-rich-${mode}`,
+        role: 'textbox',
         'aria-label': 'Edit text',
         'aria-multiline': String(mode === 'block'),
       },
@@ -156,6 +179,9 @@ export const mountRichEditor = (element: HTMLElement, mode: RichMode, point: Cli
 
   return {
     baseline,
+    onChange(callback) {
+      editor.on('update', () => callback(JSON.stringify(editor.getJSON())));
+    },
     finish() {
       const doc = editor.getJSON() as RichNode;
       hideBar();

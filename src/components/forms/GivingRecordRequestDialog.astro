@@ -1,4 +1,5 @@
 ---
+import SiteIcon from '../SiteIcon.astro';
 import { DONOR_RECORD_REQUEST_CONFIRMATION } from '../../lib/givingRecordRequests';
 
 const turnstileSiteKey = Astro.locals.runtime?.env?.TURNSTILE_SITE_KEY ?? '';
@@ -15,12 +16,15 @@ const requestState = Astro.url.searchParams.get('giving');
 >
     <div class="giving-request-shell">
         <header class="giving-request-header">
-            <div>
-
-                <h2 id="giving-request-title">Request an acknowledgment</h2>
-            </div>
+            <h2 id="giving-request-title" tabindex="-1">
+                <span class="giving-request-heading">Request an acknowledgment</span>
+                <span class="giving-received-heading">
+                    <svg class="giving-submit-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7" /></svg>
+                    Request received
+                </span>
+            </h2>
             <button type="button" class="giving-request-close" data-close-giving-request aria-label="Close giving record request">
-                <i class="fas fa-xmark" aria-hidden="true"></i>
+                <SiteIcon name="close" />
             </button>
         </header>
 
@@ -36,8 +40,8 @@ const requestState = Astro.url.searchParams.get('giving');
                     <label class="giving-request-field giving-request-field-wide">
                         <span>What do you need? <span aria-hidden="true">*</span></span>
                         <select name="requestType" required>
-                            <option value="acknowledgment">An acknowledgment for a contribution</option>
-                            <option value="correction">A correction to an acknowledgment</option>
+                            <option value="acknowledgment">An acknowledgment</option>
+                            <option value="correction">A correction</option>
                         </select>
                     </label>
 
@@ -88,11 +92,11 @@ const requestState = Astro.url.searchParams.get('giving');
 
                     <label class="giving-request-field giving-request-field-wide giving-request-review" data-review-field hidden>
                         <span>What should we review? <span aria-hidden="true">*</span></span>
-                        <textarea name="reviewDetails" maxlength="2000" rows="3"></textarea>
+                        <textarea name="reviewDetails" maxlength="2000" rows="3" disabled></textarea>
                     </label>
                 </div>
 
-                <p class="giving-request-sensitive"><i class="fas fa-shield-halved" aria-hidden="true"></i><span>Enter only the reference needed to locate the payment. Do not enter a bank login, Social Security or tax ID, routing or account number, or full card number.</span></p>
+                <p class="giving-request-sensitive"><SiteIcon name="shield" /><span>Enter only the reference needed to locate the payment. Do not enter a bank login, Social Security or tax ID, routing or account number, or full card number.</span></p>
 
                 <label class="giving-request-confirmation">
                     <input type="checkbox" name="confirmation" value="true" required>
@@ -109,17 +113,14 @@ const requestState = Astro.url.searchParams.get('giving');
                 )}
 
                 <p id="giving-request-privacy" class="giving-request-privacy">We use these details to match congregation records and respond. See our <a href="/privacy">Privacy Notice</a> and <a href="/website-use#giving-records">Terms and Conditions</a>.</p>
-                <p id="giving-request-status" class="giving-request-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1">
-                    {requestState === 'requested' ? 'Request received. We’ll compare these details with our records and contact you if more information is needed. This confirmation is not a giving acknowledgment.' : requestState === 'error' ? 'We could not receive your request. Please review the form and try again.' : ''}
-                </p>
+                <p id="giving-request-status" class:list={['giving-request-status', { error: requestState === 'error' }]} role="status" aria-live="polite" aria-atomic="true" tabindex="-1">{requestState === 'error' ? 'We could not receive your request. Please review the form and try again.' : ''}</p>
             </div>
 
             <footer class="giving-request-actions">
-                <button type="button" class="giving-request-secondary" data-close-giving-request>Cancel</button>
+                <button type="button" class="giving-request-secondary" data-close-giving-request>Close</button>
                 <button type="submit" class="giving-request-submit" disabled={!turnstileSiteKey}>
                     <span class="giving-submit-face">Submit request</span>
                     <span class="giving-submit-face" aria-hidden="true"><i class="giving-spinner"></i>Sending</span>
-                    <span class="giving-submit-face" aria-hidden="true"><svg class="giving-submit-check" viewBox="0 0 24 24" focusable="false"><path d="m5 12.5 4.5 4.5L19 7" /></svg>Request received</span>
                 </button>
             </footer>
         </form>
@@ -129,13 +130,13 @@ const requestState = Astro.url.searchParams.get('giving');
 <style>
     .giving-request-dialog {
         width: min(43rem, calc(100% - 2rem));
-        max-width: none;
+        max-width: var(--safe-content-width);
         max-height: calc(100dvh - 2rem);
         margin: auto;
         padding: 0;
         overflow: hidden;
         border: 1px solid rgba(11, 45, 87, 0.18);
-        border-radius: 1.2rem;
+        border-radius: .75rem;
         background: #fffdf8;
         box-shadow: 0 1.8rem 5rem rgba(6, 29, 53, 0.28);
         color: #0b2d57;
@@ -143,6 +144,7 @@ const requestState = Astro.url.searchParams.get('giving');
 
     .giving-request-dialog::backdrop {
         background: rgba(4, 20, 36, 0.66);
+        -webkit-backdrop-filter: blur(3px);
         backdrop-filter: blur(3px);
     }
 
@@ -164,17 +166,19 @@ const requestState = Astro.url.searchParams.get('giving');
         align-items: center;
         justify-content: space-between;
         background: #fffdf8;
+        box-shadow: none;
     }
-
 
     .giving-request-header h2 {
         margin: 0;
         color: #061d35;
         font-family: var(--font-display);
         font-size: clamp(1.45rem, 3vw, 1.9rem);
-        font-weight: 600;
+        font-weight: 530;
         letter-spacing: -0.025em;
-        line-height: 1.1;
+        line-height: 1.16;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
     }
 
     .giving-request-close {
@@ -187,7 +191,8 @@ const requestState = Astro.url.searchParams.get('giving');
         border-radius: 50%;
         place-items: center;
         background: transparent;
-        color: #5d6877;
+        color: #405268;
+        font-size: 1.5rem;
         cursor: pointer;
     }
 
@@ -214,36 +219,40 @@ const requestState = Astro.url.searchParams.get('giving');
         min-height: 0;
         padding: 1.25rem 1.35rem 1rem;
         overflow-y: auto;
+        overscroll-behavior: contain;
+        scroll-padding-block: 2.25rem 1rem;
     }
 
     .giving-request-intro,
     .giving-request-note {
         margin: 0;
-        color: #4f5f73;
+        color: #354b62;
         font-size: 1rem;
         line-height: 1.55;
     }
 
     .giving-request-note {
-        margin-top: 0.35rem;
-        color: #6a7481;
+        margin-top: .65rem;
+        color: #46566a;
         font-size: 1rem;
     }
 
     .giving-request-fields {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.85rem 1rem;
-        margin-top: 1.15rem;
+        gap: 1rem;
+        margin-top: 1.35rem;
     }
 
     .giving-request-field {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: end;
         min-width: 0;
         gap: 0.4rem;
         color: #18395e;
         font-size: 1rem;
-        font-weight: 800;
+        font-weight: 650;
         line-height: 1.35;
     }
 
@@ -256,7 +265,7 @@ const requestState = Astro.url.searchParams.get('giving');
     }
 
     .giving-request-field small {
-        color: #6a7481;
+        color: #526275;
         font: inherit;
         font-weight: 600;
     }
@@ -267,8 +276,8 @@ const requestState = Astro.url.searchParams.get('giving');
         width: 100%;
         min-width: 0;
         box-sizing: border-box;
-        border: 1px solid rgba(11, 45, 87, 0.25);
-        border-radius: 0.65rem;
+        border: 1px solid #7b8897;
+        border-radius: .4rem;
         background: #ffffff;
         color: #061d35;
         font: 500 1.125rem/1.35 var(--font-body);
@@ -276,9 +285,36 @@ const requestState = Astro.url.searchParams.get('giving');
 
     .giving-request-field input,
     .giving-request-field select {
-        min-height: 44px;
+        min-height: 50px;
         padding: 0.65rem 0.75rem;
     }
+
+    /* WebKit's native select face can shrink below the surrounding fields.
+       Keep the native picker and give the visible control the same hit area. */
+    @supports selector(label:has(select)) {
+        @media (forced-colors: none) {
+            .giving-request-field select {
+                grid-area: 2 / 1;
+                appearance: none;
+                -webkit-appearance: none;
+                padding-right: 2.5rem;
+            }
+            .giving-request-field:has(> select)::after {
+                content: '';
+                grid-area: 2 / 1;
+                place-self: center end;
+                margin: 0 1.15rem .3rem 0;
+                width: .55rem;
+                height: .55rem;
+                border: solid currentColor;
+                border-width: 0 2px 2px 0;
+                transform: rotate(45deg);
+                pointer-events: none;
+            }
+        }
+    }
+
+    .giving-request-field input::placeholder { color: #59677b; opacity: 1; }
 
     .giving-request-field textarea {
         min-height: 5.5rem;
@@ -290,7 +326,7 @@ const requestState = Astro.url.searchParams.get('giving');
     .giving-request-field select:focus,
     .giving-request-field textarea:focus {
         border-color: #0b6eb7;
-        outline: 3px solid rgba(11, 110, 183, 0.16);
+        outline: 2px solid #397ca6;
         outline-offset: 1px;
     }
 
@@ -298,7 +334,7 @@ const requestState = Astro.url.searchParams.get('giving');
     .giving-request-field :is(input, select, textarea)[aria-invalid="true"] {
         border-color: #a13636;
         box-shadow: 0 0 0 3px rgba(161, 54, 54, 0.14);
-        outline-color: rgba(161, 54, 54, 0.16);
+        outline-color: #a13636;
     }
 
     .giving-request-botcheck {
@@ -316,22 +352,23 @@ const requestState = Astro.url.searchParams.get('giving');
         gap: 0.6rem;
         margin: 1rem 0 0;
         padding: 0.7rem 0.8rem;
-        border-radius: 0.65rem;
+        border-radius: .4rem;
         background: #f4f0e7;
-        color: #586675;
+        color: #405268;
         font-size: 1rem;
         line-height: 1.5;
     }
 
-    .giving-request-sensitive i {
+    .giving-request-sensitive :global(.site-icon) {
         flex: 0 0 auto;
         margin-top: 0.15rem;
         color: #8b671b;
     }
 
     .giving-request-confirmation {
+        position: relative;
         display: grid;
-        grid-template-columns: 1.1rem minmax(0, 1fr);
+        grid-template-columns: 1.35rem minmax(0, 1fr);
         gap: 0.65rem;
         margin-top: 1rem;
         color: #334b66;
@@ -340,13 +377,10 @@ const requestState = Astro.url.searchParams.get('giving');
         cursor: pointer;
     }
 
-    .giving-request-confirmation {
-        position: relative;
-    }
-
     .giving-request-confirmation input {
-        width: 1.1rem;
-        height: 1.1rem;
+        width: 1.35rem;
+        height: 1.35rem;
+        box-sizing: border-box;
         margin: 0.1rem 0 0;
         padding: 0;
         border: 1.5px solid #6d8298;
@@ -366,8 +400,8 @@ const requestState = Astro.url.searchParams.get('giving');
         position: absolute;
         top: 0.1rem;
         left: 0;
-        width: 1.1rem;
-        height: 1.1rem;
+        width: 1.35rem;
+        height: 1.35rem;
         padding: 0.12rem;
         box-sizing: border-box;
         fill: none;
@@ -399,18 +433,15 @@ const requestState = Astro.url.searchParams.get('giving');
     }
 
     .giving-request-turnstile {
-        margin-top: 1rem;
-    }
-
-    #giving-request-turnstile-widget {
-        min-height: 65px;
+        margin-top: .8rem;
+        line-height: 0;
     }
 
     .giving-request-privacy,
     .giving-request-status,
     .giving-request-unavailable {
         margin: 0.8rem 0 0;
-        color: #697687;
+        color: #46566a;
         font-size: 1rem;
         line-height: 1.5;
     }
@@ -422,14 +453,26 @@ const requestState = Astro.url.searchParams.get('giving');
     }
 
     .giving-request-status {
-        min-height: 1.5em;
-        color: #2a6b4d;
-        font-weight: 750;
+        color: #235c42;
+        font-weight: 620;
+        scroll-margin: 0;
+    }
+
+    .giving-request-status:not(:empty),
+    .giving-request-unavailable {
+        padding: .8rem 1rem;
+        border-radius: .4rem;
+        background: #eaf3ec;
+    }
+
+    .giving-request-status:empty {
+        margin: 0;
     }
 
     .giving-request-status.error,
     .giving-request-unavailable {
-        color: #8b2f2f;
+        background: #fbeee9;
+        color: #7a2b19;
     }
 
     .giving-request-actions {
@@ -440,21 +483,22 @@ const requestState = Astro.url.searchParams.get('giving');
         border-top: 1px solid rgba(11, 45, 87, 0.13);
         justify-content: flex-end;
         background: #fffdf8;
+        box-shadow: none;
     }
 
     .giving-request-actions button {
         display: inline-grid;
-        min-height: 44px;
+        min-height: 50px;
         padding: 0.65rem 1.1rem;
-        border-radius: 999px;
+        border-radius: .4rem;
         place-items: center;
         overflow: hidden;
-        font: 800 1.125rem/1 var(--font-body);
+        font: 650 1.125rem/1.18 var(--font-body);
         cursor: pointer;
     }
 
     .giving-request-secondary {
-        border: 1px solid rgba(11, 45, 87, 0.25);
+        border: 1px solid #87929f;
         background: transparent;
         color: #0b2d57;
     }
@@ -467,10 +511,10 @@ const requestState = Astro.url.searchParams.get('giving');
 
     .giving-request-submit:disabled {
         cursor: not-allowed;
-        opacity: 0.52;
+        opacity: .67;
     }
 
-    /* The label rolls between idle, sending and sent; all three share one grid cell. */
+    /* Keep the same button width while the request is in flight. */
     .giving-submit-face {
         display: inline-flex;
         grid-area: 1 / 1;
@@ -484,27 +528,52 @@ const requestState = Astro.url.searchParams.get('giving');
         transform: translateY(120%);
     }
 
-    .giving-request-submit[data-state="loading"]:disabled,
-    .giving-request-submit[data-state="done"] {
+    .giving-request-submit[data-state="sending"]:disabled {
         cursor: progress;
         opacity: 1;
     }
 
-    .giving-request-submit[data-state="loading"] .giving-submit-face:nth-child(1),
-    .giving-request-submit[data-state="done"] .giving-submit-face:nth-child(1) {
+    .giving-request-submit[data-state="sending"] .giving-submit-face:nth-child(1) {
         opacity: 0;
         transform: translateY(-120%);
     }
 
-    .giving-request-submit[data-state="loading"] .giving-submit-face:nth-child(2),
-    .giving-request-submit[data-state="done"] .giving-submit-face:nth-child(3) {
+    .giving-request-submit[data-state="sending"] .giving-submit-face:nth-child(2) {
         opacity: 1;
         transform: none;
     }
 
-    .giving-request-submit[data-state="done"] {
-        border-color: #216b4b;
-        background: #216b4b;
+    .giving-received-heading,
+    [data-received] .giving-request-heading,
+    [data-received] .giving-request-close,
+    [data-received] .giving-request-submit,
+    [data-received] .giving-request-body > :not(.giving-request-status) { display: none; }
+
+    [data-received] .giving-received-heading {
+        display: flex;
+        gap: .7rem;
+        align-items: center;
+        color: #235c42;
+    }
+
+    [data-received] .giving-request-header { border: 0; padding-bottom: 0; }
+    [data-received] .giving-request-status:not(:empty) {
+        margin: 0;
+        padding: 0;
+        color: #334b66;
+        background: transparent;
+        font: 450 1.125rem/1.55 var(--font-body);
+    }
+    [data-received] .giving-request-actions {
+        display: flex;
+        border: 0;
+        padding-top: .35rem;
+    }
+    [data-received] .giving-request-secondary {
+        width: min(100%, 10rem);
+        border-color: #0b2d57;
+        background: #0b2d57;
+        color: #fff;
     }
 
     .giving-spinner {
@@ -517,8 +586,12 @@ const requestState = Astro.url.searchParams.get('giving');
     }
 
     .giving-submit-check {
-        width: 1.125rem;
-        height: 1.125rem;
+        flex: 0 0 auto;
+        width: 1.1em;
+        height: 1.1em;
+        padding: .2em;
+        background: #e2efe6;
+        border-radius: 50%;
         fill: none;
         stroke: currentColor;
         stroke-width: 3;
@@ -531,7 +604,7 @@ const requestState = Astro.url.searchParams.get('giving');
         stroke-dashoffset: 24;
     }
 
-    .giving-request-submit[data-state="done"] .giving-submit-check path {
+    [data-received] .giving-submit-check path {
         stroke-dashoffset: 0;
     }
 
@@ -544,6 +617,7 @@ const requestState = Astro.url.searchParams.get('giving');
         .giving-request-secondary:hover {
             background: rgba(11, 45, 87, 0.07);
         }
+        [data-received] .giving-request-secondary:hover { background: #164770; }
     }
 
     .giving-request-actions button:not(:disabled):active {
@@ -559,16 +633,6 @@ const requestState = Astro.url.searchParams.get('giving');
     }
 
     @media (max-width: 520px) {
-        .giving-request-dialog {
-            width: calc(100% - 1rem);
-            max-height: calc(100dvh - 1rem);
-            border-radius: 1rem;
-        }
-
-        .giving-request-shell {
-            max-height: calc(100dvh - 1rem);
-        }
-
         .giving-request-header,
         .giving-request-body,
         .giving-request-actions {
@@ -576,6 +640,12 @@ const requestState = Astro.url.searchParams.get('giving');
             padding-left: 1rem;
         }
 
+        .giving-request-header {
+            padding-block: .8rem;
+            gap: .5rem;
+        }
+
+        [data-received] .giving-request-secondary { width: 100%; }
         .giving-request-fields {
             grid-template-columns: minmax(0, 1fr);
         }
@@ -592,7 +662,18 @@ const requestState = Astro.url.searchParams.get('giving');
 
         .giving-request-actions {
             display: grid;
-            grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+            grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+        }
+
+        .giving-request-actions button {
+            font-size: 1rem;
+            padding-inline: .35rem;
+        }
+
+        .giving-submit-face {
+            white-space: normal;
+            line-height: 1.15;
+            gap: .25rem;
         }
     }
 
@@ -602,19 +683,31 @@ const requestState = Astro.url.searchParams.get('giving');
             box-sizing: border-box;
             width: 100%;
             max-width: 100%;
-            max-height: calc(100dvh - 2.5rem);
+            max-height: calc(100dvh - max(2.5rem, env(safe-area-inset-top)));
             margin: auto 0 0;
             border-bottom: 0;
-            border-radius: 1.2rem 1.2rem 0 0;
+            border-radius: .9rem .9rem 0 0;
         }
 
         .giving-request-shell {
-            max-height: calc(100dvh - 2.5rem);
+            max-height: calc(100dvh - max(2.5rem, env(safe-area-inset-top)));
+        }
+
+        .giving-request-header, .giving-request-body, .giving-request-actions {
+            padding-left: max(1rem, calc(env(safe-area-inset-left) + .5rem));
+            padding-right: max(1rem, calc(env(safe-area-inset-right) + .5rem));
         }
 
         .giving-request-actions {
             padding-bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
         }
+    }
+
+    @media (max-height: 500px) {
+        .giving-request-header, .giving-request-actions { padding-block: .5rem; }
+        .giving-request-header h2 { font-size: 1.25rem; }
+        .giving-request-actions { padding-bottom: max(.5rem, calc(env(safe-area-inset-bottom) + .25rem)); }
+        .giving-request-actions button { min-height: 44px; }
     }
 
     /* Open and close without scripts: display and overlay are transitioned so the exit is visible too.
@@ -705,7 +798,7 @@ const requestState = Astro.url.searchParams.get('giving');
             animation: giving-request-spin 800ms linear infinite;
         }
 
-        .giving-request-submit[data-state="done"] .giving-submit-check path {
+        [data-received] .giving-submit-check path {
             transition: stroke-dashoffset 320ms var(--motion-ease-lux, cubic-bezier(0.22, 1, 0.36, 1)) 140ms;
         }
 
@@ -759,6 +852,7 @@ const requestState = Astro.url.searchParams.get('giving');
 
     @media (prefers-reduced-motion: reduce) {
         .giving-request-dialog::backdrop {
+            -webkit-backdrop-filter: none;
             backdrop-filter: none;
         }
 
@@ -771,6 +865,8 @@ const requestState = Astro.url.searchParams.get('giving');
 </style>
 
 <script>
+    import { focusWithLabel, formFeedback, guideSecurityCheck, securityCheckOptions } from '../../lib/formFeedback';
+
     type TurnstileApi = {
         render(container: HTMLElement, options: Record<string, unknown>): string;
         reset(widgetId: string): void;
@@ -780,15 +876,18 @@ const requestState = Astro.url.searchParams.get('giving');
     const form = document.getElementById('giving-record-request-form') as HTMLFormElement | null;
     const triggers = document.querySelectorAll<HTMLButtonElement>('[data-open-giving-request]');
     const closeButtons = dialog?.querySelectorAll<HTMLButtonElement>('[data-close-giving-request]') ?? [];
+    const body = dialog?.querySelector<HTMLElement>('.giving-request-body');
     const status = document.getElementById('giving-request-status');
+    const feedback = form && status ? formFeedback(form, status) : null;
     const reviewField = dialog?.querySelector<HTMLElement>('[data-review-field]');
     const reviewInput = form?.elements.namedItem('reviewDetails');
-    const requestType = form?.elements.namedItem('requestType');
-    const goodsServices = form?.elements.namedItem('goodsServices');
+    const requestType = form?.querySelector<HTMLSelectElement>('select[name="requestType"]');
+    const goodsServices = form?.querySelector<HTMLSelectElement>('select[name="goodsServices"]');
     const turnstileContainer = document.getElementById('giving-request-turnstile-widget');
     const submitProgress = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-    let doneTimer = 0;
     let previousFocus: HTMLElement | null = null;
+    let receiptSeen = false;
+    const formDescription = dialog?.getAttribute('aria-describedby');
     let turnstileWidgetId: string | null = null;
 
     function getTurnstile(): TurnstileApi | undefined {
@@ -796,7 +895,7 @@ const requestState = Astro.url.searchParams.get('giving');
     }
 
     function renderGivingTurnstile() {
-        if (!turnstileContainer || turnstileWidgetId !== null || !dialog?.open) return;
+        if (!turnstileContainer || turnstileWidgetId !== null || !dialog?.open || dialog.hasAttribute('data-received')) return;
         const sitekey = turnstileContainer.dataset.sitekey;
         const turnstile = getTurnstile();
         if (!sitekey || !turnstile) return;
@@ -805,9 +904,7 @@ const requestState = Astro.url.searchParams.get('giving');
             sitekey,
             action: 'giving_record_request',
             theme: 'light',
-            size: 'flexible',
-            appearance: 'interaction-only',
-            'response-field-name': 'turnstileToken',
+            ...securityCheckOptions(turnstileContainer, status),
         });
     }
 
@@ -820,14 +917,9 @@ const requestState = Astro.url.searchParams.get('giving');
         const required = requestType.value === 'correction' || goodsServices.value === 'yes_or_unsure';
         reviewField.hidden = !required;
         reviewInput.required = required;
-        if (!required) reviewInput.removeAttribute('aria-invalid');
-    }
-
-    function setSubmitState(state?: 'loading' | 'done') {
-        window.clearTimeout(doneTimer);
-        if (state) submitProgress?.setAttribute('data-state', state);
-        else submitProgress?.removeAttribute('data-state');
-        if (state === 'done') doneTimer = window.setTimeout(() => setSubmitState(), 2400);
+        // Preserve a draft if the answer changes back, but never send hidden notes.
+        reviewInput.disabled = !required;
+        if (!required) feedback?.clear(reviewInput);
     }
 
     function shakeField(field: HTMLElement) {
@@ -837,15 +929,49 @@ const requestState = Astro.url.searchParams.get('giving');
         window.setTimeout(() => field.classList.remove('is-shaking'), 400);
     }
 
-    function openDialog(trigger?: HTMLElement | null) {
+    function showReceipt() {
+        if (!dialog || !status) return;
+        dialog.setAttribute('data-received', '');
+        dialog.setAttribute('aria-describedby', status.id);
+        status.setAttribute('aria-labelledby', 'giving-request-title');
+        status.className = 'giving-request-status';
+        status.textContent = 'We’ll compare these details with our records and contact you if more information is needed. This confirmation is not a giving acknowledgment.';
+    }
+
+    function focusFeedback() {
+        // A slow response may arrive after the visitor has left the dialog.
+        if (!dialog?.open || !status) return;
+        receiptSeen = dialog.hasAttribute('data-received');
+        status.focus({ preventScroll: true });
+        status.scrollIntoView({ behavior: 'instant', block: 'nearest' });
+    }
+
+    function openDialog(trigger?: HTMLElement | null, showResult = false) {
         if (!dialog || dialog.open) return;
+        // An answer received after the dialog closed should be read on the next visit.
+        if (receiptSeen) {
+            feedback?.clearReceipt();
+            dialog.removeAttribute('data-received');
+            if (formDescription) dialog.setAttribute('aria-describedby', formDescription);
+            status?.removeAttribute('aria-labelledby');
+            receiptSeen = false;
+        }
         previousFocus = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+        if (body) body.scrollTop = 0;
         dialog.showModal();
-        updateReviewField();
+        if (submitProgress?.dataset.state !== 'sending') updateReviewField();
         renderGivingTurnstile();
         window.requestAnimationFrame(() => {
-            const firstField = form?.elements.namedItem('requestType');
-            if (firstField instanceof HTMLElement) firstField.focus({ preventScroll: true });
+            if (!dialog.open || !body) return;
+            const invalid = form?.querySelector<HTMLElement>('[aria-invalid="true"]');
+            if (invalid) return focusWithLabel(invalid, body);
+            if (showResult || status?.textContent) return focusFeedback();
+            body.scrollTop = 0;
+            // On short screens start at the title so the introduction stays visible.
+            const firstVisible = requestType instanceof HTMLElement &&
+                requestType.getBoundingClientRect().bottom < body.getBoundingClientRect().bottom;
+            const initial = firstVisible ? requestType : document.getElementById('giving-request-title');
+            initial?.focus({ preventScroll: true });
         });
     }
 
@@ -859,7 +985,7 @@ const requestState = Astro.url.searchParams.get('giving');
     goodsServices?.addEventListener('change', updateReviewField);
 
     dialog?.addEventListener('close', () => {
-        previousFocus?.focus({ preventScroll: true });
+        previousFocus?.focus();
         previousFocus = null;
     });
 
@@ -870,11 +996,19 @@ const requestState = Astro.url.searchParams.get('giving');
     window.addEventListener('koh:turnstile-ready', renderGivingTurnstile);
 
     if (dialog?.dataset.openOnLoad) {
-        openDialog(document.getElementById('giving-record-trigger'));
+        const records = document.querySelector<HTMLDetailsElement>('#giving-records');
+        if (records) records.open = true;
+        if (dialog.dataset.openOnLoad === 'requested') {
+            feedback?.setState('sent');
+            showReceipt();
+        }
+        openDialog(document.getElementById('giving-record-trigger'), true);
     }
 
     form?.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (submitProgress?.disabled) return;
+        feedback?.clear();
         if (!form.checkValidity()) {
             form.reportValidity();
             return;
@@ -882,26 +1016,24 @@ const requestState = Astro.url.searchParams.get('giving');
 
         const formData = new FormData(form);
         const token = String(formData.get('turnstileToken') || '');
-        const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
         if (!token) {
             if (status) {
-                status.textContent = 'Please complete the security check and try again.';
                 status.className = 'giving-request-status error';
+                guideSecurityCheck(turnstileContainer, status);
             }
             return;
         }
 
-        form.querySelectorAll('[aria-invalid="true"]').forEach((field) => field.removeAttribute('aria-invalid'));
         if (status) {
             status.textContent = 'Sending your request…';
             status.className = 'giving-request-status';
         }
-        if (submitButton) submitButton.disabled = true;
-        setSubmitState('loading');
+        feedback?.setState('sending');
 
         try {
             const response = await fetch(form.action, {
                 method: 'POST',
+                signal: AbortSignal.timeout?.(30_000),
                 headers: {
                     Accept: 'application/json',
                     'Content-Type': 'application/json',
@@ -929,38 +1061,35 @@ const requestState = Astro.url.searchParams.get('giving');
             } | null;
 
             if (response.ok && data?.success) {
-                if (status) {
-                    status.textContent = 'Request received. We’ll compare these details with our records and contact you if more information is needed. This confirmation is not a giving acknowledgment.';
-                    status.className = 'giving-request-status';
-                    status.focus?.();
-                }
+                feedback?.setState('sent');
+                showReceipt();
                 form.reset();
                 const requestId = form.elements.namedItem('submissionId');
                 if (requestId instanceof HTMLInputElement) requestId.value = crypto.randomUUID();
                 updateReviewField();
-                setSubmitState('done');
+                focusFeedback();
             } else {
-                setSubmitState();
+                feedback?.setState();
                 if (status) {
-                    status.textContent = data?.error || 'We could not receive your request. Please try again.';
+                    status.textContent = data?.error || 'We could not confirm receipt. Please try again with the same details.';
                     status.className = 'giving-request-status error';
                 }
-                const invalidFieldName = data?.fields?.[0];
-                const invalidField = invalidFieldName ? form.elements.namedItem(invalidFieldName) : null;
-                if (invalidField instanceof HTMLElement) {
-                    invalidField.setAttribute('aria-invalid', 'true');
-                    invalidField.focus({ preventScroll: true });
+                const invalidField = feedback?.show(data?.fields);
+                if (invalidField && dialog?.open) {
+                    focusWithLabel(invalidField, body);
                     shakeField(invalidField);
+                } else if (!invalidField) {
+                    focusFeedback();
                 }
             }
         } catch {
-            setSubmitState();
+            feedback?.setState();
             if (status) {
-                status.textContent = 'We could not receive your request. Please try again.';
+                status.textContent = 'We could not confirm receipt. Please try again with the same details.';
                 status.className = 'giving-request-status error';
+                focusFeedback();
             }
         } finally {
-            if (submitButton) submitButton.disabled = false;
             if (turnstileWidgetId !== null) getTurnstile()?.reset(turnstileWidgetId);
         }
     });

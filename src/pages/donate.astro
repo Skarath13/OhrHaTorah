@@ -1,4 +1,5 @@
 ---
+import SiteIcon from '../components/SiteIcon.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 import EditableImage from '../components/content/EditableImage.astro';
 import Editable from '../components/content/Editable.astro';
@@ -53,7 +54,7 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
                             <dd class="zelle-tag-control">
                                 <code id="zelle-tag-value">{zelleTag}</code>
                                 <button type="button" class="zelle-copy-button" data-copy-zelle-tag data-zelle-tag={zelleTag}>
-                                    <span class="zelle-copy-face" data-copy-label><i class="far fa-copy" aria-hidden="true"></i>Copy</span>
+                                    <span class="zelle-copy-face" data-copy-label><SiteIcon name="copy" />Copy</span>
                                     <span class="zelle-copy-face" data-copy-done aria-hidden="true"><svg class="zelle-copy-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7" /></svg>Copied</span>
                                 </button>
                             </dd>
@@ -64,12 +65,12 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
                         </div>
                     </dl>
                     <p class="zelle-copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
-                    <a class="provider-primary-action" href={zellePaymentUrl} target="_blank" rel="noopener noreferrer">
-                        Open Zelle® <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    <a class="provider-primary-action" href={zellePaymentUrl} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-description">
+                        Open Zelle® <SiteIcon name="external" />
                     </a>
                     <p class="provider-note">Payments to an enrolled recipient generally cannot be canceled. Zelle® does not offer purchase protection.</p>
                 </div>
-                <a class="payment-qr-link" href={zellePaymentUrl} target="_blank" rel="noopener noreferrer">
+                <a class="payment-qr-link" href={zellePaymentUrl} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-description">
                     <img src="/images/payments/zelle-ohrhatorahoc-qr.png" width="240" height="240" alt="Zelle bank-generated QR code for Kehilat Ohr HaTorah" />
                     Scan with your banking app
                 </a>
@@ -78,12 +79,12 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
                 <div>
                     <h2 id="paypal-giving-title">Give with PayPal</h2>
                     <p>Make a one-time, monthly, or yearly gift on PayPal’s hosted donation page.</p>
-                    <a class="provider-primary-action" href={paypalDonationUrl} target="_blank" rel="noopener noreferrer">
-                        Continue to PayPal <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    <a class="provider-primary-action" href={paypalDonationUrl} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-description">
+                        Continue to PayPal <SiteIcon name="external" />
                     </a>
                     <p class="provider-note">PayPal processes the donation on its website. This site does not receive your PayPal password or payment credentials.</p>
                 </div>
-                <a class="payment-qr-link" href={paypalQrDonationUrl} target="_blank" rel="noopener noreferrer">
+                <a class="payment-qr-link" href={paypalQrDonationUrl} target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-description">
                     <img src="/images/payments/paypal-donation-qr.png" width="240" height="240" alt="PayPal QR code for Kehilat Ohr HaTorah" />
                     Scan with your camera
                 </a>
@@ -108,8 +109,8 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
         <div class="giving-wrap giving-support">
             <details class="giving-disclosure giving-disclosure-records" id="giving-records">
                 <summary>
-                    <span><i class="fas fa-file-shield" aria-hidden="true"></i> <Editable field="donate.records-label">Giving records and special gifts</Editable></span>
-                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    <span><SiteIcon name="record" /> <Editable field="donate.records-label">Giving records and special gifts</Editable></span>
+                    <SiteIcon name="expand" />
                 </summary>
                 <div class="records-copy">
                     <Editable field="donate.records-heading" as="h2">Giving acknowledgments and special contributions</Editable>
@@ -123,16 +124,17 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
                         aria-controls="giving-request-dialog"
                     >
                         Request an acknowledgment
-                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        <SiteIcon name="arrow" />
                     </button>
+                    <noscript><a class="text-link" href="/contact">Contact us about giving records</a></noscript>
                     <Editable field="donate.records-tax-note" as="p">Whether a contribution is deductible depends on applicable law and your individual circumstances; nothing on this website is tax advice. Please consult a qualified adviser. Contact us before sending a non-cash or other special contribution so we can confirm whether it can be accepted.</Editable>
                 </div>
             </details>
 
             <details class="provider-legal-disclosure">
                 <summary>
-                    <span><i class="fas fa-circle-info" aria-hidden="true"></i> Provider notice</span>
-                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    <span><SiteIcon name="info" /> Provider notice</span>
+                    <SiteIcon name="expand" />
                 </summary>
                 <p>Zelle® is a registered trademark of Early Warning Services, LLC. Kehilat Ohr HaTorah is not affiliated with, sponsored by, or endorsed by Early Warning Services, LLC.</p>
             </details>
@@ -176,6 +178,9 @@ const paypalQrDonationUrl = `${paypalDonationUrl}&source=qr`;
             copyStatus.textContent = `Copied ${tag} to the clipboard.`;
             showCopied();
         } catch {
+            // A repeat click can be refused even while the first success is visible.
+            window.clearTimeout(copiedTimer);
+            setCopied(false);
             if (tagElement) {
                 const range = document.createRange();
                 range.selectNodeContents(tagElement);

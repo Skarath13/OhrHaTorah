@@ -190,7 +190,7 @@ test('the homepage preview has stable, compact consumer shapes', () => {
 test('the identity page publishes canonical arrays with accessible, responsive structure', () => {
     assert.match(missionSource, /title="Our Vision, Commitments & Values - Kehilat Ohr HaTorah"/);
     assert.match(missionSource, /pageTitle="Our Identity"/);
-    assert.match(missionSource, /stylesheets=\{\['\/styles\/mission\.css\?v=20260901-approved-copy-1'\]\}/);
+    assert.match(missionSource, /stylesheets=\{\['\/styles\/mission\.css\?rev=20260901-approved-copy-1'\]\}/);
     assert.match(missionSource, /<nav class="identity-navigation" aria-label="On this page">/);
     assert.match(missionSource, /<Editable field="mission\.vision-heading" as="h2" id="vision-and-purpose-title">Vision and Purpose<\/Editable>/);
     assert.match(missionSource, /<Editable field="mission\.commitments-heading" as="h2" id="core-commitments-title">Core Commitments and Affirmations<\/Editable>/);

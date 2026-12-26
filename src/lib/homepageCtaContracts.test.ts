@@ -5,13 +5,13 @@ import { test } from 'node:test';
 const homeSource = readFileSync(new URL('../pages/index.astro', import.meta.url), 'utf8');
 const homeStyles = readFileSync(new URL('../../public/styles/home.css', import.meta.url), 'utf8');
 
-test('homepage CTAs keep labels intact and stack the hero actions on narrow screens', () => {
+test('hero actions size to the text, stack on narrow screens and wrap longer labels', () => {
     assert.match(homeSource, /as="span">Plan Your Visit<\/Editable>/);
     assert.match(homeSource, /as="span">Get Directions<\/Editable>/);
-    assert.match(homeStyles, /\.home-hero-actions \{[\s\S]*?width: min\(100%, 400px\);/);
+    assert.match(homeStyles, /\.home-hero-actions \{[^}]*width: min\(100%, 25rem\);[^}]*repeat\(auto-fit,/);
     assert.match(
         homeStyles,
-        /\.home-button > span,[\s\S]*?\.home-text-link > span \{\s*white-space: nowrap;/
+        /\.home-button > span:not\(\.icon-swap\),[^{}]*\{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere;/
     );
     assert.match(
         homeStyles,
